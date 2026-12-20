@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "cardId": "sounddeck-dante",
+  "assets": [
+    {
+      "id": "art-00df8204a8979add",
+      "source": {
+        "type": "local",
+        "path": "media/00df8204a8979add.webp"
+      },
+      "kind": "image",
+      "sha256": "00df8204a8979add1627ed3e623f45702849e952be9504cbc4ea296d4413dc67",
+      "bytes": 228982,
+      "preload": "lazy",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "art-a4c05a7db73ee35d",
+      "source": {
+        "type": "local",
+        "path": "media/a4c05a7db73ee35d.webp"
+      },
+      "kind": "image",
+      "sha256": "a4c05a7db73ee35d49022def4d9e9abe64cb230e17911414ba46888265e44e46",
+      "bytes": 573464,
+      "preload": "lazy",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "art-c31f34876a2cf104",
+      "source": {
+        "type": "local",
+        "path": "media/c31f34876a2cf104.webp"
+      },
+      "kind": "image",
+      "sha256": "c31f34876a2cf1045f525549e70e15b862e6e167813410510e04b3a839cb325f",
+      "bytes": 335196,
+      "preload": "lazy",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "art-c4d6aa7d278f272e",
+      "source": {
+        "type": "local",
+        "path": "media/c4d6aa7d278f272e.png"
+      },
+      "kind": "image",
+      "sha256": "c4d6aa7d278f272e782cd3ae6bdb404ca7b9fd0264c089ccfb590f4bbe055329",
+      "bytes": 15684,
+      "preload": "lazy",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "art-057dfb8d45ef55f1",
+      "source": {
+        "type": "local",
+        "path": "media/057dfb8d45ef55f1.png"
+      },
+      "kind": "image",
+      "sha256": "057dfb8d45ef55f15dcf54274f9b9e54c7354620cc4cfcca8056b7a740c3ce93",
+      "bytes": 15547,
+      "preload": "lazy",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "art-88e0508d009cd75c",
+      "source": {
+        "type": "local",
+        "path": "media/88e0508d009cd75c.webp"
+      },
+      "kind": "image",
+      "sha256": "88e0508d009cd75c33bf01a3233f137e108eb3c474fb59a9718a36946a48f425",
+      "bytes": 47638,
+      "preload": "lazy",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "art-f905cf3a5c80a648",
+      "source": {
+        "type": "local",
+        "path": "media/f905cf3a5c80a648.webp"
+      },
+      "kind": "image",
+      "sha256": "f905cf3a5c80a6481e55349aaa63d3d2b0c85acba9df0643d5e9a84d517c5105",
+      "bytes": 43526,
+      "preload": "lazy",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "art-d0c4fae7463b50ca",
+      "source": {
+        "type": "local",
+        "path": "media/d0c4fae7463b50ca.webp"
+      },
+      "kind": "image",
+      "sha256": "d0c4fae7463b50cab87a91889b5780274dd82660473560615307d80b3b45953c",
+      "bytes": 35022,
+      "preload": "lazy",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "art-85d59a098b0539c8",
+      "source": {
+        "type": "local",
+        "path": "media/85d59a098b0539c8.png"
+      },
+      "kind": "image",
+      "sha256": "85d59a098b0539c8f72f75049fc55f97df34a912ba2753c51acad3b812e7cbe2",
+      "bytes": 13302,
+      "preload": "lazy",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "art-b17351a1e12fd63a",
+      "source": {
+        "type": "local",
+        "path": "media/b17351a1e12fd63a.webp"
+      },
+      "kind": "image",
+      "sha256": "b17351a1e12fd63ae4e7bdd3fd325250e1c947fc98d0c9bfaeddd5dc8b918b81",
+      "bytes": 44452,
+      "preload": "lazy",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "art-7d044259917927c2",
+      "source": {
+        "type": "local",
+        "path": "media/7d044259917927c2.png"
+      },
+      "kind": "image",
+      "sha256": "7d044259917927c2a6bda3de87c18ffb708c7eadb46c601964147de5c7af4b9a",
+      "bytes": 16645,
+      "preload": "lazy",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "art-b3d50b0ef755236a",
+      "source": {
+        "type": "local",
+        "path": "media/b3d50b0ef755236a.webp"
+      },
+      "kind": "image",
+      "sha256": "b3d50b0ef755236a3954e5397119665540d38aa7ff0b2d7f1d21d2b6f0da4365",
+      "bytes": 8104,
+      "preload": "lazy",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "art-3fd16f1726504e94",
+      "source": {
+        "type": "local",
+        "path": "media/3fd16f1726504e94.webp"
+      },
+      "kind": "image",
+      "sha256": "3fd16f1726504e94d95710ba6f7c40711448a2fd890aca598a656e90d6a8547f",
+      "bytes": 754324,
+      "preload": "lazy",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    }
+  ]
+}

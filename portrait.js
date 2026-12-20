@@ -1,0 +1,178 @@
+const atlasURL=new URL('./dante.webp',import.meta.url).href;
+async function loadMesh(signal){const res=await fetch(new URL('./dante.json',import.meta.url),{signal});if(!res.ok)throw Error('asset '+res.status);return res.json()}
+function cycle(time){
+ const t=(time%20+20)%20,u=Math.PI*t/10;
+ const smooth=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x));
+ const pulse=(s,a,b,c,d)=>smooth((s-a)/(b-a))*smooth((d-s)/(d-c));
+ const blink=i=>1-Math.max(...[2.06,6.27,6.74,12.48,17.54].map((v,k)=>{
+   const dt=t-v-i*(k===1?.011:.007);return pulse(dt,0,.104,k===1?.19:.143,k===1?.39:.325)*(k===2?.7:1);
+ }));
+ const gaze=pulse(t,5.99,6.55,9.13,10.28)+.57*pulse(t,15.02,15.82,17.28,17.9);
+ return {ParamEyeROpen:blink(0)*(1-.19*gaze),ParamEyeLOpen:blink(1)*(1-.17*gaze),ParamPalmGaze:gaze,
+ ParamBreath:.76*Math.sin(4*u)+.18*Math.sin(7*u),ParamAngleZ:.56*Math.sin(2*u)-.38*gaze,
+ ParamWrist:.26*Math.sin(3*u)+.72*pulse(t,5.7,7.42,9.31,11.6)+.52*pulse(t,14.3,16.3,17.3,19.8),
+ ParamFringe:.45*Math.sin(5*u-.55)+.44*Math.sin(2*u-.46),ParamHairRoot:.63*Math.sin(3*u)+.25*Math.sin(5*u),
+ ParamHairEnd:.68*Math.sin(3*u-1.25)+.27*Math.sin(5*u-1.4),ParamDepth:.82*Math.sin(u),
+ ParamThread:.5*Math.sin(7*u-.92)+.42*Math.sin(3*u-1.17)};
+}
+
+// Registered mesh player. One upload, three additive channels per mesh.
+// White-of-eye writes stencil. Iris and highlights are always full scale.
+function renderRig(canvas,rig,image){
+ const g=canvas.getContext('webgl',{alpha:false,depth:false,stencil:true,antialias:true,powerPreference:'low-power'});
+ if(!g||!g.getContextAttributes()?.stencil)throw Error('WebGL stencil unavailable');
+ if(g.getParameter(g.MAX_TEXTURE_SIZE)<image.width)throw Error('atlas size');
+ const program=g.createProgram();
+ function shader(type,code){
+  const sh=g.createShader(type);g.shaderSource(sh,code);g.compileShader(sh);
+  if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(sh));
+  g.attachShader(program,sh);g.deleteShader(sh);
+ }
+ shader(g.VERTEX_SHADER,'attribute vec2 xy,uv,a,b,c; uniform vec3 k; uniform vec4 rect; varying highp vec2 t; void main(){ t=uv; vec2 v=(xy+a*k.x+b*k.y+c*k.z-rect.xy)/rect.zw; gl_Position=vec4(v.x*2.-1.,1.-v.y*2.,0.,1.);}');
+ shader(g.FRAGMENT_SHADER,'precision highp float; varying vec2 t; uniform sampler2D art; uniform bool mask; void main(){ vec4 px=texture2D(art,t); if(mask && px.a<.42)discard; gl_FragColor=px; }');
+ g.linkProgram(program);if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program));
+ g.useProgram(program);
+ const [rect,k,mask]=['rect','k','mask'].map(n=>g.getUniformLocation(program,n));
+ const tex=g.createTexture();g.bindTexture(g.TEXTURE_2D,tex);
+ g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+ g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,image);
+ for(const a of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,a,g.CLAMP_TO_EDGE);
+ g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.generateMipmap(g.TEXTURE_2D);
+ if(g.getError()!==g.NO_ERROR)throw Error('texture upload');
+ const all=[],indices=[],objects=[];
+ const masks=new Set(rig.layers.map(a=>a.clip).filter(Boolean));
+ for(const m of rig.layers){
+   const first=indices.length,base=all.length/10;
+   for(let j=0;j<m.pts.length;j+=2){
+     const x=m.pts[j],y=m.pts[j+1];
+     all.push(x,y,(x-m.rect[0]+m.at[0])/rig.size,(y-m.rect[1]+m.at[1])/rig.size);
+     for(let i=0;i<3;i++){
+       const f=m.d[i]?.at(-1);
+       if(f&&(m.axes[i].endsWith('Open')))all.push(m.d[i][0][j],m.d[i][0][j+1]);
+       else all.push(f?.[j]||0,f?.[j+1]||0);
+     }
+   }
+   for(const i of m.indices)indices.push(i+base);
+   const mult=m.axes.map((a,i)=>({a,key:i,def:rig.params[a][3],closed:a.endsWith('Open')}));
+   objects.push({first,count:m.indices.length,mult,clip:m.clip,mask:masks.has(m.id)});
+ }
+ const verts=g.createBuffer(),tris=g.createBuffer();
+ g.bindBuffer(g.ARRAY_BUFFER,verts);g.bufferData(g.ARRAY_BUFFER,new Float32Array(all),g.STATIC_DRAW);
+ g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,tris);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),g.STATIC_DRAW);
+ for(const [i,n] of ['xy','uv','a','b','c'].entries()){
+   const loc=g.getAttribLocation(program,n);g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,2,g.FLOAT,false,40,i*8);
+ }
+ g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.enable(g.STENCIL_TEST);
+ const flags=new Float32Array(3),full=[0,0,rig.w,rig.h];
+ return {paint(p,view=full){
+   g.viewport(0,0,canvas.width,canvas.height);g.uniform4fv(rect,view);
+   g.stencilMask(255);g.clear(g.COLOR_BUFFER_BIT|g.STENCIL_BUFFER_BIT);
+   for(const m of objects){
+     if(m.mask){g.stencilMask(255);g.clear(g.STENCIL_BUFFER_BIT)}
+     g.stencilMask(m.mask?255:0);
+     g.stencilFunc(m.clip?g.EQUAL:g.ALWAYS,1,255);g.stencilOp(g.KEEP,g.KEEP,g.REPLACE);g.uniform1i(mask,m.mask);
+     flags.fill(0);
+     for(const ch of m.mult)flags[ch.key]=ch.closed?1-(p[ch.a]??ch.def):(p[ch.a]??ch.def);
+     g.uniform3fv(k,flags);g.drawElements(g.TRIANGLES,m.count,g.UNSIGNED_SHORT,m.first*2);
+   }
+ },dispose(){g.deleteTexture(tex);g.deleteBuffer(verts);g.deleteBuffer(tris);g.deleteProgram(program)}};
+}
+
+function butterfly(el) {
+    const paper=el.querySelector('.hs-paper');
+    if(!paper)return;
+    const left=paper.cloneNode(false),right=paper.cloneNode(false);
+    left.classList.add('dn-left');right.classList.add('dn-right');paper.classList.add('dn-mid');
+    el.classList.add('dn-fold');el.append(left,right);
+    return {
+        move(t,running,play){
+            el.style.transform=running?'translateY('+Math.sin(t*1.7)*2.2+'px)':'';
+            const lean=running?Math.sin(t*1.42)*2:0;
+            const angle=running?10+(play?31:21)*(.5+.5*Math.sin(t*(play?4.7:2.9))):0;
+            const common='rotate('+(-13+lean)+'deg)';
+            left.style.transform=common+' perspective(280px) rotateY('+angle+'deg)';
+            right.style.transform=common+' perspective(280px) rotateY('+(-angle)+'deg)';
+            paper.style.transform=common;
+        },
+        clear(){left.remove();right.remove();el.classList.remove('dn-fold');paper.classList.remove('dn-mid');el.style.transform='';paper.style.transform=''}
+    };
+}
+
+export function attachPortrait({panel,audioEl},signal){
+ const player=panel.querySelector('[data-pane="player"]');
+ const print=player?.querySelector('.dn-scenery'),motion=player?.querySelector('.fm-motion');
+ if(!print||!motion||signal.aborted)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const plane=document.createElement('div');
+ plane.hidden=true;plane.className='dn-live-plane';plane.setAttribute('aria-hidden','true');
+ print.append(plane);
+ const active=()=>!signal.aborted&&!document.hidden&&visible&&!reduce.matches&&panel.classList.contains('open')&&
+    panel.dataset.theme==='haraguchi'&&player.classList.contains('active')&&motion.getAttribute('aria-pressed')==='true'&&
+    !panel.querySelector('#st-music-sounddeck-skin-overlay.open,.rr-art:not(:has(.hs-poster))');
+ let frame=0,start=0,t=0,space,wing,visible=false,renderer,canvas,loading=false,failed=false,sleepTimer=0;
+ function release(){
+   renderer?.dispose();renderer=null;
+   canvas?.remove();canvas=null;plane.hidden=true;
+ }
+ async function load(){
+   if(loading||renderer||failed||!active())return;
+   loading=true;
+   try{
+     const pic=new Image();
+     const [rig]=await Promise.all([loadMesh(signal),(async()=>{pic.src=atlasURL;await pic.decode()})()]);
+     if(!active())return;
+     canvas=document.createElement('canvas');plane.append(canvas);
+     canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();failed=true;plane.hidden=true;renderer=null},{signal});
+     canvas.addEventListener('webglcontextrestored',()=>{if(!signal.aborted){release();failed=false;sync()}},{signal});
+     renderer=renderRig(canvas,rig,pic);
+     fit();
+   }catch(e){
+     release();failed=true;
+     if(!signal.aborted)console.warn('[DANTE] 主视觉已切回静态原画',e.message);
+   }finally{loading=false}
+ }
+ function fit(){
+   if(!canvas||!renderer)return;
+   const w=Math.min(1320,Math.max(768,Math.round(print.clientWidth*Math.min(1.6,devicePixelRatio)/3)*3));
+   if(canvas.width!==w){canvas.width=w;canvas.height=w*2/3}
+ }
+ function tick(now){
+   frame=0;
+   if(!active()){sync();return}
+   if(!start||now-start>=32){
+      t+=start?Math.min((now-start)*.001,.09):0;start=now;
+      if(renderer){
+         const pose=cycle(t);
+         renderer.paint(pose);
+         plane.hidden=false;
+         plane.dataset.blink=(1-pose.ParamEyeROpen).toFixed(2);
+      }
+      wing?.move(t,true,!audioEl.paused);
+   }
+   frame=requestAnimationFrame(tick);
+ }
+ function sync(){
+    if(signal.aborted)return;
+    const el=player.querySelector('.hs-space');
+    if(space!==el){wing?.clear();space=el;wing=el?butterfly(el):null}
+    if(active()){
+       clearTimeout(sleepTimer);sleepTimer=0;
+       load();
+       if(!frame)frame=requestAnimationFrame(tick);
+    }else{
+       cancelAnimationFrame(frame);frame=start=0;plane.hidden=true;
+       wing?.move(0,false,false);
+       if(renderer&&!sleepTimer)sleepTimer=setTimeout(()=>{sleepTimer=0;if(!active())release()},18000);
+    }
+ }
+ const obs=new MutationObserver(sync);
+ for(const n of [panel,player,motion,player.querySelector('.st-music-sounddeck-lyric-stage'),panel.querySelector('#st-music-sounddeck-skin-overlay')])
+    if(n)obs.observe(n,{attributes:true,attributeFilter:['class','data-theme','aria-pressed']});
+ const lyrics=player.querySelector('#st-music-sounddeck-lyric-scroll');
+ if(lyrics)obs.observe(lyrics,{childList:true});
+ const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()});io.observe(print);
+ const ro=new ResizeObserver(fit);ro.observe(print);
+ reduce.addEventListener('change',sync,{signal});document.addEventListener('visibilitychange',sync,{signal});
+ signal.addEventListener('abort',()=>{obs.disconnect();io.disconnect();ro.disconnect();clearTimeout(sleepTimer);cancelAnimationFrame(frame);wing?.clear();release();plane.remove()},{once:true});
+ sync();
+}
