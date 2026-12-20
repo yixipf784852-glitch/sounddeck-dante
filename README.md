@@ -1,4 +1,4 @@
-# SoundDeck 56 · 神曲 DANTE B
+# SoundDeck 56 
 
 SillyTavern 1.19.0 前端扩展，版本 0.2.0。含九套皮肤。回线 09 提供 Miku 动态主视觉、字幕、透卡、纸页以及纸蝶与小播放器。资源随扩展安装，无需安装 Cubism 或酒馆助手。
 
