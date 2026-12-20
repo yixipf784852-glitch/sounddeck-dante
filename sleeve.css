@@ -1390,3 +1390,18 @@
  #st-music-sounddeck-panel[data-theme=haraguchi] .dn-live-plane{width:max(100%,150cqh);top:94%;left:84%;transform:translate(-84%,-94%)}
 }
 #st-music-sounddeck-panel[data-theme=haraguchi] .dn-live-plane[hidden]{display:none!important}
+#st-music-sounddeck-panel .dn-lyric-art{display:none}
+@media(max-width:767px){
+ #st-music-sounddeck-panel[data-theme=haraguchi] .st-music-sounddeck-lyric-stage:is([data-ln=sub],[data-ln=glass]):not(:has(.hs-poster)){
+   isolation:isolate;
+ }
+ #st-music-sounddeck-panel[data-theme=haraguchi] :is([data-ln=sub],[data-ln=glass]):not(:has(.hs-poster))>.dn-lyric-art{
+   display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size;z-index:-1
+ }
+ #st-music-sounddeck-panel[data-theme=haraguchi] .dn-lyric-art .dn-live-plane{
+   top:51%;left:100%;transform:translate(-100%,-51%)
+ }
+ #st-music-sounddeck-panel[data-theme=haraguchi] [data-ln=glass]>.dn-lyric-art .dn-live-plane{
+   width:max(100%,195cqh);top:100%;transform:translate(-100%,-100%)
+ }
+}

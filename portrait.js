@@ -1,3 +1,5 @@
+import {bindMusic} from './rhythm.js';
+
 const atlasURL=new URL('./dante.webp',import.meta.url).href;
 async function loadMesh(signal){const res=await fetch(new URL('./dante.json',import.meta.url),{signal});if(!res.ok)throw Error('asset '+res.status);return res.json()}
 function cycle(time){
@@ -18,6 +20,18 @@ function cycle(time){
 
 // Registered mesh player. One upload, three additive channels per mesh.
 // White-of-eye writes stencil. Iris and highlights are always full scale.
+// Derived once in model coordinates. The eyes, lashes and stencil receive
+// identical head weights. The mouth is painted on the Cloak mesh.
+function expressionWeights(id,x,y) {
+ const fade=v=>Math.max(0,Math.min(1,v));
+ const head=['Branches','Palm','Thread'].includes(id)?0:
+   fade((1370-y)/370)*fade((x-990)/540)*fade((2496-x)/152)*fade(y/155);
+ if(id!=='Cloak'||x<1710||x>2110||y<795||y>1050)return [head,0,0];
+ const lip=(cx,cy)=>Math.exp(-.5*((x-cx)**2/1350+(y-cy)**2/1090));
+ const l=lip(1847,911),r=lip(1979,950);
+ return [head,-4*l+9*r,-15*l-12*r+3*lip(1911,944)];
+}
+
 function renderRig(canvas,rig,image){
  const g=canvas.getContext('webgl',{alpha:false,depth:false,stencil:true,antialias:true,powerPreference:'low-power'});
  if(!g||!g.getContextAttributes()?.stencil)throw Error('WebGL stencil unavailable');
@@ -28,11 +42,23 @@ function renderRig(canvas,rig,image){
   if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(sh));
   g.attachShader(program,sh);g.deleteShader(sh);
  }
- shader(g.VERTEX_SHADER,'attribute vec2 xy,uv,a,b,c; uniform vec3 k; uniform vec4 rect; varying highp vec2 t; void main(){ t=uv; vec2 v=(xy+a*k.x+b*k.y+c*k.z-rect.xy)/rect.zw; gl_Position=vec4(v.x*2.-1.,1.-v.y*2.,0.,1.);}');
+ shader(g.VERTEX_SHADER,`
+   attribute vec2 xy,uv,a,b,c;
+   attribute vec3 face;
+   uniform vec2 action;
+   uniform vec3 k;
+   uniform vec4 rect;
+   varying highp vec2 t;
+   void main(){
+     t=uv;
+     vec2 expression=vec2(-4.,17.)*face.x*action.x + face.yz*action.y;
+     vec2 v=(xy+a*k.x+b*k.y+c*k.z+expression-rect.xy)/rect.zw;
+     gl_Position=vec4(v.x*2.-1.,1.-v.y*2.,0.,1.);
+   }`);
  shader(g.FRAGMENT_SHADER,'precision highp float; varying vec2 t; uniform sampler2D art; uniform bool mask; void main(){ vec4 px=texture2D(art,t); if(mask && px.a<.42)discard; gl_FragColor=px; }');
  g.linkProgram(program);if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program));
  g.useProgram(program);
- const [rect,k,mask]=['rect','k','mask'].map(n=>g.getUniformLocation(program,n));
+ const [rect,k,mask,action]=['rect','k','mask','action'].map(n=>g.getUniformLocation(program,n));
  const tex=g.createTexture();g.bindTexture(g.TEXTURE_2D,tex);
  g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
  g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,image);
@@ -42,7 +68,7 @@ function renderRig(canvas,rig,image){
  const all=[],indices=[],objects=[];
  const masks=new Set(rig.layers.map(a=>a.clip).filter(Boolean));
  for(const m of rig.layers){
-   const first=indices.length,base=all.length/10;
+   const first=indices.length,base=all.length/13;
    for(let j=0;j<m.pts.length;j+=2){
      const x=m.pts[j],y=m.pts[j+1];
      all.push(x,y,(x-m.rect[0]+m.at[0])/rig.size,(y-m.rect[1]+m.at[1])/rig.size);
@@ -51,6 +77,7 @@ function renderRig(canvas,rig,image){
        if(f&&(m.axes[i].endsWith('Open')))all.push(m.d[i][0][j],m.d[i][0][j+1]);
        else all.push(f?.[j]||0,f?.[j+1]||0);
      }
+     all.push(...expressionWeights(m.id,x,y));
    }
    for(const i of m.indices)indices.push(i+base);
    const mult=m.axes.map((a,i)=>({a,key:i,def:rig.params[a][3],closed:a.endsWith('Open')}));
@@ -59,13 +86,14 @@ function renderRig(canvas,rig,image){
  const verts=g.createBuffer(),tris=g.createBuffer();
  g.bindBuffer(g.ARRAY_BUFFER,verts);g.bufferData(g.ARRAY_BUFFER,new Float32Array(all),g.STATIC_DRAW);
  g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,tris);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),g.STATIC_DRAW);
- for(const [i,n] of ['xy','uv','a','b','c'].entries()){
-   const loc=g.getAttribLocation(program,n);g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,2,g.FLOAT,false,40,i*8);
+ for(const [i,n] of ['xy','uv','a','b','c','face'].entries()){
+   const loc=g.getAttribLocation(program,n);g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,n==='face'?3:2,g.FLOAT,false,52,i*8);
  }
  g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.enable(g.STENCIL_TEST);
  const flags=new Float32Array(3),full=[0,0,rig.w,rig.h];
  return {paint(p,view=full){
    g.viewport(0,0,canvas.width,canvas.height);g.uniform4fv(rect,view);
+   g.uniform2f(action,p.ParamNod||0,p.ParamSmile||0);
    g.stencilMask(255);g.clear(g.COLOR_BUFFER_BIT|g.STENCIL_BUFFER_BIT);
    for(const m of objects){
      if(m.mask){g.stencilMask(255);g.clear(g.STENCIL_BUFFER_BIT)}
@@ -85,10 +113,10 @@ function butterfly(el) {
     left.classList.add('dn-left');right.classList.add('dn-right');paper.classList.add('dn-mid');
     el.classList.add('dn-fold');el.append(left,right);
     return {
-        move(t,running,play){
-            el.style.transform=running?'translateY('+Math.sin(t*1.7)*2.2+'px)':'';
+        move(t,running,energy=0){
+            el.style.transform=running?'translateY('+(Math.sin(t*1.7)*2.2-3*energy)+'px)':'';
             const lean=running?Math.sin(t*1.42)*2:0;
-            const angle=running?10+(play?31:21)*(.5+.5*Math.sin(t*(play?4.7:2.9))):0;
+            const angle=running?10+(21+14*energy)*(.5+.5*Math.sin(t*2.9+energy)):0;
             const common='rotate('+(-13+lean)+'deg)';
             left.style.transform=common+' perspective(280px) rotateY('+angle+'deg)';
             right.style.transform=common+' perspective(280px) rotateY('+(-angle)+'deg)';
@@ -101,14 +129,25 @@ function butterfly(el) {
 export function attachPortrait({panel,audioEl},signal){
  const player=panel.querySelector('[data-pane="player"]');
  const print=player?.querySelector('.dn-scenery'),motion=player?.querySelector('.fm-motion');
- if(!print||!motion||signal.aborted)return;
+ const stage=player?.querySelector('.st-music-sounddeck-lyric-stage');
+ if(!print||!motion||!stage||signal.aborted)return;
+ const music=bindMusic(audioEl,signal);
+ const narrow=matchMedia('(max-width:767px)');
+ // On phones with lyrics the cover area is collapsed and the illustration
+ // lives under the lyrics. Move the same WebGL canvas between the two slots.
+ const backdrop=document.createElement('div');
+ backdrop.className='dn-lyric-art';
+ backdrop.setAttribute('aria-hidden','true');
+ stage.append(backdrop);
+ let slot=print;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const plane=document.createElement('div');
  plane.hidden=true;plane.className='dn-live-plane';plane.setAttribute('aria-hidden','true');
  print.append(plane);
- const active=()=>!signal.aborted&&!document.hidden&&visible&&!reduce.matches&&panel.classList.contains('open')&&
+ const active=()=>!failed&&!signal.aborted&&!document.hidden&&visible&&!reduce.matches&&panel.classList.contains('open')&&
     panel.dataset.theme==='haraguchi'&&player.classList.contains('active')&&motion.getAttribute('aria-pressed')==='true'&&
-    !panel.querySelector('#st-music-sounddeck-skin-overlay.open,.rr-art:not(:has(.hs-poster))');
+    !panel.querySelector('#st-music-sounddeck-skin-overlay.open,.rr-art:not(:has(.hs-poster))')&&
+    (slot!==backdrop||(stage.dataset.ln!=='paper'&&!stage.querySelector('.editing')));
  let frame=0,start=0,t=0,space,wing,visible=false,renderer,canvas,loading=false,failed=false,sleepTimer=0;
  function release(){
    renderer?.dispose();renderer=null;
@@ -133,21 +172,23 @@ export function attachPortrait({panel,audioEl},signal){
  }
  function fit(){
    if(!canvas||!renderer)return;
-   const w=Math.min(1320,Math.max(768,Math.round(print.clientWidth*Math.min(1.6,devicePixelRatio)/3)*3));
+   const w=Math.min(1320,Math.max(768,Math.round(slot.clientWidth*Math.min(1.6,devicePixelRatio)/3)*3));
    if(canvas.width!==w){canvas.width=w;canvas.height=w*2/3}
  }
  function tick(now){
    frame=0;
    if(!active()){sync();return}
    if(!start||now-start>=32){
-      t+=start?Math.min((now-start)*.001,.09):0;start=now;
+      const dt=start?Math.min((now-start)*.001,.09):0;
+      t+=dt;start=now;
+      const pose=cycle(t);
+      const energy=music.apply(pose,t,dt);
       if(renderer){
-         const pose=cycle(t);
          renderer.paint(pose);
          plane.hidden=false;
          plane.dataset.blink=(1-pose.ParamEyeROpen).toFixed(2);
       }
-      wing?.move(t,true,!audioEl.paused);
+      wing?.move(t,true,energy);
    }
    frame=requestAnimationFrame(tick);
  }
@@ -155,7 +196,15 @@ export function attachPortrait({panel,audioEl},signal){
     if(signal.aborted)return;
     const el=player.querySelector('.hs-space');
     if(space!==el){wing?.clear();space=el;wing=el?butterfly(el):null}
-    if(active()){
+    const target=narrow.matches&&!stage.querySelector('.hs-poster')?backdrop:print;
+    if(target!==slot){
+       io.unobserve(slot);ro.unobserve(slot);
+       slot=target;slot.append(plane);visible=false;
+       io.observe(slot);ro.observe(slot);
+    }
+    const enabled=active();
+    music.show(enabled);
+    if(enabled){
        clearTimeout(sleepTimer);sleepTimer=0;
        load();
        if(!frame)frame=requestAnimationFrame(tick);
@@ -166,13 +215,17 @@ export function attachPortrait({panel,audioEl},signal){
     }
  }
  const obs=new MutationObserver(sync);
- for(const n of [panel,player,motion,player.querySelector('.st-music-sounddeck-lyric-stage'),panel.querySelector('#st-music-sounddeck-skin-overlay')])
-    if(n)obs.observe(n,{attributes:true,attributeFilter:['class','data-theme','aria-pressed']});
+ for(const n of [panel,player,motion,stage,panel.querySelector('#st-music-sounddeck-skin-overlay')])
+    if(n)obs.observe(n,{attributes:true,attributeFilter:['class','data-theme','aria-pressed','data-ln']});
  const lyrics=player.querySelector('#st-music-sounddeck-lyric-scroll');
  if(lyrics)obs.observe(lyrics,{childList:true});
- const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()});io.observe(print);
+ const io=new IntersectionObserver(entries=>{
+    for(const e of entries)if(e.target===slot)visible=e.isIntersecting;
+    sync();
+ });io.observe(print);
  const ro=new ResizeObserver(fit);ro.observe(print);
+ narrow.addEventListener('change',sync,{signal});
  reduce.addEventListener('change',sync,{signal});document.addEventListener('visibilitychange',sync,{signal});
- signal.addEventListener('abort',()=>{obs.disconnect();io.disconnect();ro.disconnect();clearTimeout(sleepTimer);cancelAnimationFrame(frame);wing?.clear();release();plane.remove()},{once:true});
+ signal.addEventListener('abort',()=>{obs.disconnect();io.disconnect();ro.disconnect();clearTimeout(sleepTimer);cancelAnimationFrame(frame);wing?.clear();release();plane.remove();backdrop.remove()},{once:true});
  sync();
 }
