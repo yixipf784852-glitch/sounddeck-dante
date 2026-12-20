@@ -4,7 +4,7 @@
 export function createMiniRig(sprite) {
     if (!sprite || !window.Path2D) return null;
     const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 192;
+    canvas.width = canvas.height = 384;
     const g = canvas.getContext('2d');
     if (!g) return null;
     const ink = '#080a12', teal = '#049faf', blue = '#193a68', dark = '#081937';
@@ -56,7 +56,7 @@ export function createMiniRig(sprite) {
         shape('M489 392 Q487 413 511 413 Q535 413 535 392Z', '#a68494');
         shape('M511 437 L496 456 L505 462 L512 446 L519 462 L528 456Z','#b40846',ink,0);
     }
-    function eye(side, open, gaze, smile) {
+    function eye(side, open, gaze, smile, look) {
         const b = 1 - Math.min(1, Math.max(0, open));
         const y = 331+13*b, z = 325+15*b, arch = 309+(44+5*smile)*b;
         const top = 'M425 '+y+' Q457 '+arch+' 489 '+z;
@@ -65,9 +65,9 @@ export function createMiniRig(sprite) {
             const mask = new Path2D(top+' L484 '+(353-13*b)+lower+'Z');
             draw(mask,'#cccbc7',ink,0);
             g.save(); g.clip(mask);
-            const x = 460+side*(5.5+2*gaze);
+            const x = 460+side*(4.2+2*gaze+7*look);
             oval(x,336+3*gaze,20.2,21.8,'#069eaf',3.2);
-            oval(x,336+3*gaze,8.2,9,'#111821');
+            oval(x,336+3*gaze,8.2,9,'#111821'); oval(x+5,329+3*gaze,3.6,3.6,'#f9fcfa');
             g.restore();
             draw(new Path2D('M484 '+(353-13*b)+lower),null,ink,2.4*open);
         }
@@ -83,7 +83,7 @@ export function createMiniRig(sprite) {
         both(side => {
             oval(458,370-7*dip,15,13,'#c999a3');
             shape('M444 276 Q456 268 472 272', null,ink,1.7);
-            eye(side,side<0?p.ParamEyeROpen:p.ParamEyeLOpen,p.ParamPalmGaze,p.ParamSmile);
+            eye(side,side<0?p.ParamEyeROpen:p.ParamEyeLOpen,p.ParamPalmGaze,p.ParamSmile,p.lookAt||0);
         });
         oval(508,366-3*dip,1.4,1.4,ink);
         draw(new Path2D('M503 '+(382-8*dip)+' q7 '+(5+4*p.ParamSmile)+' 14 0'),null,ink,2.6);
@@ -104,8 +104,8 @@ export function createMiniRig(sprite) {
         const dip=p.ParamNod, lag=p.ParamFollow, breath=-3*p.ParamBreath;
         const roll=-.036 + .038*p.ParamAngleZ, bob=breath+8*dip+4*lag;
         const sway=3*p.ParamHairRoot;
-        g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,192,192);
-        g.scale(192/870,192/870);g.translate(-77,-86);
+        g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,384,384);
+        g.scale(384/870,384/870);g.translate(-77,-86);
         g.lineJoin=g.lineCap='round';
         both(side=>{
             // Transform the roots around the same pivot as the head. The

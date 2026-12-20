@@ -136,7 +136,7 @@ function butterfly(el) {
     };
 }
 
-export function attachPortrait({panel,audioEl,toggleBtn},signal){
+export function attachPortrait({panel,audioEl,toggleBtn,letter},signal){
  const player=panel.querySelector('[data-pane="player"]');
  const print=player?.querySelector('.dn-scenery'),motion=player?.querySelector('.fm-motion');
  const stage=player?.querySelector('.st-music-sounddeck-lyric-stage');
@@ -206,6 +206,7 @@ export function attachPortrait({panel,audioEl,toggleBtn},signal){
             pose.ParamSmile+=settle*(.94-pose.ParamSmile);
             pose.ParamNod+=settle*(.38-pose.ParamNod);
          }
+         letter.frame(dt,energy,pose,now,audioEl.currentTime);
          mini.render(pose);
          if(mode!=='play'&&now>=miniUntil){start=0;return}
       }else if(renderer){
@@ -232,7 +233,8 @@ export function attachPortrait({panel,audioEl,toggleBtn},signal){
     // is drawn with paths only, so collapsing never loads the large atlas.
     const pose=toggleBtn?.dataset.dantePose;
     const next=mini&&inView&&moving()&&!panel.classList.contains('open')&&
-       !toggleBtn.classList.contains('is-docked')&&['play','pause','end'].includes(pose)?pose:'';
+       !toggleBtn.classList.contains('is-docked')&&['play','pause','idle','end'].includes(pose)?pose:'';
+    letter.setMotion(!!next);
     if(sprite)sprite.toggleAttribute('data-still',motion.getAttribute('aria-pressed')!=='true');
     if(next!==mode){
        mode=next;
@@ -254,7 +256,11 @@ export function attachPortrait({panel,audioEl,toggleBtn},signal){
        cancelAnimationFrame(frame);frame=start=0;
     }
  }
- const obs=new MutationObserver(sync);
+ const obs=new MutationObserver(changes=>{
+   if(changes.some(r=>r.attributeName==='data-wave'))miniUntil=performance.now()+680;
+   sync();
+ });
+ obs.observe(letter.root,{attributes:true,attributeFilter:['data-wave']});
  for(const n of [panel,player,motion,stage,panel.querySelector('#st-music-sounddeck-skin-overlay')])
     if(n)obs.observe(n,{attributes:true,attributeFilter:['class','data-theme','aria-pressed','data-ln']});
  if(mini)obs.observe(toggleBtn,{attributes:true,attributeFilter:['class','data-theme','data-dante-pose']});

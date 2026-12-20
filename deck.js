@@ -1,5 +1,6 @@
 // SoundDeck — 音律解析
 
+import {attachLetter} from './letter.js';
 export function mountDeck(api,signal){
 
   const PLUGIN_ID = 'st-music-sounddeck';
@@ -5386,11 +5387,67 @@ export function mountDeck(api,signal){
         <span class="${PLUGIN_ID}-dock-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></span>
         <span class="${PLUGIN_ID}-dock-note">♪</span>
       </div>
-      <div class="st-music-sounddeck-fw-shell hs-mini mf-B">
- <div class="mf-art" aria-hidden="true"><span class="mf-eyes"></span><span class="dn-sprite"></span></div>
- <button class="hs-expand" type="button" aria-label="展开音律解析">
- <span class="st-music-sounddeck-fw-title">神曲 · DANTE</span><span class="hs-clock">STANDBY　00:00</span></button>
- <button class="st-music-sounddeck-pill-play hs-quick" type="button" aria-label="播放或暂停"></button>
+      <div class="st-music-sounddeck-fw-shell hs-mini dn-letter">
+<svg class="dn-plate" viewBox="0 0 312 168" aria-hidden="true"><defs>
+ <path id="sd09-star" d="M0-8 Q.58-.85 5 0 Q.58.85 0 8 Q-.58.85-5 0 Q-.58-.85 0-8Z"/>
+ <g id="sd09-polaris" fill="#ffe5ab"><path stroke="currentColor" stroke-width=".45" fill="none" d="M0-14V14 M-12 0H12 M-6-6 6 6 M-6 6 6-6"/><use href="#sd09-star"/><circle r="7.8" fill="none" stroke="#edce8b" stroke-width=".4"/></g>
+ <linearGradient id="sd09-edge" x2="1" y2=".25"><stop stop-color="#ce9d56"/><stop offset=".23" stop-color="#fff4bc"/><stop offset=".46" stop-color="#a18a61"/><stop offset=".8" stop-color="#f4dfb2"/><stop offset="1" stop-color="#b49156"/></linearGradient>
+ <linearGradient id="sd09-ink" x2=".85" y2="1"><stop stop-color="#20445e"/><stop offset=".58" stop-color="#102440"/><stop offset="1" stop-color="#0b152a"/></linearGradient>
+ <linearGradient id="sd09-moon" x2=".12" y2="1"><stop stop-color="#ffdc9b"/><stop offset=".55" stop-color="#fff8de"/><stop offset="1" stop-color="#e3a764"/></linearGradient>
+ <radialGradient id="sd09-sea" cx=".5" cy=".48" r=".52"><stop stop-color="#40879d"/><stop offset=".62" stop-color="#1b4967"/><stop offset="1" stop-color="#071931"/></radialGradient>
+ <radialGradient id="sd09-night"><stop stop-color="#428199"/><stop offset=".8" stop-color="#184a6f"/><stop offset="1" stop-color="#072639"/></radialGradient>
+ <linearGradient id="sd09-threadInk"><stop stop-color="#bd274a"/><stop offset=".45" stop-color="#ff7072"/><stop offset=".74" stop-color="#fa435e"/><stop offset="1" stop-color="#ff9390"/></linearGradient>
+<linearGradient id="sd09-silk" x1="14" y1="0" x2="300" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#92cfeb"/><stop offset=".3" stop-color="#7eb9e8" stop-opacity=".54"/><stop offset=".62" stop-color="#99d3f8"/><stop offset="1" stop-color="#85c5f2"/></linearGradient><clipPath id="sd09-inside"><path d="M10 89Q10 84 17 80 L27 74 Q175 92 298 79 L303 86 L303 129 L284 148 Q165 155 22 148 L10 136Z"/></clipPath></defs>
+     <g transform="translate(230 62)">
+      <circle r="45" fill="url(#sd09-night)" opacity=".84"/>
+      <path d="M10-44A45 45 0 1 1-43 13A40 40 0 1 0 10-44" fill="url(#sd09-moon)" class="radiant"/>
+      <g fill="none" stroke="url(#sd09-edge)"><circle r="47.8" stroke-width=".48"/><circle r="51.2" stroke-width="1.9" stroke-dasharray=".35 4.675"/><ellipse rx="73" ry="24" transform="rotate(-22)" stroke-width=".46"/></g>
+      <g><circle cx="28.0" cy="0.0" r="0.34" fill="#d1f9ff"/><circle cx="-22.9" cy="20.9" r="0.51" fill="#d1f9ff"/><circle cx="3.0" cy="-33.9" r="0.68" fill="#d1f9ff"/><circle cx="22.5" cy="29.4" r="0.34" fill="#d1f9ff"/><circle cx="-39.4" cy="-7.0" r="0.51" fill="#d1f9ff"/><circle cx="24.5" cy="-15.6" r="0.68" fill="#d1f9ff"/><circle cx="-8.3" cy="30.9" r="0.34" fill="#d1f9ff"/><circle cx="-16.1" cy="-31.1" r="0.51" fill="#d1f9ff"/><circle cx="35.7" cy="13.0" r="0.68" fill="#d1f9ff"/><circle cx="-37.9" cy="15.6" r="0.34" fill="#d1f9ff"/><circle cx="12.7" cy="-27.2" r="0.51" fill="#d1f9ff"/><circle cx="9.9" cy="31.5" r="0.68" fill="#d1f9ff"/><circle cx="-31.1" cy="-18.1" r="0.34" fill="#d1f9ff"/><circle cx="38.1" cy="-8.4" r="0.51" fill="#d1f9ff"/><circle cx="-16.1" cy="22.9" r="0.68" fill="#d1f9ff"/><circle cx="-4.0" cy="-30.7" r="0.34" fill="#d1f9ff"/><circle cx="26.0" cy="21.9" r="0.51" fill="#d1f9ff"/><circle cx="-37.0" cy="1.5" r="0.68" fill="#d1f9ff"/><circle cx="28.4" cy="-28.2" r="0.34" fill="#d1f9ff"/><circle cx="-1.4" cy="29.0" r="0.51" fill="#d1f9ff"/><circle cx="-20.5" cy="-24.6" r="0.68" fill="#d1f9ff"/><circle cx="34.7" cy="4.7" r="0.34" fill="#d1f9ff"/><circle cx="-31.2" cy="21.7" r="0.51" fill="#d1f9ff"/><circle cx="9.0" cy="-40.0" r="0.68" fill="#d1f9ff"/><circle cx="14.9" cy="26.0" r="0.34" fill="#d1f9ff"/><circle cx="-31.4" cy="-10.1" r="0.51" fill="#d1f9ff"/><circle cx="32.7" cy="-15.1" r="0.68" fill="#d1f9ff"/><circle cx="-15.1" cy="36.0" r="0.34" fill="#d1f9ff"/></g>
+      <use href="#sd09-polaris" transform="translate(42 -29) scale(.75)" color="#fceaaf"/>
+      <use href="#sd09-star" transform="translate(-41 -20) scale(.66)" fill="#ffdea4"/>
+      <path d="M59-35V-7l-1.7 3 1.7 3 1.7-3-1.7-3M-62 20V-2" stroke="#eac98e" stroke-width=".55" fill="none"/>
+      <use href="#sd09-star" transform="translate(-62 -2) scale(.61)" fill="#ffdea4"/>
+     </g>
+     <path d="M9 89Q9 84 17 80 L27 73 Q175 91 298 78 L304 86 L304 129 L284 149 Q165 156 22 149 L9 136Z" stroke="#080f20" stroke-width="2" fill="url(#sd09-ink)"/>
+     <path d="M10 89Q10 84 17 80 L27 74 Q175 92 298 79 L303 86 L303 129 L284 148 Q165 155 22 148 L10 136Z" fill="none" stroke="url(#sd09-edge)" stroke-width=".85"/>
+     <g fill="none" stroke="#81c8da" opacity=".43" stroke-width=".36" id="sd09-waves" clip-path="url(#sd09-inside)"></g>
+     <path d="M14 121V134L24 145 Q152 151 282 145L299 128V106" fill="none" stroke="url(#sd09-edge)" stroke-width=".38"/>
+     <path d="M17 75C8 70 1 76 6 83 Q8 87 14 88 M298 77 C309 67 314 83 303 92" stroke="#fd5d64" fill="none"/>
+     <path id="sd09-thread" d="M14 74 Q188 94 298 77" stroke="url(#sd09-threadInk)" stroke-width="1.85" fill="none"/>
+     <path id="sd09-played" stroke="#ffe7b9" stroke-width="1.32" fill="none" class="radiant"/>
+     <use href="#sd09-star" transform="translate(14 74) scale(.75)" fill="#ffe8b2"/>
+     <use href="#sd09-star" transform="translate(298 77) scale(.75)" fill="#ffe8b2"/>
+     <g transform="translate(48 111)"><circle r="35.5" fill="#0a1930" stroke="url(#sd09-edge)" stroke-width=".8"/><circle r="33" fill="none" stroke="#ffe2a5" stroke-opacity=".65" stroke-width="1.8" stroke-dasharray=".4 2.84"/></g>
+     <use href="#sd09-polaris" transform="translate(17 130) scale(.69)" color="wheat"/>
+     <use href="#sd09-star" transform="translate(69 141) scale(.52)" fill="#ffe8b2"/>
+     <use href="#sd09-star" transform="translate(205 146.8) scale(.55)" fill="#ffe8b2"/>
+    </svg>
+<svg id="sd09-northern" class="dn-lights" viewBox="0 0 312 168" aria-hidden="true">
+    <defs>
+     <linearGradient id="sd09-beam" x2="0" y2="1"><stop stop-color="#57e8e7" stop-opacity="0"/><stop offset=".6" stop-color="#79e2f6" stop-opacity=".68"/><stop offset="1" stop-color="#fff6d0"/></linearGradient>
+    </defs>
+    <g id="sd09-lightRig" transform="translate(230 84)"><path id="sd09-leftBeam" d="M-32 0L36-96H88Z" fill="url(#sd09-beam)"/>
+    <path id="sd09-rightBeam" d="M32 0L-36-96H-88Z" fill="url(#sd09-beam)"/>
+    <g fill="none" stroke="#ffefbc" stroke-width=".38" stroke-linejoin="round">
+    <path d="M-67-42L-49-68L-42-56L-31-77L0-58 26-70 58-58 64-40" stroke-dasharray="230" id="sd09-chart"/>
+    </g>
+    <g fill="#fff1bc"><use href="#sd09-star" transform="translate(-67 -42) scale(.55)"/><use href="#sd09-star" transform="translate(-49 -68) scale(.69)"/><use href="#sd09-star" transform="translate(-42 -56) scale(.4)"/><use href="#sd09-star" transform="translate(-31 -77) scale(.58)"/><use href="#sd09-star" transform="translate(26 -70) scale(.5)"/><use href="#sd09-star" transform="translate(58 -58) scale(.65)"/><use href="#sd09-star" transform="translate(64 -40) scale(.38)"/></g></g>
+   </svg>
+<span class="dn-caption"></span>
+<button class="hs-expand" type="button" aria-label="打开播放器">
+ <span class="dn-rose st-music-sounddeck-fw-cover"></span><span class="dn-mark">DANTE <i>✦</i> 09</span>
+ <span class="st-music-sounddeck-fw-title">神曲 · DANTE</span><span class="hs-clock">STANDBY</span>
+ <span class="dn-bars" aria-hidden="true"></span></button>
+<span class="dn-sprite" aria-hidden="true"></span>
+<button class="dn-hello" type="button" aria-label="向 Miku 打招呼" title="点一下打招呼 · 拖动可移位"></button>
+<div class="dn-butterfly" aria-hidden="true"><svg viewBox="-15 -10 30 21"><g id="sd09-wing">
+    <path d="M0-2L-9-9-14-7-12 0-7 2-10 3-7 8-2 9 0 2" fill="#273456" stroke="#ffecb6" stroke-width=".6"/>
+    <path d="M0-2L-9-9-14-7-12 0-7 2Z" fill="#fff6dd"/><path d="M-13-7L0-2-7 1Z" fill="#b9dae8"/>
+    <path d="M-9 3L-2 1-7 8" fill="#428ab0"/></g><use href="#sd09-wing" transform="scale(-1 1)"/>
+    <path d="M-1-3H1L0 7Z" fill="#f45660"/><path stroke="#fff1c9" stroke-width=".55" fill="none" d="M0-3L3-9 M0-3L-3-9"/>
+   </svg></div>
+<div class="dn-scrub" role="slider" tabindex="-1" aria-label="调整歌曲进度" aria-valuemin="0" aria-valuenow="0" aria-valuemax="0" aria-disabled="true" title="拖动纸蝶调整播放位置"><svg viewBox="0 0 312 168" aria-hidden="true"><path stroke="transparent" stroke-width="27" fill="none"/></svg></div>
+<button class="st-music-sounddeck-pill-play hs-quick" type="button" aria-label="播放或暂停"></button>
 </div>
       <div class="st-music-sounddeck-fw-shell pnp-mini"><div class="pnp-cardface st-music-sounddeck-fw-cover"><span>？</span></div><div class="pnp-m-info"><b class="pnp-callsign"><i></i>匿名放送室</b><div class="st-music-sounddeck-fw-title">ピノキオピー</div><span class="pnp-clock">STANDBY</span></div><button class="st-music-sounddeck-pill-play pnp-mini-btn" type="button" title="播放 / 暂停" aria-label="播放 / 暂停">${ICONS.play}</button><div class="pnp-mini-line"></div></div>
       <div class="st-music-sounddeck-fw-shell kdw-mini"><div class="kdw-cardface st-music-sounddeck-fw-cover"><span>？</span></div><div class="kdw-m-info"><b class="kdw-callsign"><i></i>怪電話</b><div class="st-music-sounddeck-fw-title">重音テト</div><span class="kdw-clock">STANDBY</span></div><button class="st-music-sounddeck-pill-play kdw-mini-btn" type="button" title="播放 / 暂停" aria-label="播放 / 暂停">${ICONS.play}</button><div class="kdw-mini-line"></div></div>
@@ -6255,7 +6312,8 @@ export function mountDeck(api,signal){
       }
     }
 
-    const toggleDrag = makeDraggable(toggleBtn, toggleBtn, 'toggle', `.${PLUGIN_ID}-pill-play`, () => {
+    const toggleDrag = makeDraggable(toggleBtn, toggleBtn, 'toggle', `.${PLUGIN_ID}-pill-play, .dn-scrub`, (event) => {
+      if (event.target?.closest('.dn-hello')) return;
       triggerToggleTap();
     });
     const panelDrag = makeDraggable(panel, dragHdr, 'panel', 'button, input, select');
@@ -6760,7 +6818,11 @@ export function mountDeck(api,signal){
     }
 
     let fmApp, lnApp;
-    const hsClock = toggleBtn.querySelector('.hs-clock'), hsLamp = panel.querySelector('.hs-led');
+    const letter = attachLetter(toggleBtn, signal, seekRatio, formatTime);
+    const hsLamp = panel.querySelector('.hs-led');
+    function isStrongPart(label) {
+      return !/预副歌|導歌|导歌|pre[-\s]?chorus|post[-\s]?chorus|サビ前/i.test(label) && /副歌|高潮|サビ|chorus|refrain|\b(drop|hook)\b/i.test(label);
+    }
     function updatePlayerVisuals() {
       const dur = getEffectiveDuration();
       const cur = getCurrentPlaybackSec();
@@ -6781,7 +6843,10 @@ export function mountDeck(api,signal){
         const pose = playing?'play':label==='PAUSE'?'pause':label==='END'?'end':'idle';
         if(toggleBtn.dataset.dantePose!==pose) toggleBtn.dataset.dantePose=pose;
         fmApp?.tick();
-        if (hsClock) hsClock.textContent = label + '   ' + formatTime(cur);
+        const seg = getActiveSegmentInfo(state.timeline, Math.floor(cur)).seg;
+        const currentLine = seg && seg.start_sec <= cur && !state.chatDetached && cur < seg.end_sec;
+        letter.update(cur,dur,playing,currentLine ? seg.lyrics || seg.label : '',
+          currentLine && isStrongPart(seg.label),Boolean(state.file && audioEl.src),label==='END');
         toggleBtn.style.setProperty('--hs-done', pct + '%');
         progressWrap.setAttribute('aria-valuenow', String(Math.round(pct)));
         progressWrap.setAttribute('aria-valuetext', formatTime(cur) + ' / ' + formatTime(dur));
@@ -8127,6 +8192,11 @@ export function mountDeck(api,signal){
     }
 
     toggleBtn.addEventListener('click', (e) => {
+      if (e.target?.closest('.dn-hello')) {
+        e.stopPropagation();
+        if (!toggleDrag.wasRecentlyDragged()) letter.greet();
+        return;
+      }
       if (e.target && e.target.closest(`.${PLUGIN_ID}-pill-play`)) {
         e.stopPropagation();
         togglePlayPause();
@@ -8262,9 +8332,12 @@ export function mountDeck(api,signal){
       return Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
     }
     function seekFromClientX(clientX) {
+      seekRatio(calcRatio(clientX));
+    }
+    function seekRatio(ratio) {
       const dur = getEffectiveDuration();
       if (!dur) return;
-      const targetSec = calcRatio(clientX) * dur;
+      const targetSec = ratio * dur;
       setPlaybackSec(targetSec);
       state.lastSegIndex = getActiveSegmentInfo(state.timeline, targetSec).index;
       updatePlayerVisuals();
@@ -8967,7 +9040,7 @@ lnApp=mountLineLyrics();
       }
       style.remove();toggleBtn.remove();panel.remove();
     };
-    mounted={panel,toggleBtn,audioEl,openPanel,destroy:activeTeardown};
+    mounted={panel,toggleBtn,audioEl,letter,openPanel,destroy:activeTeardown};
   }
   mountUI();
   return mounted;

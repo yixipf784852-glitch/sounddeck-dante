@@ -1408,3 +1408,63 @@
    width:max(100%,195cqh);top:100%;transform:translate(-100%,-100%)
  }
 }
+
+/* 09 only. Keep transparent negative space outside the controls click-through. */
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked){width:min(312px,calc(100vw - 16px));height:auto;max-width:none;overflow:visible;pointer-events:none;touch-action:none}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter{
+  display:block!important;position:relative;flex:none;isolation:isolate;container-type:inline-size;
+  width:100%;height:auto;aspect-ratio:312/168;padding:0;border:0;background:none;border-radius:0;
+  margin:0;line-height:normal;box-shadow:none;filter:drop-shadow(0 4px 6px #050b1980);
+  overflow:visible;color:#ffedc6;pointer-events:none;direction:ltr;user-select:none;-webkit-user-select:none;
+}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter svg{display:block;overflow:visible;pointer-events:none;max-width:none}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter::after{content:none}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-caption:not(:empty){width:max-content;max-width:51%;left:27.7%;transform:translateX(-50%);font-weight:500;font-family:"Songti SC",SimSun,serif;letter-spacing:.02em;line-height:1.22;color:#fff1d3}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-hello:hover{cursor:grab}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-plate,#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-lights,#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-scrub,#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-scrub svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-plate .radiant{filter:drop-shadow(0 0 3px #ffda8a7d)}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-plate{background:radial-gradient(ellipse 26% 45% at 74% 39%,#5ccaf456,transparent)}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-lights{opacity:var(--dn-bloom,0);filter:drop-shadow(0 0 2px #afecf9)}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-lights #sd09-leftBeam,#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-lights #sd09-rightBeam{opacity:.55}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .hs-expand,#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .hs-quick,#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-hello{
+  position:absolute;display:block;inset:auto;height:auto;min-width:0;min-height:0;pointer-events:auto;
+  padding:0;margin:0;border:0;box-shadow:none;color:inherit;background:transparent;transform:none;
+  text-shadow:none;filter:none;touch-action:none;cursor:grab;appearance:none
+}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .hs-expand{left:2.8%;top:51.2%;width:78%;height:39%;text-align:left;overflow:visible}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-rose{position:absolute;left:3.7%;top:-7.6%;width:24.66%;height:auto;aspect-ratio:1;display:block;border-radius:50%;padding:0;border:none;background-color:#0c2470;background-image:url("media/88e0508d009cd75c.webp");background-position:center;background-repeat:no-repeat;background-size:116%;box-shadow:0 0 0 .55px #8cc8e9,0 0 12px #70d2ff40;overflow:hidden}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-rose[style*="background-image"]{background-size:cover}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-mark,#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .hs-clock,#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .st-music-sounddeck-fw-title{position:absolute;display:block;left:33.7%;white-space:nowrap;bottom:auto;letter-spacing:normal;height:auto}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-mark{color:#f4d399;font:700 2.4cqw/1 Georgia,serif;letter-spacing:.23em;top:6.5%}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-mark i{color:#ff848a;font-style:normal}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .st-music-sounddeck-fw-title{top:21%;font:bold 5.1cqw/1.24 var(--b-mincho,SimSun),serif;color:#fff5de;letter-spacing:.03em;width:49%;max-width:49%;overflow:hidden;text-overflow:ellipsis}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .st-music-sounddeck-fw-title.dn-long{font:700 3.77cqw/1.12 "Microsoft YaHei",sans-serif;white-space:normal;top:19%;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:2.24em;letter-spacing:0}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .hs-clock{top:62.5%;color:#d5edf7;font:700 2.99cqw/1 Consolas,"SFMono-Regular",monospace;letter-spacing:-.03em}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .hs-clock.dn-long-clock{font-size:2.55cqw}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-bars{display:flex;align-items:center;gap:.52cqw;height:4.4cqw;position:absolute;left:68.5%;top:59%}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-bars i{width:.59cqw;border-radius:2px;background:#94f9f6;box-shadow:0 0 2px #60d5f570}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-hello{left:59.6%;width:28.2%;top:2%;height:49%;cursor:grab}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-sprite{position:absolute;width:40.706%;left:53.365%;top:-1.64%;height:auto;aspect-ratio:1;pointer-events:none;
+ background:var(--dn-pause) center/contain no-repeat;filter:brightness(1.09) drop-shadow(0 -.35px .48px #bff7f7) drop-shadow(0 1px 1px #06152966)}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked)[data-dante-pose=end] .hs-mini.dn-letter .dn-sprite{background-image:var(--dn-end)}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-sprite:has(>canvas){background-image:none!important}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-sprite canvas{width:100%;height:100%;display:block;pointer-events:none}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-butterfly{position:absolute;left:4.487%;top:44%;width:7.38%;transform:translate(-50%,-50%) rotate(-14deg);filter:drop-shadow(0 1px 1px #0d1029) drop-shadow(0 0 3px #ffdf8d99)}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-butterfly svg{width:100%;height:auto}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-scrub{touch-action:none}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-scrub[aria-disabled=false] path{pointer-events:stroke;cursor:ew-resize;touch-action:none}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-scrub:focus-visible{outline:none}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-scrub:focus-visible path{stroke:#87e3fa52}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-caption{position:absolute;left:2%;bottom:58%;width:50.8%;padding:.9cqw 1.7cqw;max-height:9.95cqw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-align:center;font:600 3.43cqw/1.18 "Microsoft YaHei","PingFang SC",sans-serif;color:#fff1c4;background:#0a182ee6;border-radius:2.5cqw;box-shadow:0 1px 6px #04152a30}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-caption:empty{display:none}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter[data-scrub] .dn-butterfly{filter:drop-shadow(0 0 4px #ffc568) brightness(1.1)}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter[data-scrub] .hs-clock{color:#ffcb89}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .hs-quick{left:82.4%;top:58.4%;display:grid;place-items:center;width:12.4%;height:auto;aspect-ratio:1;cursor:pointer;border-radius:50%;background:linear-gradient(147deg,#fff9d6,#eabe79);color:#11223b;box-shadow:0 0 0 2px #14273e,0 0 0 2.65px #ecd198,0 0 12px #faa74542;touch-action:manipulation}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .hs-quick::after{content:"";position:absolute;inset:-3px;border-radius:50%}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .hs-quick:hover{filter:brightness(1.1);background:#ffedba}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .hs-quick svg{width:48%;height:48%;color:#122442}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-hello:focus-visible,#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .hs-expand:focus-visible{outline-offset:-1px;outline:1px dashed #b3eef4}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter[data-live] .dn-rose{animation:sd09-turn 74s linear infinite paused}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked).playing .hs-mini.dn-letter[data-live] .dn-rose{animation-play-state:running}
+@keyframes sd09-turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-rose{animation:none!important}}
