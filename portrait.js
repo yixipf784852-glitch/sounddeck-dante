@@ -1,4 +1,5 @@
 import {bindMusic} from './rhythm.js';
+import {createMiniRig} from './mini-rig.js';
 
 const atlasURL=new URL('./dante.webp',import.meta.url).href;
 async function loadMesh(signal){const res=await fetch(new URL('./dante.json',import.meta.url),{signal});if(!res.ok)throw Error('asset '+res.status);return res.json()}
@@ -18,18 +19,23 @@ function cycle(time){
  ParamThread:.5*Math.sin(7*u-.92)+.42*Math.sin(3*u-1.17)};
 }
 
-// Registered mesh player. One upload, three additive channels per mesh.
-// White-of-eye writes stencil. Iris and highlights are always full scale.
-// Derived once in model coordinates. The eyes, lashes and stencil receive
-// identical head weights. The mouth is painted on the Cloak mesh.
+// Bind the drawing to a shallow head volume in its own tilted coordinates.
+// Pack depth and the pitch lever once. All parts around the eyes share the
+// same surface, including the stencil. The collar and the far hair stay put.
 function expressionWeights(id,x,y) {
- const fade=v=>Math.max(0,Math.min(1,v));
- const head=['Branches','Palm','Thread'].includes(id)?0:
-   fade((1370-y)/370)*fade((x-990)/540)*fade((2496-x)/152)*fade(y/155);
- if(id!=='Cloak'||x<1710||x>2110||y<795||y>1050)return [head,0,0];
+ if(id==='Branches'||id==='Palm'||id==='Thread')return [0,0,0,0];
+ const fade=v=>(v=Math.min(1,Math.max(0,v)),v*v*(3-2*v));
+ const u=.962*(x-1952)+.273*(y-690),v=.962*(y-690)-.273*(x-1952);
+ const joint=fade((x-1120)/460)*fade((2496-x)/175)*fade(y/155)*
+    fade((1148-y)/115)*fade((530-v)/188);
+ const dome=Math.max(0,1-(u/453)**2-((v+69)/618)**2);
+ const nose=Math.exp(-((u-74)**2/12800+(v-125)**2/10900));
+ const depth=joint*(62+298*dome+85*nose);
+ const lever=joint*v;
+ if(id!=='Cloak'||x<1710||x>2110||y<795||y>1050)return [depth,lever,0,0];
  const lip=(cx,cy)=>Math.exp(-.5*((x-cx)**2/1350+(y-cy)**2/1090));
  const l=lip(1847,911),r=lip(1979,950);
- return [head,-4*l+9*r,-15*l-12*r+3*lip(1911,944)];
+ return [depth,lever,-4*l+9*r,-15*l-12*r+3*lip(1911,944)];
 }
 
 function renderRig(canvas,rig,image){
@@ -44,14 +50,18 @@ function renderRig(canvas,rig,image){
  }
  shader(g.VERTEX_SHADER,`
    attribute vec2 xy,uv,a,b,c;
-   attribute vec3 face;
+   attribute vec4 face;
    uniform vec2 action;
    uniform vec3 k;
    uniform vec4 rect;
    varying highp vec2 t;
    void main(){
      t=uv;
-     vec2 expression=vec2(-4.,17.)*face.x*action.x + face.yz*action.y;
+     // Small rotation around the ear line with a slight three-quarter turn.
+     float a=action.x*.076;
+     float arc=face.x*sin(a)+face.y*(cos(a)-1.);
+     vec2 pitch=vec2(-.273,.962)*arc - vec2(.0962,.0273)*face.y*sin(a);
+     vec2 expression=pitch+face.zw*action.y;
      vec2 v=(xy+a*k.x+b*k.y+c*k.z+expression-rect.xy)/rect.zw;
      gl_Position=vec4(v.x*2.-1.,1.-v.y*2.,0.,1.);
    }`);
@@ -68,7 +78,7 @@ function renderRig(canvas,rig,image){
  const all=[],indices=[],objects=[];
  const masks=new Set(rig.layers.map(a=>a.clip).filter(Boolean));
  for(const m of rig.layers){
-   const first=indices.length,base=all.length/13;
+   const first=indices.length,base=all.length/14;
    for(let j=0;j<m.pts.length;j+=2){
      const x=m.pts[j],y=m.pts[j+1];
      all.push(x,y,(x-m.rect[0]+m.at[0])/rig.size,(y-m.rect[1]+m.at[1])/rig.size);
@@ -87,7 +97,7 @@ function renderRig(canvas,rig,image){
  g.bindBuffer(g.ARRAY_BUFFER,verts);g.bufferData(g.ARRAY_BUFFER,new Float32Array(all),g.STATIC_DRAW);
  g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,tris);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),g.STATIC_DRAW);
  for(const [i,n] of ['xy','uv','a','b','c','face'].entries()){
-   const loc=g.getAttribLocation(program,n);g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,n==='face'?3:2,g.FLOAT,false,52,i*8);
+   const loc=g.getAttribLocation(program,n);g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,n==='face'?4:2,g.FLOAT,false,56,i*8);
  }
  g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.enable(g.STENCIL_TEST);
  const flags=new Float32Array(3),full=[0,0,rig.w,rig.h];
@@ -126,12 +136,15 @@ function butterfly(el) {
     };
 }
 
-export function attachPortrait({panel,audioEl},signal){
+export function attachPortrait({panel,audioEl,toggleBtn},signal){
  const player=panel.querySelector('[data-pane="player"]');
  const print=player?.querySelector('.dn-scenery'),motion=player?.querySelector('.fm-motion');
  const stage=player?.querySelector('.st-music-sounddeck-lyric-stage');
  if(!print||!motion||!stage||signal.aborted)return;
  const music=bindMusic(audioEl,signal);
+ const sprite=toggleBtn?.querySelector('.dn-sprite');
+ const mini=createMiniRig(sprite);
+ let inView=false, mode='', miniUntil=0;
  const narrow=matchMedia('(max-width:767px)');
  // On phones with lyrics the cover area is collapsed and the illustration
  // lives under the lyrics. Move the same WebGL canvas between the two slots.
@@ -144,8 +157,8 @@ export function attachPortrait({panel,audioEl},signal){
  const plane=document.createElement('div');
  plane.hidden=true;plane.className='dn-live-plane';plane.setAttribute('aria-hidden','true');
  print.append(plane);
- const active=()=>!failed&&!signal.aborted&&!document.hidden&&visible&&!reduce.matches&&panel.classList.contains('open')&&
-    panel.dataset.theme==='haraguchi'&&player.classList.contains('active')&&motion.getAttribute('aria-pressed')==='true'&&
+ const moving=()=>!signal.aborted&&!document.hidden&&!reduce.matches&&panel.dataset.theme==='haraguchi'&&motion.getAttribute('aria-pressed')==='true';
+ const active=()=>!failed&&moving()&&visible&&panel.classList.contains('open')&&player.classList.contains('active')&&
     !panel.querySelector('#st-music-sounddeck-skin-overlay.open,.rr-art:not(:has(.hs-poster))')&&
     (slot!==backdrop||(stage.dataset.ln!=='paper'&&!stage.querySelector('.editing')));
  let frame=0,start=0,t=0,space,wing,visible=false,renderer,canvas,loading=false,failed=false,sleepTimer=0;
@@ -177,18 +190,30 @@ export function attachPortrait({panel,audioEl},signal){
  }
  function tick(now){
    frame=0;
-   if(!active()){sync();return}
+   if(!moving()||(!mode&&!active())){sync();return}
    if(!start||now-start>=32){
       const dt=start?Math.min((now-start)*.001,.09):0;
       t+=dt;start=now;
       const pose=cycle(t);
       const energy=music.apply(pose,t,dt);
-      if(renderer){
+      if(mode){
+         const rest=Math.min(1,Math.max(0,1-(miniUntil-now)/680));
+         const settle=rest*rest*(3-2*rest);
+         if(mode==='pause'){
+            pose.ParamEyeROpen*=1-.18*settle;pose.ParamEyeLOpen*=1-.18*settle;
+         }else if(mode==='end'){
+            pose.ParamEyeROpen*=1-settle;pose.ParamEyeLOpen*=1-settle;
+            pose.ParamSmile+=settle*(.94-pose.ParamSmile);
+            pose.ParamNod+=settle*(.38-pose.ParamNod);
+         }
+         mini.render(pose);
+         if(mode!=='play'&&now>=miniUntil){start=0;return}
+      }else if(renderer){
          renderer.paint(pose);
          plane.hidden=false;
          plane.dataset.blink=(1-pose.ParamEyeROpen).toFixed(2);
       }
-      wing?.move(t,true,energy);
+      if(!mode)wing?.move(t,true,energy);
    }
    frame=requestAnimationFrame(tick);
  }
@@ -203,29 +228,49 @@ export function attachPortrait({panel,audioEl},signal){
        io.observe(slot);ro.observe(slot);
     }
     const enabled=active();
-    music.show(enabled);
+    // Share one analyser and frame clock across both views. The small rig
+    // is drawn with paths only, so collapsing never loads the large atlas.
+    const pose=toggleBtn?.dataset.dantePose;
+    const next=mini&&inView&&moving()&&!panel.classList.contains('open')&&
+       !toggleBtn.classList.contains('is-docked')&&['play','pause','end'].includes(pose)?pose:'';
+    if(sprite)sprite.toggleAttribute('data-still',motion.getAttribute('aria-pressed')!=='true');
+    if(next!==mode){
+       mode=next;
+       miniUntil=performance.now()+680;
+       if(!mode)mini?.hide();
+    }
+    music.show(enabled||mode==='play');
     if(enabled){
        clearTimeout(sleepTimer);sleepTimer=0;
        load();
-       if(!frame)frame=requestAnimationFrame(tick);
     }else{
-       cancelAnimationFrame(frame);frame=start=0;plane.hidden=true;
+       plane.hidden=true;
        wing?.move(0,false,false);
        if(renderer&&!sleepTimer)sleepTimer=setTimeout(()=>{sleepTimer=0;if(!active())release()},18000);
+    }
+    if(enabled||mode){
+       if(!frame)frame=requestAnimationFrame(tick);
+    }else{
+       cancelAnimationFrame(frame);frame=start=0;
     }
  }
  const obs=new MutationObserver(sync);
  for(const n of [panel,player,motion,stage,panel.querySelector('#st-music-sounddeck-skin-overlay')])
     if(n)obs.observe(n,{attributes:true,attributeFilter:['class','data-theme','aria-pressed','data-ln']});
+ if(mini)obs.observe(toggleBtn,{attributes:true,attributeFilter:['class','data-theme','data-dante-pose']});
  const lyrics=player.querySelector('#st-music-sounddeck-lyric-scroll');
  if(lyrics)obs.observe(lyrics,{childList:true});
  const io=new IntersectionObserver(entries=>{
-    for(const e of entries)if(e.target===slot)visible=e.isIntersecting;
+    for(const e of entries){
+       if(e.target===slot)visible=e.isIntersecting;
+       if(e.target===sprite)inView=e.isIntersecting;
+    }
     sync();
  });io.observe(print);
+ if(mini)io.observe(sprite);
  const ro=new ResizeObserver(fit);ro.observe(print);
  narrow.addEventListener('change',sync,{signal});
  reduce.addEventListener('change',sync,{signal});document.addEventListener('visibilitychange',sync,{signal});
- signal.addEventListener('abort',()=>{obs.disconnect();io.disconnect();ro.disconnect();clearTimeout(sleepTimer);cancelAnimationFrame(frame);wing?.clear();release();plane.remove();backdrop.remove()},{once:true});
+ signal.addEventListener('abort',()=>{obs.disconnect();io.disconnect();ro.disconnect();clearTimeout(sleepTimer);cancelAnimationFrame(frame);wing?.clear();mini?.hide();release();plane.remove();backdrop.remove()},{once:true});
  sync();
 }

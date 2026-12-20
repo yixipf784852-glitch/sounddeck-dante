@@ -1390,6 +1390,9 @@
  #st-music-sounddeck-panel[data-theme=haraguchi] .dn-live-plane{width:max(100%,150cqh);top:94%;left:84%;transform:translate(-84%,-94%)}
 }
 #st-music-sounddeck-panel[data-theme=haraguchi] .dn-live-plane[hidden]{display:none!important}
+#st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.mf-B .dn-sprite[data-still]{background-image:var(--dn-pause)}
+#st-music-sounddeck-toggle[data-theme=haraguchi][data-dante-pose]:not(.is-docked) .hs-mini.mf-B .dn-sprite:has(>canvas){background-image:none}
+#st-music-sounddeck-toggle[data-theme=haraguchi] .dn-sprite>canvas{display:block;width:100%;height:100%;pointer-events:none}
 #st-music-sounddeck-panel .dn-lyric-art{display:none}
 @media(max-width:767px){
  #st-music-sounddeck-panel[data-theme=haraguchi] .st-music-sounddeck-lyric-stage:is([data-ln=sub],[data-ln=glass]):not(:has(.hs-poster)){

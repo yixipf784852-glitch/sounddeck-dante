@@ -84,45 +84,54 @@ function sectionStrength(label) {
 // Pose weights for the supplied 2496 x 1664 rig. Secondary motions follow
 // the impulse in sequence, rather than moving the head and hair in lockstep.
 export function createChoreography() {
-    let floor = 0, previous = 0, hold = 0, beat = 0, nod = 0, tail = 0, thread = 0;
+    let floor = 0, previous = 0, age = Infinity, strength = 0, accent = false;
+    let nod = 0, origin = 0, tail = 0, thread = 0;
     let lift = 0, drive = 0, audible = 0, chorus = 0;
     return {
-        seek() { floor = previous = hold = beat = 0; },
+        seek() { floor = previous = 0; age = Infinity; accent = false; },
         step(p, t, dt, rms, section, intro, ending, playing) {
             const x = playing && rms != null ? rms : 0;
-            hold -= dt;
+            age += dt;
             // Detect attacks relative to the recent music. A sustained note
             // must not keep retriggering, even on a very loud recording.
-            if (x > .005 && x > floor * 1.32 && x - previous > Math.max(.003, floor * .19) && hold <= 0) {
-                beat = clamp(.44 + .56 * (x - floor) / Math.max(.035, floor));
-                hold = .266;
+            if (x > .005 && x > floor * 1.32 && x - previous > Math.max(.003, floor * .19) && age >= .355) {
+                // Alternate weight on adjacent hits. Begin at the current neck
+                // angle even if the previous recovery has not quite finished.
+                accent = age > .8 || !accent;
+                strength = (.61 + .39 * clamp((x - floor) / Math.max(.035, floor))) *
+                    (accent ? 1 : .72) * (.64 + .16 * chorus);
+                origin = nod;
+                age = 0;
             }
             previous = x;
             floor = follow(floor, x, dt, x > floor ? .22 : .44);
             audible = follow(audible, playing ? (rms == null ? .65 : ease(floor / .012)) : 0, dt, playing ? .15 : .54);
             drive = follow(drive, playing ? (rms == null ? .32 : clamp(Math.sqrt(floor * 5))) : 0, dt, .45);
             chorus = follow(chorus, playing ? section : 0, dt, .42);
-            nod = follow(nod, beat, dt, .072);
-            tail = follow(tail, nod, dt, .105);
-            thread = follow(thread, tail, dt, .135);
-            beat *= Math.exp(-dt / .128);
-            const impact = nod * (.83 + .53 * chorus);
+            // A soft landing after ~135 ms, then a longer, lighter way back.
+            // This is time-based even when the host misses a render frame.
+            if (!Number.isFinite(age)) nod = follow(nod, 0, dt, .106);
+            else if (age < .135) nod = origin + (strength - origin) * ease(age / .135);
+            else nod = strength * (1 - ease((age - .135) / .30) - .045 * pulse(age,.33,.46,.47,.59));
+            tail = follow(tail, nod, dt, .087);
+            thread = follow(thread, tail, dt, .12);
             const swell = audible * (.18 + .37 * drive + .45 * chorus);
             const look = pulse(intro, 0, .16, .24, .67);
             const smile = pulse(intro, .16, .70, 1.28, 2.26);
             const finish = pulse(ending, 0, .61, 1.29, 2.48);
             lift = follow(lift, swell, dt, .32);
             p.ParamSmile = clamp(.94 * smile + .44 * chorus * audible + .34 * finish);
-            p.ParamNod = Math.min(1, impact + .34 * look + .57 * finish - .28 * smile - .13 * lift);
-            p.ParamPalmGaze = clamp(p.ParamPalmGaze * (1 - .82 * lift) * (1 - smile) + .82 * look + .55 * finish);
-            const lids = (1 - finish) * (1 - .37 * look - .065 * p.ParamSmile);
+            p.ParamNod = Math.min(.86, nod + .23 * look + .54 * finish - .16 * smile - .046 * lift);
+            p.ParamPalmGaze = clamp(p.ParamPalmGaze * (1 - .82 * lift) * (1 - smile) + .82 * look + .55 * finish + .15 * nod);
+            const lids = (1 - finish) * (1 - .37 * look - .065 * p.ParamSmile - .086 * nod);
             p.ParamEyeROpen *= lids;
             p.ParamEyeLOpen *= lids;
-            p.ParamAngleZ += .31 * lift * Math.sin(t * 2.18) - .32 * impact + .24 * smile;
-            p.ParamBreath += .20 * lift - .20 * impact;
-            p.ParamFringe += .34 * lift * Math.sin(t * 3.8) + .65 * (nod - tail);
-            p.ParamHairRoot += .50 * lift * Math.sin(t * 2.94) + .58 * (tail - nod);
-            p.ParamHairEnd += .83 * lift * Math.sin(t * 2.94 - 1.10) + .94 * (thread - nod);
+            p.ParamAngleZ += .13 * lift * Math.sin(t * 2.18) + .14 * smile;
+            p.ParamBreath += .12 * lift - .23 * tail;
+            p.ParamFringe += .14 * lift * Math.sin(t * 3.8) + .80 * (nod - tail);
+            p.ParamHairRoot += .19 * lift * Math.sin(t * 2.94) + .32 * tail;
+            p.ParamHairEnd += .26 * lift * Math.sin(t * 2.94 - 1.10) + .35 * (thread - tail);
+            p.ParamFollow = tail;
             p.ParamWrist += .19 * smile + .17 * tail - .16 * finish;
             p.ParamThread += .48 * lift * Math.sin(t * 3.31 - 1.4) + .72 * (thread - tail);
             for (const key in p) p[key] = Math.max(-1, Math.min(1, p[key]));
@@ -160,7 +169,7 @@ export function bindMusic(audio, signal) {
     }
     const on = (type, fn) => audio.addEventListener(type, fn, {signal});
     on('play', () => {
-        if (visible) intro = performance.now();
+        intro = performance.now();
         ending = -Infinity;
         waiting = false;
         listen();
