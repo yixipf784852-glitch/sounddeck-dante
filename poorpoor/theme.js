@@ -11,7 +11,7 @@ export function mountPoorPoor({panel,toggleBtn,artBox,lyricScroll,skinOverlay,ed
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const link=hostDoc.createElement('link');
   link.rel='stylesheet';
-  link.href=asset('skin.css');
+  link.href=asset('skin.css?v=2');
   link.addEventListener('load',()=>{if(active()) restore();},{signal});
   hostDoc.head.append(link);
   const brandEl = panel.querySelector('.st-music-sounddeck-brand');
@@ -114,7 +114,7 @@ export function mountPoorPoor({panel,toggleBtn,artBox,lyricScroll,skinOverlay,ed
     }
     if (visible() && !stage && !pending) {
       pending=true;
-      import('./stage.js').then(({createStage})=>{
+      import('./stage.js?v=2').then(({createStage})=>{
         if (!visible()) return;
         stage=createStage(canvas,reason=>{
           if (reason==='dance') {setOrb(false);stage?.update(visible(),false,reduced.matches);}

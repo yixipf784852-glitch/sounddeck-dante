@@ -42,7 +42,7 @@
 #st-music-sounddeck-panel[data-theme=alive1000] .al-plate{position:absolute;display:grid;top:14px;left:18px;font:23px/1.4 SenPen,serif;transform:rotate(-3deg);color:inherit}
 #st-music-sounddeck-panel[data-theme=alive1000] .al-plate span{font:11px/1.6 system-ui,sans-serif;letter-spacing:2px}
 #st-music-sounddeck-panel[data-theme=alive1000] .al-tools{display:flex;position:absolute;z-index:8;bottom:0;left:0;right:0;align-items:center;gap:4px;padding:4px 7px;color:#fff;background:#26233d;font:12px/1.3 system-ui,sans-serif;text-shadow:none}
-#st-music-sounddeck-panel[data-theme=alive1000] .al-tools output{flex:1;min-width:0;padding-left:6px;color:#fff}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-tools output{display:none!important}
 #st-music-sounddeck-panel[data-theme=alive1000] .al-tools button{appearance:none;color:inherit;border:none;cursor:pointer;padding:6px;background:none;font:inherit;text-shadow:none;white-space:nowrap}
 #st-music-sounddeck-panel[data-theme=alive1000] .al-tools button:first-of-type{color:#ffdc87}
 #st-music-sounddeck-panel[data-theme=alive1000] .al-tools button:hover{background:#ffffff22}
@@ -69,15 +69,15 @@
   & [data-pane=player].active{padding:0;gap:0;display:grid;grid-template-columns:100%;grid-template-rows:minmax(296px,1fr) auto;overflow-y:auto}
   & .st-music-sounddeck-lyric-stage{grid-row:1;min-height:0;order:0;height:auto}
   & .al-plate{top:22px;left:25px;font-size:26px}
-  & .al-tools{background:transparent;color:#242038;position:absolute;bottom:auto;top:9px;right:12px;left:auto;flex-wrap:wrap;max-width:200px;justify-content:flex-end}
-  & .al-tools output{flex:1 1 100%;text-align:right;color:inherit;padding:3px 6px;font-size:11px;letter-spacing:.04em}
+  & .al-tools{background:transparent;color:#242038;position:absolute;bottom:auto;top:9px;right:12px;left:auto;flex-wrap:nowrap;max-width:none;justify-content:flex-end}
+  & .al-tools output{display:none!important}
   & .al-tools button{border-bottom:1px solid currentColor}
   & .al-tools button:hover{background:#ffffff2b}
   & .al-tools button:first-of-type{color:inherit;font-weight:bold}
   & .al-main:not([data-palette=studio])+.al-tools{color:white}
   & .al-main:not([data-palette=studio])+.al-tools button:first-of-type{color:#ffe19c}
-  & .al-paper .al-tools{position:relative;top:auto;left:0;right:auto;order:-1;max-width:100%;background:#eeeef6;justify-content:start;color:#332a57!important;flex-wrap:nowrap}
-  & .al-paper .al-tools output{text-align:left;flex:1}
+  & .al-paper .al-tools{position:relative;top:auto;left:0;right:auto;order:-1;max-width:100%;background:#eeeef6;justify-content:flex-end;color:#332a57!important;flex-wrap:nowrap}
+  & .al-paper .al-tools output{display:none!important}
   & .al-paper .al-tools button:first-of-type{color:#44398a!important}
   & .al-paper{padding:0}
   & .al-canvas{inset:0}

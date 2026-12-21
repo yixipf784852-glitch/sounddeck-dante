@@ -10,6 +10,19 @@ export function createStage(canvas, onError) {
   let power = false, visible = false, reduced = false, dead = false;
   let raf = 0, last = 0;
   const standbyBodyImg = new Image(), standbyHandImg = new Image();
+  let standbyMerged = null;
+  function rebuildStandbyMerged() {
+    if (!bodyReady) return;
+    const c = document.createElement('canvas');
+    c.width = standbyBodyImg.naturalWidth || 206;
+    c.height = standbyBodyImg.naturalHeight || 520;
+    const cctx = c.getContext('2d');
+    if (handReady && standbyHandImg.naturalWidth) {
+      cctx.drawImage(standbyHandImg, HAND_OFFSET_X, HAND_OFFSET_Y);
+    }
+    cctx.drawImage(standbyBodyImg, 0, 0);
+    standbyMerged = c;
+  }
   function load(img, name) {
     return new Promise((resolve,reject)=>{
       img.onload = resolve;
@@ -17,8 +30,8 @@ export function createStage(canvas, onError) {
       img.src = new URL(name+'.webp', import.meta.url).href;
     });
   }
-  load(standbyBodyImg,'body').then(()=>{bodyReady=true; refresh();}).catch(()=>{if(!dead) onError('body');});
-  load(standbyHandImg,'hand').then(()=>{handReady=true; refresh();}).catch(()=>{if(!dead) onError('hand');});
+  load(standbyBodyImg,'body').then(()=>{bodyReady=true; rebuildStandbyMerged(); refresh();}).catch(()=>{if(!dead) onError('body');});
+  load(standbyHandImg,'hand').then(()=>{handReady=true; rebuildStandbyMerged(); refresh();}).catch(()=>{if(!dead) onError('hand');});
 
   function ensureDance() {
     if (sheets.length || !power || !visible || dead) return;
@@ -68,11 +81,9 @@ export function createStage(canvas, onError) {
       if (!dead && visible) draw(0);
     } else if (!raf) raf=requestAnimationFrame(loop);
   }
-  // Exact wrist pivot & hand offset in 206x520 standby image coordinates
+  // Static locked hand offset in 206x520 standby image coordinates
   const HAND_OFFSET_X = 150;
   const HAND_OFFSET_Y = 262;
-  const WRIST_PIVOT_X = 160;
-  const WRIST_PIVOT_Y = 269;
   const MOTES = Array.from({ length: 18 }, (_, i) => ({
     angle: (i / 18) * Math.PI * 2,
     speed: 0.25 + ((i * 17) % 9) * 0.032,
@@ -147,28 +158,6 @@ export function createStage(canvas, onError) {
     ctx.arc(0, 0, rx, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-  }
-
-  // Subtle rhythmic guitar-strumming micro-motion curve (4-beat bar, natural & non-robotic)
-  function getGuitarStrumMotion(t) {
-    const beat = (t * 1.95) % 4.0;
-    let strum = 0;
-    const pulse = (center, width, amp) => {
-      const d = (beat - center) / width;
-      return amp * Math.exp(-d * d * 2.4);
-    };
-    strum += pulse(0.42, 0.28, 1.0);
-    strum += pulse(1.02, 0.25, -0.58);
-    strum += pulse(1.68, 0.26, 0.92);
-    strum += pulse(2.22, 0.20, -0.52);
-    strum += pulse(2.72, 0.24, 0.72);
-    strum += pulse(3.38, 0.32, -0.45);
-    const v = strum + Math.sin(t * 3.9) * 0.14;
-    return {
-      angleRad: ((-v * 9.5) * Math.PI) / 180,
-      dy: v * 1.35,
-      dx: -v * 0.45
-    };
   }
 
   function drawCrystalOrb(cx, ballY, radius, spin, L, t) {
@@ -387,25 +376,9 @@ export function createStage(canvas, onError) {
     }
   }
 
-  function drawStandbyComposite(drawW, targetH, scale, strum) {
-    const originX = -drawW * 0.5;
-    const originY = -targetH;
-    if (handReady && standbyHandImg) {
-      const px = originX + WRIST_PIVOT_X * scale;
-      const py = originY + WRIST_PIVOT_Y * scale;
-      ctx.save();
-      ctx.translate(px + strum.dx * scale, py + strum.dy * scale);
-      ctx.rotate(strum.angleRad);
-      ctx.drawImage(
-        standbyHandImg,
-        (HAND_OFFSET_X - WRIST_PIVOT_X) * scale,
-        (HAND_OFFSET_Y - WRIST_PIVOT_Y) * scale,
-        standbyHandImg.naturalWidth * scale,
-        standbyHandImg.naturalHeight * scale
-      );
-      ctx.restore();
-    }
-    ctx.drawImage(standbyBodyImg, originX, originY, drawW, targetH);
+  function drawStandbyComposite(drawW, targetH) {
+    const src = standbyMerged || standbyBodyImg;
+    ctx.drawImage(src, -drawW * 0.5, -targetH, drawW, targetH);
   }
 
   function drawTetoOnStage(cx, discY, L, t) {
@@ -420,38 +393,39 @@ export function createStage(canvas, onError) {
 
     const standbyAlpha = 1 - L;
     if (bodyReady && standbyBodyImg && standbyAlpha > 0.01) {
-      const targetH = 172;
+      const targetH = 143;
+      const baseFootY = footY - 1.5;
       const scale = targetH / standbyBodyImg.naturalHeight;
       const drawW = standbyBodyImg.naturalWidth * scale;
-      const breath = Math.sin(t * 2.0);
-      const swayRad = Math.sin(t * 1.1) * 0.012;
-      const scaleY = 1 + breath * 0.006;
-      const scaleX = 1 - breath * 0.003;
-      const strum = getGuitarStrumMotion(t);
+      const breath = Math.sin(t * 1.9);
+      const swayRad = Math.sin(t * 1.05) * 0.008;
+      const scaleY = 1 + breath * 0.005;
+      const scaleX = 1 - breath * 0.0025;
+      const popY = Math.sin(L * Math.PI) * 2.2;
 
       // Clipped turntable reflection
       ctx.save();
       ctx.beginPath();
       ctx.ellipse(cx, discY, 99, 21.5, 0, 0, Math.PI * 2);
       ctx.clip();
-      ctx.globalAlpha = (0.13 + 0.12 * L) * standbyAlpha;
-      ctx.translate(cx, footY + 1);
+      ctx.globalAlpha = (0.14 + 0.10 * L) * standbyAlpha;
+      ctx.translate(cx, baseFootY + 1);
       ctx.scale(scaleX, -0.30 * scaleY);
       ctx.rotate(-swayRad);
-      drawStandbyComposite(drawW, targetH, scale, strum);
+      drawStandbyComposite(drawW, targetH);
       ctx.restore();
 
-      // Main standby strumming Teto
+      // Main standby Teto (right hand locked still, height calibrated to MV dance, deep cobalt rim light)
       ctx.save();
       ctx.globalAlpha = standbyAlpha;
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.shadowColor = 'rgba(110, 178, 255, ' + lerp(0.18, 0.42, L).toFixed(2) + ')';
-      ctx.shadowBlur = lerp(6, 13, L);
-      ctx.translate(cx, footY);
+      ctx.shadowColor = 'rgba(42, 112, 238, ' + lerp(0.30, 0.42, L).toFixed(2) + ')';
+      ctx.shadowBlur = lerp(6, 10, L);
+      ctx.translate(cx, baseFootY + popY);
       ctx.rotate(swayRad);
       ctx.scale(scaleX, scaleY);
-      drawStandbyComposite(drawW, targetH, scale, strum);
+      drawStandbyComposite(drawW, targetH);
       ctx.restore();
     }
 
@@ -495,6 +469,13 @@ export function createStage(canvas, onError) {
         bw * scale,
         bh * scale
       );
+      ctx.restore();
+    }
+
+    const transFlash = Math.sin(L * Math.PI);
+    if (transFlash > 0.05) {
+      pushPhoneSafeLightClip();
+      drawSoftBeam(cx, 64, cx, discY + 4, 10, 54, transFlash * 0.34);
       ctx.restore();
     }
   }
@@ -560,6 +541,7 @@ export function createStage(canvas, onError) {
     },
     dispose() {
       dead=true;
+      standbyMerged=null;
       refresh();
       for(const img of [standbyBodyImg,standbyHandImg,...sheets]) {
         img.onload=img.onerror=null;
