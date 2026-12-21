@@ -20,7 +20,7 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
   if(brandEl)brandEl.prepend(brandIcon);
   slot.append(wrap,toolbar);
   const mini=document.createElement('div');mini.className='al-small';
-  mini.innerHTML='<div class="al-bank"></div><button class="st-music-sounddeck-pill-play al-drag-ok" type="button" aria-label="播放或暂停 · 拖动移位"></button><div class="al-spark-btn" role="button" tabindex="0" data-al-spark aria-pressed="false" title="点击切换浮窗微风互动">✦</div><span class="st-music-sounddeck-fw-title">存活千年</span>';
+  mini.innerHTML='<div class="al-bank"></div><canvas class="al-mini-cvs" width="280" height="280" aria-hidden="true"></canvas><button class="st-music-sounddeck-pill-play al-drag-ok" type="button" aria-label="播放或暂停 · 拖动移位"></button><div class="al-spark-btn" role="button" tabindex="0" data-al-spark aria-pressed="false" title="点击切换浮窗微风互动">✦</div><span class="st-music-sounddeck-fw-title">存活千年</span>';
   toggleBtn.append(mini);
   const bank=mini.firstElementChild;
   const overlay=panel.querySelector('[id$="-skin-overlay"]')||document.getElementById('st-music-sounddeck-skin-overlay');
@@ -28,8 +28,34 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
   const css=document.createElement('link');
   css.href=new URL('native.css',import.meta.url).href;css.rel='stylesheet';document.head.append(css);
   const sparkBtn=mini.querySelector('[data-al-spark]');
-  let scene,small,loading,score,summary,directed=false,revision=0,raf=0,last=0,stopped=false,paper=false,dead=false,stageOn=false,miniOn=false,miniLive=false,miniClock=0,switched=false;
+  const miniCvs=mini.querySelector('.al-mini-cvs');
+  const miniBtn=mini.querySelector('button');
+  let scene,small,miniRig,miniRigLoading,loading,score,summary,directed=false,revision=0,raf=0,last=0,stopped=false,paper=false,dead=false,stageOn=false,miniOn=false,miniLive=false,miniClock=0,switched=false;
   let smoothE=.48,activePalette='lilac',paletteHoldUntil=0,lastCueIdx=-1,lastPlateKey='';
+  let ptrX=0,ptrY=0,ptrOn=false;
+  document.addEventListener('pointermove',e=>{
+    if(!miniOn||dead||!miniBtn)return;
+    const r=miniBtn.getBoundingClientRect();
+    if(!r.width)return;
+    const cx=r.left+r.width/2,cy=r.top+r.height/2;
+    const dist=Math.hypot(e.clientX-cx,e.clientY-cy);
+    if(dist<260){
+      ptrOn=true;
+      ptrX=Math.max(-1,Math.min(1,(e.clientX-cx)/180));
+      ptrY=Math.max(-1,Math.min(1,(cy-e.clientY)/180));
+    }else ptrOn=false;
+  },{passive:true,signal});
+  if(miniBtn)miniBtn.addEventListener('pointerdown',()=>{miniRig?.poke();schedule()},{passive:true,signal});
+  function ensureMiniRig(){
+    if(miniRig||miniRigLoading||dead||reduce.matches||!miniCvs)return;
+    miniRigLoading=import('./rig.js').then(({SoundDeckRei})=>{
+      if(dead||!SoundDeckRei?.mountMini)return;
+      miniRig=SoundDeckRei.mountMini(miniCvs,new URL('mini.p2lrt',import.meta.url).href,()=>{
+        if(!dead){mini.setAttribute('data-m01-ready','');schedule()}
+      });
+      schedule();
+    }).catch(()=>{});
+  }
   function updatePlate(){
     if(!plateTitle||!plateSub)return;
     const raw=String(state.timeline?.song_title||(state.currentFilename||'').replace(/\.[^.]+$/,'')||'').trim();
@@ -51,15 +77,21 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
       plateSub.textContent=state.timeline?.is_instrumental?'纯器乐演奏':bpmVal?`${bpmVal} BPM · ALIVE 1000`:'ALIVE 1000';
     }
   }
+  function applyFullAttr(){
+    if(stageOn&&state.config.theme==='alive1000')panel.dataset.alFull=wrap.dataset.palette||'lilac';
+    else delete panel.dataset.alFull;
+  }
   function fit(){
     const on=state.config.theme==='alive1000'&&!document.hidden&&!overlay?.classList.contains('open');
     stageOn=Boolean(on&&panel.classList.contains('open')&&state.activeTab==='player'&&!paper);
     miniOn=Boolean(on&&!toggleBtn.classList.contains('is-docked'));
+    applyFullAttr();
   }
   function toggleMiniSpark(){
     miniLive=!miniLive;
     mini.toggleAttribute('data-mini-live',miniLive);
     if(sparkBtn)sparkBtn.setAttribute('aria-pressed',String(miniLive));
+    miniRig?.poke();
     schedule();
   }
   if(sparkBtn){
@@ -68,14 +100,12 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
   }
   function draw(now){
     raf=0;if(dead||(!stageOn&&!miniOn))return;
-    if((stageOn&&!scene)&&(miniOn&&!small))return;
     const time=getCurrentPlaybackSec(),full=state.config.mode==='full';
     const playing=!!(state.file&&!audioEl.paused&&!audioEl.ended);
     const moving=!reduce.matches&&!stopped;
     const dt=last?Math.max(0,Math.min(.05,(now-last)/1000)):0;last=now;
     const cue=!state.chatDetached&&score?chapter(score,time,full):null;
     if(cue&&!directed&&summary){
-      // Smooth energy & enforce a 5s palette hold so beats never strobe white/black.
       const s=cue.seg,rawE=.7*liveEnergy(summary,time)+.3*s.energy;
       if(dt>0)smoothE+=(rawE-smoothE)*(1-Math.exp(-dt/1.8));
       const segChanged=cue.index!==lastCueIdx;
@@ -95,16 +125,34 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
       settling=Boolean(scene.draw({cue,playing,moving,time,revision,bpm:score?.bpm||summary?.bpm,dt,
         songId:score?.songId||'idle',rms:summary?.rms,full}))||settling;
       const color=host.dataset.palette||'lilac';
-      if(wrap.dataset.palette!==color)wrap.dataset.palette=color;
+      if(wrap.dataset.palette!==color){wrap.dataset.palette=color;applyFullAttr()}
     }
-    if(miniOn&&small){
-      const miniCue=cue||(miniLive?{index:0,seed:'breeze',seg:{start_sec:0,end_sec:999,energy:.52,palette:'lilac',wind:{angleDeg:-18,strength:.62,streaks:true},lines:[]}}:null);
-      const miniTime=playing?time:miniLive?time+miniClock:time;
-      small.draw({cue:miniCue,playing,miniLive,moving,time:miniTime,revision,bpm:score?.bpm||summary?.bpm||120,dt,
-        songId:score?.songId||'idle',rms:summary?.rms,full});
-      mini.style.setProperty('--progress',(time/Math.max(.1,getEffectiveDuration())*360)+'deg');
+    if(miniOn){
+      if(small){
+        const miniCue=cue||(miniLive?{index:0,seed:'breeze',seg:{start_sec:0,end_sec:999,energy:.52,palette:'lilac',wind:{angleDeg:-18,strength:.62,streaks:true},lines:[]}}:null);
+        const miniTime=playing?time:miniLive?time+miniClock:time;
+        small.draw({cue:miniCue,playing,miniLive,moving,time:miniTime,revision,bpm:score?.bpm||summary?.bpm||120,dt,
+          songId:score?.songId||'idle',rms:summary?.rms,full});
+        mini.style.setProperty('--progress',(time/Math.max(.1,getEffectiveDuration())*360)+'deg');
+      }
+      if(miniRig){
+        const hasLyric=Boolean(cue?.seg?.lines?.some(l=>l.start_sec<=time&&l.end_sec>time));
+        const out=miniRig.frame({
+          playing:playing||miniLive,
+          singing:playing&&(hasLyric||!score),
+          dt,
+          energy:cue?.seg?.energy??(miniLive?.68:.24),
+          wind:cue?.seg?.wind?.strength??(miniLive?.72:.28),
+          reducedMotion:!moving,
+          pointerActive:ptrOn,
+          pointerX:ptrX,
+          pointerY:ptrY,
+        });
+        if(out)mini.style.setProperty('--m01-float',moving?out.floatY.toFixed(2)+'px':'0px');
+        if(miniRig.ready()&&!mini.hasAttribute('data-m01-ready'))mini.setAttribute('data-m01-ready','');
+      }
     }
-    if(moving&&(playing||settling||(miniOn&&miniLive)))schedule();
+    if(moving&&(playing||settling||miniOn))schedule();
   }
   function schedule(){if(!raf&&(stageOn||miniOn)&&!dead)raf=requestAnimationFrame(draw)}
   function sync(){
@@ -121,6 +169,7 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
       cancelAnimationFrame(raf);raf=0;last=0;
     }
     if(!stageOn&&!miniOn)return;
+    if(miniOn)ensureMiniRig();
     if(!loading)loading=import('./scene.js').then(({mountScene})=>{
       if(dead)return;
       scene=mountScene(host,false);small=mountScene(bank,true);schedule();
@@ -137,5 +186,5 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
   sync();
   return {sync,direct,report:t=>toolbar.querySelector('output').textContent=t,
     sheet(s,r,ai=false){directed=ai;score=s;summary=r;revision++;smoothE=.48;activePalette='lilac';paletteHoldUntil=0;lastCueIdx=-1;updatePlate();schedule()},
-    dispose(){dead=true;mo.disconnect();cancelAnimationFrame(raf);scene?.dispose();small?.dispose();brandIcon.remove();mini.remove();wrap.remove();toolbar.remove();css.remove()}};
+    dispose(){dead=true;delete panel.dataset.alFull;mo.disconnect();cancelAnimationFrame(raf);scene?.dispose();small?.dispose();miniRig?.dispose();brandIcon.remove();mini.remove();wrap.remove();toolbar.remove();css.remove()}};
 }

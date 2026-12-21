@@ -351,8 +351,8 @@
         "path": "alive/rig.js"
       },
       "kind": "live2d-model",
-      "bytes": 7136676,
-      "sha256": "6e3e28cc8a4b8e0d134ad0037b444b0c8ea9921fb8f00ac60c83f5a1f1623490",
+      "bytes": 7146696,
+      "sha256": "5d1dd6f1725e2e057d649880217dff21ae6e5e3ed838fb298a1da0b7a58cfe10",
       "preload": "on-demand",
       "lifetime": "card",
       "fallbackAssetId": "al-poster",
@@ -385,6 +385,20 @@
       "lifetime": "card",
       "fallbackAssetId": null,
       "owner": "Yozai / OFL"
+    },
+    {
+      "id": "al-m01",
+      "source": {
+        "type": "local",
+        "path": "alive/mini.p2lrt"
+      },
+      "kind": "live2d-model",
+      "bytes": 3078900,
+      "sha256": "360d482125cfe03ec61c5866796808044d6705516683346ff6a696949c9c144a",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": "al-badge",
+      "owner": "Rei Mini M01 / PSD2Live Web MIT"
     }
   ],
   "live2d": {
@@ -392,7 +406,8 @@
     "runtimeGlobal": "SoundDeckRei",
     "versionProbe": "SoundDeckRei.version",
     "modelAssetIds": [
-      "al-r06"
+      "al-r06",
+      "al-m01"
     ],
     "fallbackAssetId": "al-poster"
   }
