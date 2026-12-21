@@ -1,8 +1,12 @@
 // SillyTavern 1.19.0 context, without iframe or script globals.
 export function createHost(context,signal) {
     const ctx=context();
-    for(const key of ['setExtensionPrompt','loadWorldInfo','getWorldInfoNames']) {
+    for(const key of ['setExtensionPrompt','loadWorldInfo']) {
         if(typeof ctx[key]!=='function') throw Error('Missing context.'+key);
+    }
+    function worldNames(c) {
+        if(typeof c.getWorldInfoNames==='function') return c.getWorldInfoNames();
+        return Array.from(document.querySelectorAll('#world_info option')).map(o=>o.textContent.trim()).filter(Boolean);
     }
     const event=ctx.eventSource, id='music_time_sync_copilot_prompt';
     const IN_CHAT=1,SYSTEM=0;
@@ -28,10 +32,10 @@ export function createHost(context,signal) {
             own=c.extensionPrompts[id];
         },
         uninjectPrompts(ids){if(ids.includes(id))clear()},
-        getWorldbookNames(){return context().getWorldInfoNames()},
+        getWorldbookNames(){return worldNames(context())},
         async getWorldbook(name){
             const c=context();
-            if(!c.getWorldInfoNames().includes(name))return [];
+            if(!worldNames(c).includes(name))return [];
             const info=await c.loadWorldInfo(name);
             if(signal.aborted)return [];
             return Object.values(info?.entries||{}).filter(Boolean).map(entry=>({

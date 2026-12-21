@@ -2,6 +2,7 @@
 import {readingSettings} from './reading.js';
 const powerKey = 'sounddeck-dante.enabled';
 let session;
+let appWasReady = false;
 
 function addSwitch(signal) {
     const container = document.getElementById('extensions_settings') || document.getElementById('extensions_settings2');
@@ -126,14 +127,16 @@ export function dispose() {
 export function activate() {
     if (session) return;
     const ctx = window.SillyTavern?.getContext?.();
-    if (!ctx?.eventSource || !ctx.eventTypes?.APP_READY || !ctx.accountStorage) {
-        throw new Error('SoundDeck requires SillyTavern 1.19');
+    if (!ctx?.eventSource || !ctx.eventTypes?.APP_READY) {
+        throw new Error('SoundDeck requires SillyTavern 1.18+');
     }
+    if (!ctx.accountStorage) ctx.accountStorage = window.localStorage;
     const life = session = new AbortController();
     const {signal} = life;
     const {eventSource, eventTypes} = ctx;
     let started = false;
     function ready() {
+        appWasReady = true;
         if (started || signal.aborted) return;
         started = true;
         setup(ctx, signal);
@@ -141,4 +144,5 @@ export function activate() {
     signal.addEventListener('abort', () => eventSource.removeListener(eventTypes.APP_READY, ready), {once:true});
     window.addEventListener('pagehide', e => { if (!e.persisted) dispose(); }, {signal});
     eventSource.on(eventTypes.APP_READY, ready);
+    if (appWasReady) ready();
 }

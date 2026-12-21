@@ -3,7 +3,7 @@
   "loading_order": 98,
   "author": "SoundDeck / DANTE B",
   "version": "0.5.0",
-  "minimum_client_version": "1.19.0",
+  "minimum_client_version": "1.18.0",
   "auto_update": false,
   "js": "index.js",
   "hooks": {
