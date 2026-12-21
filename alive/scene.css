@@ -365,3 +365,4 @@ aside{border:0;box-shadow:0 0 0 1px #24263825}
 }
 
 :host{background:transparent} #deck {top:50%;left:50%} #deck[data-size="mini"] #easel{display:none}
+#deck{transition:background-color .75s ease,color .6s ease}@media(prefers-reduced-motion:reduce){#deck{transition:none!important}}

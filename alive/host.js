@@ -14,9 +14,13 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
   toolbar.innerHTML='<output>等待导入音频</output><button type="button" title="仅发送节奏摘要与规范化歌词行到副 API">AI 编导</button><button type="button">流动</button><button type="button">纸页</button>';
   const [direct,motion,toggle]=toolbar.querySelectorAll('button');
   const host=wrap.firstElementChild;
+  const plateTitle=wrap.querySelector('.al-plate b'),plateSub=wrap.querySelector('.al-plate span');
+  const brandEl=panel.querySelector('.st-music-sounddeck-brand');
+  const brandIcon=document.createElement('span');brandIcon.className='al-only al-brand-icon';brandIcon.setAttribute('aria-hidden','true');
+  if(brandEl)brandEl.prepend(brandIcon);
   slot.append(wrap,toolbar);
   const mini=document.createElement('div');mini.className='al-small';
-  mini.innerHTML='<div class="al-bank"></div><button class="st-music-sounddeck-pill-play" type="button" aria-label="播放或暂停"></button><span class="al-spark-btn" role="button" tabindex="0" data-al-spark aria-pressed="false" title="点击切换浮窗微风互动">✦</span><span class="st-music-sounddeck-fw-title">存活千年</span>';
+  mini.innerHTML='<div class="al-bank"></div><button class="st-music-sounddeck-pill-play al-drag-ok" type="button" aria-label="播放或暂停 · 拖动移位"></button><div class="al-spark-btn" role="button" tabindex="0" data-al-spark aria-pressed="false" title="点击切换浮窗微风互动">✦</div><span class="st-music-sounddeck-fw-title">存活千年</span>';
   toggleBtn.append(mini);
   const bank=mini.firstElementChild;
   const overlay=panel.querySelector('[id$="-skin-overlay"]')||document.getElementById('st-music-sounddeck-skin-overlay');
@@ -25,6 +29,28 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
   css.href=new URL('native.css',import.meta.url).href;css.rel='stylesheet';document.head.append(css);
   const sparkBtn=mini.querySelector('[data-al-spark]');
   let scene,small,loading,score,summary,directed=false,revision=0,raf=0,last=0,stopped=false,paper=false,dead=false,stageOn=false,miniOn=false,miniLive=false,miniClock=0,switched=false;
+  let smoothE=.48,activePalette='lilac',paletteHoldUntil=0,lastCueIdx=-1,lastPlateKey='';
+  function updatePlate(){
+    if(!plateTitle||!plateSub)return;
+    const raw=String(state.timeline?.song_title||(state.currentFilename||'').replace(/\.[^.]+$/,'')||'').trim();
+    const bpmVal=Math.round(score?.bpm||summary?.bpm||0);
+    const key=raw+'|'+bpmVal+'|'+(state.timeline?.is_instrumental?'1':'0');
+    if(key===lastPlateKey)return;
+    lastPlateKey=key;
+    if(!raw){
+      plateTitle.textContent='1000年生きてる';
+      plateSub.textContent='足立レイ　／　いよわ';
+      return;
+    }
+    const split=raw.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+    if(split&&split[1].trim()&&split[2].trim()){
+      plateTitle.textContent=split[2].trim();
+      plateSub.textContent=split[1].trim();
+    }else{
+      plateTitle.textContent=raw;
+      plateSub.textContent=state.timeline?.is_instrumental?'纯器乐演奏':bpmVal?`${bpmVal} BPM · ALIVE 1000`:'ALIVE 1000';
+    }
+  }
   function fit(){
     const on=state.config.theme==='alive1000'&&!document.hidden&&!overlay?.classList.contains('open');
     stageOn=Boolean(on&&panel.classList.contains('open')&&state.activeTab==='player'&&!paper);
@@ -44,17 +70,25 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
     raf=0;if(dead||(!stageOn&&!miniOn))return;
     if((stageOn&&!scene)&&(miniOn&&!small))return;
     const time=getCurrentPlaybackSec(),full=state.config.mode==='full';
-    const cue=!state.chatDetached&&score?chapter(score,time,full):null;
-    if(cue&&!directed&&summary){
-      // Keep local dynamics live even if an old timeline has a single multi-minute segment.
-      const s=cue.seg,e=.8*liveEnergy(summary,time)+.2*s.energy;
-      const prior=host.dataset.palette;
-      const palette=e<(prior==='studio'?.43:.34)?'studio':e>(prior==='black'?.61:.72)?'black':'lilac';
-      cue.seg={...s,energy:e,palette,wind:{...s.wind,strength:.08+.9*e,streaks:e>.37}};
-    }
     const playing=!!(state.file&&!audioEl.paused&&!audioEl.ended);
     const moving=!reduce.matches&&!stopped;
     const dt=last?Math.max(0,Math.min(.05,(now-last)/1000)):0;last=now;
+    const cue=!state.chatDetached&&score?chapter(score,time,full):null;
+    if(cue&&!directed&&summary){
+      // Smooth energy & enforce a 5s palette hold so beats never strobe white/black.
+      const s=cue.seg,rawE=.7*liveEnergy(summary,time)+.3*s.energy;
+      if(dt>0)smoothE+=(rawE-smoothE)*(1-Math.exp(-dt/1.8));
+      const segChanged=cue.index!==lastCueIdx;
+      lastCueIdx=cue.index;
+      if(segChanged||now>=paletteHoldUntil){
+        const nextPal=smoothE<(activePalette==='studio'?.30:.22)?'studio':smoothE>(activePalette==='black'?.70:.78)?'black':'lilac';
+        if(nextPal!==activePalette){
+          activePalette=nextPal;
+          paletteHoldUntil=now+5000;
+        }
+      }
+      cue.seg={...s,energy:rawE,palette:activePalette,wind:{...s.wind,strength:.08+.85*smoothE,streaks:smoothE>.36}};
+    }
     if(miniOn&&miniLive&&!playing)miniClock+=dt;
     let settling=false;
     if(stageOn&&scene){
@@ -75,6 +109,7 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
   function schedule(){if(!raf&&(stageOn||miniOn)&&!dead)raf=requestAnimationFrame(draw)}
   function sync(){
     if(dead)return;
+    updatePlate();
     const wasStage=stageOn,wasMini=miniOn;fit();
     const ed=overlay?.classList.contains('open')&&overlay.dataset.edTheme==='alive1000';
     if(ed&&bg){const art=galleryArt(reduce.matches||document.hidden);if(art!==bg.style.backgroundImage)bg.style.backgroundImage=art}
@@ -101,6 +136,6 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
   motion.onclick=()=>{stopped=!stopped;motion.textContent=stopped?'静止':'流动';sync()};
   sync();
   return {sync,direct,report:t=>toolbar.querySelector('output').textContent=t,
-    sheet(s,r,ai=false){directed=ai;score=s;summary=r;revision++;schedule()},
-    dispose(){dead=true;mo.disconnect();cancelAnimationFrame(raf);scene?.dispose();small?.dispose();mini.remove();wrap.remove();toolbar.remove();css.remove()}};
+    sheet(s,r,ai=false){directed=ai;score=s;summary=r;revision++;smoothE=.48;activePalette='lilac';paletteHoldUntil=0;lastCueIdx=-1;updatePlate();schedule()},
+    dispose(){dead=true;mo.disconnect();cancelAnimationFrame(raf);scene?.dispose();small?.dispose();brandIcon.remove();mini.remove();wrap.remove();toolbar.remove();css.remove()}};
 }

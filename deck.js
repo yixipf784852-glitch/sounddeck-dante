@@ -6620,8 +6620,8 @@ function mountArchive(){
       }
     }
 
-    const toggleDrag = makeDraggable(toggleBtn, toggleBtn, 'toggle', `.${PLUGIN_ID}-pill-play, .dn-scrub, .pp4-act`, (event) => {
-      if (event.target?.closest('.dn-hello,[data-al-spark]')) return;
+    const toggleDrag = makeDraggable(toggleBtn, toggleBtn, 'toggle', `.${PLUGIN_ID}-pill-play:not(.al-drag-ok), .dn-scrub, .pp4-act`, (event) => {
+      if (event.target?.closest('.dn-hello,[data-al-spark],.al-drag-ok')) return;
       triggerToggleTap();
     });
     const panelDrag = makeDraggable(panel, dragHdr, 'panel', 'button, input, select');
@@ -8819,7 +8819,7 @@ function mountArchive(){
       }
       if (e.target && e.target.closest(`.${PLUGIN_ID}-pill-play`)) {
         e.stopPropagation();
-        togglePlayPause();
+        if (!toggleDrag.wasRecentlyDragged()) togglePlayPause();
         return;
       }
       const action = e.target?.closest('[data-pp4-act]');
@@ -9627,7 +9627,7 @@ lnApp=mountLineLyrics();
 
     ppApp = mountPoorPoor({panel,toggleBtn,artBox,lyricScroll,skinOverlay,edBg,signal,formatTime,getEffectiveDuration,seekRatio,restore:()=>toggleDrag.restorePos()});
     if (state.config.theme === 'poorpoor') updatePlayerVisuals();
-    aliveUI=mountArchive();fwTitles.push(toggleBtn.querySelector('.al-small span'));fwPlayBtns.push(toggleBtn.querySelector('.al-small button'));aliveUI.sync();updatePlayerVisuals();
+    aliveUI=mountArchive();fwTitles.push(toggleBtn.querySelector('.al-small .st-music-sounddeck-fw-title'));fwPlayBtns.push(toggleBtn.querySelector('.al-small button'));aliveUI.sync();updatePlayerVisuals();
     setupTitles(panel,toggleBtn,signal);
     hostWin.__SOUNDDECK__ = Object.freeze({
       version: '1.3.1',
