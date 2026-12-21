@@ -170,6 +170,230 @@
       "preload": "lazy",
       "lifetime": "card",
       "fallbackAssetId": null
+    },
+    {
+      "id": "pp-cover",
+      "source": {
+        "type": "local",
+        "path": "poorpoor/cover.webp"
+      },
+      "kind": "image",
+      "bytes": 39954,
+      "sha256": "566ff50e7351b8abda8200977e6c6749b4f40ccc63613421afcab746283e2508",
+      "preload": "lazy",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "pp-poster",
+      "source": {
+        "type": "local",
+        "path": "poorpoor/poster.webp"
+      },
+      "kind": "image",
+      "bytes": 23678,
+      "sha256": "4f7e69e21092f893476f75d3f4210ad4f0536936c6c67dd9420c02787c7bc678",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "pp-phone",
+      "source": {
+        "type": "local",
+        "path": "poorpoor/phone.webp"
+      },
+      "kind": "image",
+      "bytes": 53028,
+      "sha256": "1a86728745abcb6af30db96c0682fd89d092d4500896987178258fb07a644d02",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "pp-zine",
+      "source": {
+        "type": "local",
+        "path": "poorpoor/zine.webp"
+      },
+      "kind": "image",
+      "bytes": 255672,
+      "sha256": "02b676a6ec6611fbc3ab06797f9e2a116210244cb286cf19b900e3801fe798d6",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "pp-body",
+      "source": {
+        "type": "local",
+        "path": "poorpoor/body.webp"
+      },
+      "kind": "image",
+      "bytes": 89408,
+      "sha256": "32f5903c1f5b44d0b5d6483464c722e071d2dea8f41fb2094aaf69168dc75b0d",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "pp-hand",
+      "source": {
+        "type": "local",
+        "path": "poorpoor/hand.webp"
+      },
+      "kind": "image",
+      "bytes": 1224,
+      "sha256": "934a2c6a560e34df6a9a54635c09b1790b5e047ec5c51fb7efd9406c61eae243",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "pp-preview",
+      "source": {
+        "type": "local",
+        "path": "poorpoor/preview.mp4"
+      },
+      "kind": "video",
+      "bytes": 2855595,
+      "sha256": "3be769540b19688c03986bd65ba16543df246ee7ab97670b488d2e4f08a2c881",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": "pp-poster"
+    },
+    {
+      "id": "pp-dance-0",
+      "source": {
+        "type": "local",
+        "path": "poorpoor/dance-0.webp"
+      },
+      "kind": "image",
+      "bytes": 1996394,
+      "sha256": "cb6df3ad8c1e47750fa270d278871e151433a1b11ce878e4a2d2f8a2fd12a2cf",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "pp-dance-1",
+      "source": {
+        "type": "local",
+        "path": "poorpoor/dance-1.webp"
+      },
+      "kind": "image",
+      "bytes": 1792410,
+      "sha256": "eef095b196103133f1de6617b3c44ff91caa62058058ec04ccf865a369806ffa",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": null
+    },
+    {
+      "id": "al-still",
+      "source": {
+        "type": "local",
+        "path": "alive/alive1000_gallery_banner_2x1.webp"
+      },
+      "kind": "image",
+      "bytes": 168130,
+      "sha256": "91c92eece94abbd8a5fbc556b106c871310e2573f604eed2f430378bca0f4ad8",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": null,
+      "owner": "SoundDeck / Alive1000"
+    },
+    {
+      "id": "al-banner",
+      "source": {
+        "type": "local",
+        "path": "alive/alive1000_gallery_banner_anim.webp"
+      },
+      "kind": "image",
+      "bytes": 959008,
+      "sha256": "c9d80d3a3b568d7932e3af0e4eccef8a3bacd29879ab136aededd76f7af078ca",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": "al-still",
+      "owner": "SoundDeck / Alive1000"
+    },
+    {
+      "id": "al-badge",
+      "source": {
+        "type": "local",
+        "path": "alive/alive1000_gallery_badge_rgba.webp"
+      },
+      "kind": "image",
+      "bytes": 83148,
+      "sha256": "5aa7b707dd9d85cfc67ebc59074877aed3cf69315b12ffde8fe64ca80d657c6d",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": null,
+      "owner": "SoundDeck / Alive1000"
+    },
+    {
+      "id": "al-poster",
+      "source": {
+        "type": "local",
+        "path": "alive/poster.png"
+      },
+      "kind": "image",
+      "bytes": 727872,
+      "sha256": "7a90036d1677f2e2ab727053f92019fbc226955691571a736b2db227fd16dcb0",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": null,
+      "owner": "SoundDeck / Alive1000"
+    },
+    {
+      "id": "al-r06",
+      "source": {
+        "type": "local",
+        "path": "alive/rig.js"
+      },
+      "kind": "live2d-model",
+      "bytes": 7136676,
+      "sha256": "6e3e28cc8a4b8e0d134ad0037b444b0c8ea9921fb8f00ac60c83f5a1f1623490",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": "al-poster",
+      "owner": "Rei R06 / PSD2Live Web MIT"
+    },
+    {
+      "id": "al-zen",
+      "source": {
+        "type": "local",
+        "path": "alive/Zen.woff2"
+      },
+      "kind": "multimodal",
+      "bytes": 1461236,
+      "sha256": "99bfd290df958bdc60bd1573207bba93e1eff266a3bc54e59130cfac677169e8",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": null,
+      "owner": "Zen Kurenaido / OFL"
+    },
+    {
+      "id": "al-yozai",
+      "source": {
+        "type": "local",
+        "path": "alive/Yozai.woff2"
+      },
+      "kind": "multimodal",
+      "bytes": 7877632,
+      "sha256": "40127862d747d1d9ede1a49949986a866629af6e770dba6c75ebaa5b01e1bb67",
+      "preload": "on-demand",
+      "lifetime": "card",
+      "fallbackAssetId": null,
+      "owner": "Yozai / OFL"
     }
-  ]
+  ],
+  "live2d": {
+    "provider": "PSD2Live Web (local ES module)",
+    "runtimeGlobal": "SoundDeckRei",
+    "versionProbe": "SoundDeckRei.version",
+    "modelAssetIds": [
+      "al-r06"
+    ],
+    "fallbackAssetId": "al-poster"
+  }
 }

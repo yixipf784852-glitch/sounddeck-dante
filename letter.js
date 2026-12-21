@@ -1,3 +1,4 @@
+import {captionPages} from './reading.js';
 import {createThreadWeave} from './weave.js';
 
 // The deck owns media and the playback cursor. This view previews the user's
@@ -7,7 +8,8 @@ export function attachLetter(toggle, signal, seek, format) {
     const find=s=>root.querySelector(s);
     const plate=find('.dn-plate'), progress=find('.dn-scrub'), thumb=find('.dn-butterfly');
     const fill=find('#sd09-played'), thread=find('#sd09-thread');
-    const clock=find('.hs-clock'), lyric=find('.dn-caption'), title=find('.st-music-sounddeck-fw-title');
+    const clock=find('.hs-clock'), lyric=find('.dn-caption');
+    const showCaption=captionPages(lyric,signal);
     const button=find('.hs-quick'), meter=find('.dn-bars');
     const left=find('#sd09-leftBeam'), right=find('#sd09-rightBeam');
     const showWeave=createThreadWeave(find('#sd09-waves'),signal);
@@ -22,7 +24,7 @@ export function attachLetter(toggle, signal, seek, format) {
     find('.dn-scrub path').setAttribute('d',thread.getAttribute('d'));
     const clamp=x=>Math.max(0,Math.min(1,x));
     let drag=null, dur=0, current=0, time=0, live=false, chorus=false;
-    let eye=0, flash=0, start=-Infinity, lastRatio=-1, fixed=false;
+    let eye=0, flash=0, start=-Infinity, lastRatio=-1, fixed=false, moonLive=false;
     const write=(el,s)=>{if(el.textContent!==s)el.textContent=s};
     function paint(cursor) {
         const p=dur?clamp(cursor/dur):0;
@@ -55,15 +57,8 @@ export function attachLetter(toggle, signal, seek, format) {
         progress.setAttribute('aria-disabled',String(!dur));
         progress.tabIndex=dur?0:-1;
         if(!drag)paint(cur);
-        const label=String(caption||'').replace(/\s+/g,' ').trim();
-        write(lyric,ended?'':label);
-        lyric.title=lyric.textContent;
+        showCaption(ended?null:caption,cur,playing);
         button.setAttribute('aria-label',!hasFile?'选择本地音乐':playing?'暂停':'播放');
-        if(title.dataset.value!==title.textContent){
-            title.dataset.value=title.textContent;
-            const size=Array.from(title.textContent).reduce((a,c)=>a+(/[ -~]/.test(c)?.57:1),0);
-            title.classList.toggle('dn-long',size>7.1);
-        }
     }
     function preview(e) {
         const box=plate.getBoundingClientRect();
@@ -97,7 +92,9 @@ export function attachLetter(toggle, signal, seek, format) {
     },{signal});
     function greet(){
         start=performance.now();
+        moonLive=!moonLive;
         root.toggleAttribute('data-wave');
+        root.toggleAttribute('data-moon-live',moonLive);
     }
     function setMotion(on) {
         if(fixed===on)return;
@@ -118,23 +115,29 @@ export function attachLetter(toggle, signal, seek, format) {
         pose.ParamPalmGaze=Math.min(1,pose.ParamPalmGaze+.74*Math.abs(eye));
         const age=(now-start)*.001;
         const pet=age<0||age>.65?0:Math.sin(Math.PI*Math.min(1,age/.65))**2;
-        pose.ParamAngleZ+=eye*.41+pet*1.26;
-        pose.ParamSmile=Math.min(1,pose.ParamSmile+pet);
+        const moonIdle=moonLive&&!live;
+        pose.ParamAngleZ+=eye*.41+pet*1.26+(moonIdle?.58*Math.sin(time*2.1):0);
+        pose.ParamSmile=Math.min(1,pose.ParamSmile+pet+(moonIdle?.42:0));
         pose.ParamEyeLOpen*=1-pet;pose.ParamEyeROpen*=1-pet;
-        pose.ParamNod=pose.ParamNod*.92+pet*.22;
+        pose.ParamNod=pose.ParamNod*.92+pet*.22+(moonIdle?.16*(.5+.5*Math.sin(time*4.2)):0);
+        if(moonIdle){
+            pose.ParamFollow=(pose.ParamFollow||0)+.32*Math.sin(time*2.6-.4);
+            pose.ParamHairEnd=(pose.ParamHairEnd||0)+.45*Math.sin(time*2.6-.9);
+        }
 
-        const target=Math.max(pet,live&&chorus?1:0);
+        const target=Math.max(pet,live&&chorus?1:0,moonLive?.72:0);
         flash+=(target-flash)*(1-Math.exp(-dt/(target>flash?.27:.14)));
         if(flash<.014)flash=0;
         root.style.setProperty('--dn-bloom',flash.toFixed(3));
         if(flash){
-            const angle=(8*Math.sin(time*2.1)+6*energy).toFixed(1);
+            const angle=(8*Math.sin(time*2.1)+6*energy+(moonIdle?4*Math.sin(time*3.2):0)).toFixed(1);
             left.setAttribute('transform','rotate('+angle+' -32 0)');
             right.setAttribute('transform','rotate('+(-angle)+' 32 0)');
         }
-        thumb.firstElementChild.style.transform=live?'scaleX('+(.82+.18*Math.sin(time*14)).toFixed(2)+')':'';
-        const kick=live?Math.min(1,pose.ParamNod+.44*energy):0;
+        const lively=live||moonLive;
+        thumb.firstElementChild.style.transform=lively?'scaleX('+(.82+.18*Math.sin(time*(live?14:9))).toFixed(2)+')':'';
+        const kick=live?Math.min(1,pose.ParamNod+.44*energy):moonLive?(.32+.22*Math.sin(time*2.8)):0;
         bars.forEach((el,i)=>el.style.transform='scaleY('+(1+kick*(.52+1.45*Math.sin(i*1.3+time*5)**2)).toFixed(2)+')');
     }
-    return {root,update,greet,frame,setMotion};
+    return {root,update,greet,frame,setMotion,isMoonLive:()=>moonLive};
 }

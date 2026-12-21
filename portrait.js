@@ -196,25 +196,31 @@ export function attachPortrait({panel,audioEl,toggleBtn,letter},signal){
       t+=dt;start=now;
       const pose=cycle(t);
       const energy=music.apply(pose,t,dt);
-      if(mode){
-         const rest=Math.min(1,Math.max(0,1-(miniUntil-now)/680));
-         const settle=rest*rest*(3-2*rest);
-         if(mode==='pause'){
-            pose.ParamEyeROpen*=1-.18*settle;pose.ParamEyeLOpen*=1-.18*settle;
-         }else if(mode==='end'){
-            pose.ParamEyeROpen*=1-settle;pose.ParamEyeLOpen*=1-settle;
-            pose.ParamSmile+=settle*(.94-pose.ParamSmile);
-            pose.ParamNod+=settle*(.38-pose.ParamNod);
-         }
-         letter.frame(dt,energy,pose,now,audioEl.currentTime);
-         mini.render(pose);
-         if(mode!=='play'&&now>=miniUntil){start=0;return}
-      }else if(renderer){
+      const showStage=active();
+      const moonOn=Boolean(letter.isMoonLive?.());
+      if(showStage&&renderer){
          renderer.paint(pose);
          plane.hidden=false;
          plane.dataset.blink=(1-pose.ParamEyeROpen).toFixed(2);
+         wing?.move(t,true,energy);
       }
-      if(!mode)wing?.move(t,true,energy);
+      if(mode){
+         const miniPose=showStage?{...pose}:pose;
+         if(!moonOn){
+            const rest=Math.min(1,Math.max(0,1-(miniUntil-now)/680));
+            const settle=rest*rest*(3-2*rest);
+            if(mode==='pause'){
+               miniPose.ParamEyeROpen*=1-.18*settle;miniPose.ParamEyeLOpen*=1-.18*settle;
+            }else if(mode==='end'){
+               miniPose.ParamEyeROpen*=1-settle;miniPose.ParamEyeLOpen*=1-settle;
+               miniPose.ParamSmile+=settle*(.94-miniPose.ParamSmile);
+               miniPose.ParamNod+=settle*(.38-miniPose.ParamNod);
+            }
+         }
+         letter.frame(dt,energy,miniPose,now,audioEl.currentTime);
+         mini.render(miniPose);
+         if(!showStage&&mode!=='play'&&!moonOn&&now>=miniUntil){start=0;return}
+      }
    }
    frame=requestAnimationFrame(tick);
  }
@@ -232,7 +238,8 @@ export function attachPortrait({panel,audioEl,toggleBtn,letter},signal){
     // Share one analyser and frame clock across both views. The small rig
     // is drawn with paths only, so collapsing never loads the large atlas.
     const pose=toggleBtn?.dataset.dantePose;
-    const next=mini&&inView&&moving()&&!panel.classList.contains('open')&&
+    const overlayOpen=Boolean(panel.querySelector('#st-music-sounddeck-skin-overlay.open'));
+    const next=mini&&inView&&moving()&&!overlayOpen&&
        !toggleBtn.classList.contains('is-docked')&&['play','pause','idle','end'].includes(pose)?pose:'';
     letter.setMotion(!!next);
     if(sprite)sprite.toggleAttribute('data-still',motion.getAttribute('aria-pressed')!=='true');
@@ -241,7 +248,7 @@ export function attachPortrait({panel,audioEl,toggleBtn,letter},signal){
        miniUntil=performance.now()+680;
        if(!mode)mini?.hide();
     }
-    music.show(enabled||mode==='play');
+    music.show(enabled||mode==='play'||Boolean(letter.isMoonLive?.()));
     if(enabled){
        clearTimeout(sleepTimer);sleepTimer=0;
        load();
@@ -257,10 +264,10 @@ export function attachPortrait({panel,audioEl,toggleBtn,letter},signal){
     }
  }
  const obs=new MutationObserver(changes=>{
-   if(changes.some(r=>r.attributeName==='data-wave'))miniUntil=performance.now()+680;
+   if(changes.some(r=>r.attributeName==='data-wave'||r.attributeName==='data-moon-live'))miniUntil=performance.now()+680;
    sync();
  });
- obs.observe(letter.root,{attributes:true,attributeFilter:['data-wave']});
+ obs.observe(letter.root,{attributes:true,attributeFilter:['data-wave','data-moon-live']});
  for(const n of [panel,player,motion,stage,panel.querySelector('#st-music-sounddeck-skin-overlay')])
     if(n)obs.observe(n,{attributes:true,attributeFilter:['class','data-theme','aria-pressed','data-ln']});
  if(mini)obs.observe(toggleBtn,{attributes:true,attributeFilter:['class','data-theme','data-dante-pose']});

@@ -1,4 +1,5 @@
 // The settings switch belongs to the extension. The player has a shorter lifetime.
+import {readingSettings} from './reading.js';
 const powerKey = 'sounddeck-dante.enabled';
 let session;
 
@@ -59,6 +60,7 @@ function addSwitch(signal) {
 
 function setup(ctx, signal) {
     const control = addSwitch(signal);
+    readingSettings(ctx.accountStorage,control.button,signal);
     let player;
     function stop() {
         const current = player;
