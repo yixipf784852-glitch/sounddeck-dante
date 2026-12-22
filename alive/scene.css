@@ -365,4 +365,9 @@ aside{border:0;box-shadow:0 0 0 1px #24263825}
 }
 
 :host{background:transparent} #deck {top:50%;left:50%} #deck[data-size="mini"] #easel{display:none}
-#deck{transition:background-color .75s ease,color .6s ease}@media(prefers-reduced-motion:reduce){#deck{transition:none!important}}
+#deck:not([data-size=mini]){background:transparent!important;transition:color .25s ease}
+#deck:not([data-size=mini]):after{display:none!important}
+#deck[data-actor=yes]:not([data-size=mini]) #easel{filter:drop-shadow(2px 4px 0 rgba(36,30,64,.24)) drop-shadow(0 16px 26px rgba(24,18,52,.22))}
+#deck[data-palette=studio][data-actor=yes]:not([data-size=mini]) #easel{filter:drop-shadow(2px 4px 0 rgba(78,70,56,.22)) drop-shadow(0 14px 24px rgba(84,74,58,.18))}
+#deck[data-palette=black][data-actor=yes]:not([data-size=mini]) #easel{filter:drop-shadow(2px 4px 0 rgba(8,7,18,.48)) drop-shadow(0 16px 28px rgba(6,5,16,.42))}
+@media(prefers-reduced-motion:reduce){#deck{transition:none!important}}

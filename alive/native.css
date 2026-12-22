@@ -140,9 +140,97 @@
 #st-music-sounddeck-panel:not([data-theme=alive1000]) .al-only{display:none!important}
 #st-music-sounddeck-panel[data-theme=alive1000] .st-music-sounddeck-brand>svg{display:none}
 #st-music-sounddeck-panel[data-theme=alive1000] .al-brand-icon{display:block;width:34px;height:34px;flex:none;background:var(--al-badge) center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(24,18,52,.28))}
-#st-music-sounddeck-panel[data-theme=alive1000] .al-main{transition:background-color .75s ease,color .6s ease}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-main{transition:none}
 #st-music-sounddeck-panel[data-theme=alive1000] .al-plate{max-width:56%;pointer-events:none}
 #st-music-sounddeck-panel[data-theme=alive1000] .al-plate b,#st-music-sounddeck-panel[data-theme=alive1000] .al-plate span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 7-Layer Surreal Cabinet-of-Curiosities × Art-History Background Architecture */
+#st-music-sounddeck-panel[data-theme=alive1000] .al-bg-stage{
+  position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;
+}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-bg-slot{
+  position:absolute;inset:-18px;background-size:cover;background-position:center;background-repeat:no-repeat;
+  opacity:0;transition:opacity .26s ease;will-change:transform,opacity;
+  transform:translate3d(var(--bg-px,0px),var(--bg-py,0px),0) scale(1.035);
+}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-bg-slot[data-active=yes]{opacity:.90}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-bg-stage[data-quiet=yes] .al-bg-slot[data-active=yes]{opacity:.96}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-bg-stage[data-blur="1"] .al-bg-slot{filter:blur(2px)}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-bg-stage[data-blur="2"] .al-bg-slot{filter:blur(4.5px)}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-sketch-cvs{
+  position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;
+}
+@keyframes al-grain-boil{
+  0%{transform:translate3d(0,0,0)}
+  25%{transform:translate3d(-11px,7px,0)}
+  50%{transform:translate3d(8px,-9px,0)}
+  75%{transform:translate3d(-6px,-5px,0)}
+  100%{transform:translate3d(0,0,0)}
+}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-paper-grain{
+  position:absolute;inset:-24px;z-index:3;pointer-events:none;
+  background-repeat:repeat;background-size:128px 128px;
+  opacity:.068;mix-blend-mode:soft-light;will-change:transform;
+  animation:al-grain-boil .56s steps(4,end) infinite;
+}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-main[data-palette=studio] .al-paper-grain{
+  opacity:.052;mix-blend-mode:multiply;
+}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-main[data-palette=black] .al-paper-grain{
+  opacity:.058;mix-blend-mode:soft-light;
+}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-vignette{
+  position:absolute;inset:0;z-index:3;pointer-events:none;will-change:opacity;
+  background:radial-gradient(ellipse 68% 64% at 50% 47%,transparent 46%,rgba(44,41,126,.24) 79%,rgba(28,25,92,.42) 100%);
+}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-main[data-palette=studio] .al-vignette{
+  background:radial-gradient(ellipse 68% 64% at 50% 47%,transparent 48%,rgba(128,118,98,.16) 80%,rgba(102,92,74,.28) 100%);
+}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-main[data-palette=black] .al-vignette{
+  background:radial-gradient(ellipse 68% 64% at 50% 47%,transparent 44%,rgba(14,13,30,.30) 78%,rgba(8,7,19,.52) 100%);
+}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-canvas{z-index:5}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-accent-cvs{
+  position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;
+}
+/* Layer 7: Two-Tier Hand-Drawn Transitions (Deckled Diagonal Wipe & 3-Stroke Ink Overpaint) */
+#st-music-sounddeck-panel[data-theme=alive1000] .al-transition{
+  position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none;
+}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-wipe-curtain,
+#st-music-sounddeck-panel[data-theme=alive1000] .al-ink-strokes{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+}
+@keyframes al-deckled-wipe{
+  0%{opacity:1;transform:translate3d(-128%,0,0) rotate(-8deg)}
+  48%{opacity:1;transform:translate3d(-6%,0,0) rotate(-8deg)}
+  56%{opacity:1;transform:translate3d(4%,0,0) rotate(-8deg)}
+  100%{opacity:1;transform:translate3d(126%,0,0) rotate(-8deg)}
+}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-transition[data-run=deckled_wipe] .al-wipe-curtain{
+  inset:-24% -16%;
+  background:var(--tr-fill,#696bce);
+  clip-path:polygon(3% 2%,14% 0%,28% 3%,46% 1%,68% 3%,86% 0%,98% 2%,96% 16%,100% 34%,97% 54%,100% 74%,96% 97%,82% 100%,62% 97%,42% 100%,20% 98%,4% 100%,1% 82%,3% 62%,0% 42%,3% 20%);
+  animation:al-deckled-wipe .44s steps(7,end) both;
+}
+@keyframes al-ink-sweep{
+  0%{opacity:1;transform:translate3d(-108%,0,0) rotate(-3.5deg)}
+  42%{opacity:1;transform:translate3d(0%,0,0) rotate(-3.5deg)}
+  58%{opacity:1;transform:translate3d(0%,0,0) rotate(-3.5deg)}
+  100%{opacity:1;transform:translate3d(108%,0,0) rotate(-3.5deg)}
+}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-transition[data-run=ink_overpaint] .al-ink-strokes{opacity:1}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-ink-strokes i{
+  position:absolute;left:-14%;right:-14%;height:42%;display:block;
+  background:var(--tr-fill,#20202a);opacity:0;will-change:transform;
+  clip-path:polygon(1% 9%,18% 2%,42% 6%,71% 0%,99% 5%,98% 88%,78% 97%,48% 92%,22% 99%,0% 91%);
+}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-ink-strokes i[data-s="0"]{top:-6%}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-ink-strokes i[data-s="1"]{top:29%;border-bottom:3px solid var(--tr-edge,#ff6747)}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-ink-strokes i[data-s="2"]{top:64%}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-transition[data-run=ink_overpaint] .al-ink-strokes i[data-s="0"]{animation:al-ink-sweep .36s steps(4,end) 0ms both}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-transition[data-run=ink_overpaint] .al-ink-strokes i[data-s="1"]{animation:al-ink-sweep .36s steps(4,end) 75ms both}
+#st-music-sounddeck-panel[data-theme=alive1000] .al-transition[data-run=ink_overpaint] .al-ink-strokes i[data-s="2"]{animation:al-ink-sweep .36s steps(4,end) 150ms both}
 
 /* Full-bleed edge-to-edge Alive1000 main stage (replaces boxed white top/bottom bars on player stage!) */
 #st-music-sounddeck-panel[data-theme=alive1000][data-al-full]{
@@ -192,7 +280,7 @@
   background:linear-gradient(to top,rgba(233,234,230,.92) 0%,rgba(233,234,230,.64) 70%,transparent 100%);
 }
 #st-music-sounddeck-panel[data-theme=alive1000][data-al-full]:not([data-al-full=studio]) .st-music-sounddeck-left-col{
-  --sd-text:#ffffff;--sd-muted:rgba(244,242,255,.84);--sd-surface:rgba(255,255,255,.16);--sd-card:rgba(255,255,255,.16);--sd-border:rgba(255,255,255,.30);--sd-track-bg:rgba(255,255,255,.38);--sd-track-fill:#ff5d42;
+  --sd-hdr:rgba(20,17,44,.92);--sd-text:#ffffff;--sd-muted:rgba(244,242,255,.84);--sd-surface:rgba(255,255,255,.16);--sd-card:rgba(255,255,255,.16);--sd-border:rgba(255,255,255,.30);--sd-track-bg:rgba(255,255,255,.38);--sd-track-fill:#ff5d42;
   color:#fff;
 }
 #st-music-sounddeck-panel[data-theme=alive1000][data-al-full]:not([data-al-full=studio]) .st-music-sounddeck-left-col .st-music-sounddeck-btn{
@@ -238,4 +326,4 @@
 @keyframes al-mini-float{0%,100%{transform:translateY(0) rotate(-1.6deg)}50%{transform:translateY(-4px) rotate(1.6deg)}}
 #st-music-sounddeck-toggle[data-theme=alive1000]:not(.is-docked) .al-small:not([data-m01-ready])[data-mini-live] button,
 #st-music-sounddeck-toggle[data-theme=alive1000]:not(.is-docked).playing .al-small:not([data-m01-ready]) button{animation:al-mini-float 3.8s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){#st-music-sounddeck-panel[data-theme=alive1000] .al-main{transition:none!important}#st-music-sounddeck-toggle[data-theme=alive1000] .al-small button{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#st-music-sounddeck-panel[data-theme=alive1000] .al-main{transition:none!important}#st-music-sounddeck-panel[data-theme=alive1000] :is(.al-paper-grain,.al-wipe-curtain,.al-ink-strokes i){animation:none!important}#st-music-sounddeck-panel[data-theme=alive1000] .al-bg-slot{transform:scale(1.02)!important;transition:none!important}#st-music-sounddeck-toggle[data-theme=alive1000] .al-small button{animation:none!important}}

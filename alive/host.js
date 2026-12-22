@@ -1,4 +1,5 @@
 import {chapter, liveEnergy} from './director.js';
+import {mountAtmosphere} from './stage-art.js';
 const gallery=name=>new URL('alive1000_gallery_'+name+'.webp',import.meta.url).href;
 const still=gallery('banner_2x1'),animated=gallery('banner_anim');
 export const aliveEntry={id:'alive1000',no:'11',cat:'indie',en:'ALIVE 1000',name:'1000年生きてる',sub:'いよわ  /  足立レイ  ·  存活千年',c1:'#ffce66',c2:'#9286fa',bg:still,cover:still};
@@ -31,8 +32,21 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
   const miniCvs=mini.querySelector('.al-mini-cvs');
   const miniBtn=mini.querySelector('button');
   let scene,small,miniRig,miniRigLoading,loading,score,summary,directed=false,revision=0,raf=0,last=0,stopped=false,paper=false,dead=false,stageOn=false,miniOn=false,miniLive=false,miniClock=0,switched=false;
-  let smoothE=.48,activePalette='lilac',paletteHoldUntil=0,lastCueIdx=-1,lastPlateKey='';
-  let ptrX=0,ptrY=0,ptrOn=false;
+  let smoothE=.48,activePalette='lilac',committedPalette='lilac',paletteHoldUntil=0,lastCueIdx=-1,lastPlateKey='';
+  let ptrX=0,ptrY=0,ptrOn=false,stagePtrX=0,stagePtrY=0;
+  const atmos=mountAtmosphere(wrap,pal=>{
+    committedPalette=pal||'lilac';
+    if(wrap.dataset.palette!==committedPalette){wrap.dataset.palette=committedPalette;applyFullAttr()}
+  });
+  wrap._alInspect=()=>atmos.inspect();
+  wrap._alPreview=o=>{atmos.setPreview(o);schedule()};
+  panel.addEventListener('pointermove',e=>{
+    if(!stageOn||dead)return;
+    const r=panel.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    stagePtrX=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width)*2-1));
+    stagePtrY=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height)*2-1));
+  },{passive:true,signal});
   document.addEventListener('pointermove',e=>{
     if(!miniOn||dead||!miniBtn)return;
     const r=miniBtn.getBoundingClientRect();
@@ -117,15 +131,39 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
           paletteHoldUntil=now+5000;
         }
       }
-      cue.seg={...s,energy:rawE,palette:activePalette,wind:{...s.wind,strength:.08+.85*smoothE,streaks:smoothE>.36}};
+      const nextBeast=activePalette==='black'?'chimera':activePalette==='lilac'?'leviathan':'whale';
+      cue.seg={...s,energy:rawE,palette:activePalette,beastMotif:activePalette!==s.palette?nextBeast:(s.beastMotif||nextBeast),wind:{...s.wind,strength:.08+.85*smoothE,streaks:smoothE>.36}};
     }
     if(miniOn&&miniLive&&!playing)miniClock+=dt;
     let settling=false;
-    if(stageOn&&scene){
-      settling=Boolean(scene.draw({cue,playing,moving,time,revision,bpm:score?.bpm||summary?.bpm,dt,
-        songId:score?.songId||'idle',rms:summary?.rms,full}))||settling;
-      const color=host.dataset.palette||'lilac';
-      if(wrap.dataset.palette!==color){wrap.dataset.palette=color;applyFullAttr()}
+    if(stageOn){
+      const seg=cue?.seg;
+      const hasActiveLyric=Boolean(seg?.lines?.some(l=>l.start_sec<=time&&l.end_sec>time));
+      const hitLine=seg?.lines?.find(l=>l.delivery==='impact'&&Math.abs(time-(l.hitAt??l.start_sec+.24))<.09);
+      const hitStamp=hitLine?`${cue.index}:${hitLine.start_sec}`:(playing&&seg?.impactAccent&&seg.impactAccent!=='none'&&Math.abs(time-seg.start_sec)<.14?`seg:${cue.index}`:'');
+      atmos.update({
+        now,
+        palette:seg?.palette||'lilac',
+        beastMotif:seg?.beastMotif,
+        artEra:seg?.artEra||'surreal',
+        bgBlurLevel:seg?.bgBlurLevel??(!hasActiveLyric?1.5:0),
+        impactAccent:seg?.impactAccent||'none',
+        transition:seg?.transition||'deckled_wipe',
+        energy:seg?.energy??smoothE,
+        windAngle:seg?.wind?.angleDeg??-20,
+        windStrength:seg?.wind?.strength??.28,
+        quietMode:!hasActiveLyric||(seg?.energy??.35)<.26,
+        playing,
+        moving,
+        pointerX:stagePtrX,
+        pointerY:stagePtrY,
+        hitStamp,
+      });
+      if(scene){
+        const syncedCue=cue?{...cue,seg:{...cue.seg,palette:committedPalette}}:null;
+        settling=Boolean(scene.draw({cue:syncedCue,playing,moving,time,revision,bpm:score?.bpm||summary?.bpm,dt,
+          songId:score?.songId||'idle',rms:summary?.rms,full}))||settling;
+      }
     }
     if(miniOn){
       if(small){
@@ -152,7 +190,7 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
         if(miniRig.ready()&&!mini.hasAttribute('data-m01-ready'))mini.setAttribute('data-m01-ready','');
       }
     }
-    if(moving&&(playing||settling||miniOn))schedule();
+    if(moving&&(playing||settling||miniOn||stageOn))schedule();
   }
   function schedule(){if(!raf&&(stageOn||miniOn)&&!dead)raf=requestAnimationFrame(draw)}
   function sync(){
@@ -186,5 +224,5 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
   sync();
   return {sync,direct,report:t=>toolbar.querySelector('output').textContent=t,
     sheet(s,r,ai=false){directed=ai;score=s;summary=r;revision++;smoothE=.48;activePalette='lilac';paletteHoldUntil=0;lastCueIdx=-1;updatePlate();schedule()},
-    dispose(){dead=true;delete panel.dataset.alFull;mo.disconnect();cancelAnimationFrame(raf);scene?.dispose();small?.dispose();miniRig?.dispose();brandIcon.remove();mini.remove();wrap.remove();toolbar.remove();css.remove()}};
+    dispose(){dead=true;delete panel.dataset.alFull;mo.disconnect();cancelAnimationFrame(raf);atmos?.dispose();scene?.dispose();small?.dispose();miniRig?.dispose();brandIcon.remove();mini.remove();wrap.remove();toolbar.remove();css.remove()}};
 }

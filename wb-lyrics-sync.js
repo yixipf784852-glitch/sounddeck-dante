@@ -54,7 +54,15 @@ function isPureInstrumentalSegment(seg) {
  * Extract clean lyrics (LRC timestamped, section-tagged, or stanza blocks) from a SillyTavern Worldbook entry.
  */
 export function parseWorldbookLyrics(rawText) {
-  const src = String(rawText || '').replace(/\r\n?/g, '\n').trim();
+  const cleanedSrc = String(rawText || '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/\[\s*System\s+Instruction\s*:[\s\S]*?\]/gi, '')
+    .trim();
+  const src = cleanedSrc
+    .split('\n')
+    .filter((l) => !/^\s*(?:Detect\s+song|Play\s+Audio|Cover\s+Image)\s*[:"]/i.test(l))
+    .join('\n')
+    .trim();
   if (!src) return { hasLyrics: false, kind: 'empty', timed: [], sections: [], stanzas: [], lines: [] };
 
   const allLines = src.split('\n');

@@ -399,6 +399,438 @@
       "lifetime": "card",
       "fallbackAssetId": "al-badge",
       "owner": "Rei Mini M01 / PSD2Live Web MIT"
+    },
+    {
+      "id": "al-sp-chimera-surreal",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/chimera_surreal.webp"
+      },
+      "kind": "image",
+      "bytes": 98178,
+      "sha256": "078c64577ba6cd862fca548a31f3d087c0325d575efd30074ba119cda1c77d11",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-chimera-y2k",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/chimera_y2k.webp"
+      },
+      "kind": "image",
+      "bytes": 115846,
+      "sha256": "0cb86459d9eb7003af9c7ca24612a5a10a557a001b394f301393c9ff2bc916cf",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-f-arch",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/f_arch.webp"
+      },
+      "kind": "image",
+      "bytes": 5862,
+      "sha256": "62f6b5386f3355b127f7e93bcb12d621aca0eacf348a3ef8789731185fda0e92",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-f-diamond",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/f_diamond.webp"
+      },
+      "kind": "image",
+      "bytes": 7120,
+      "sha256": "f55dbf6fd9785205a02c39966b6569a879f2719e93939b4fa8ab0e751ef6c54a",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-f-diamond-dark",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/f_diamond_dark.webp"
+      },
+      "kind": "image",
+      "bytes": 6188,
+      "sha256": "2e2a77deb9aea9da1dfcae7d510bd291e6f7bd89491a52dad25e0c57d0e509b5",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-f-diamond-lilac",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/f_diamond_lilac.webp"
+      },
+      "kind": "image",
+      "bytes": 6822,
+      "sha256": "9fdeb2d84879d26c8cd1c31cb3d548f1abb33b24bbe220c4a4f6b44cbeb04db9",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-f-hex",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/f_hex.webp"
+      },
+      "kind": "image",
+      "bytes": 5976,
+      "sha256": "33c3b9a3c503d1c257b089088a0e8122b052cc201221e2bd9249570532d1f645",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-f-hex-gear",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/f_hex_gear.webp"
+      },
+      "kind": "image",
+      "bytes": 18886,
+      "sha256": "6f9aa28974235e8f8da2ded71ab26d5b2354ac98ca991a3bbf4d4d6cb8e13081",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-f-hex-lilac",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/f_hex_lilac.webp"
+      },
+      "kind": "image",
+      "bytes": 5638,
+      "sha256": "be58b9d069fccf7ba92c2e091fa347507269d7dccbcafcda5acea2a13959944a",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-f-oval-baroque",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/f_oval_baroque.webp"
+      },
+      "kind": "image",
+      "bytes": 11556,
+      "sha256": "3b6bc88cc3e30efd8d489b819d97b41acfdfb2a4a255b62aff734e3f44e49874",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-f-oval-gold",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/f_oval_gold.webp"
+      },
+      "kind": "image",
+      "bytes": 11044,
+      "sha256": "1fe22895e9e292261699264727b99cdcb5ff0b992e1eec0931a59065012a0255",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-f-oval-iron",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/f_oval_iron.webp"
+      },
+      "kind": "image",
+      "bytes": 16806,
+      "sha256": "04767ccee694fa155b6b9d17d19df7f0ef3af8e60af745bbca9b7b5a2be04aa2",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-f-oval-slim",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/f_oval_slim.webp"
+      },
+      "kind": "image",
+      "bytes": 7810,
+      "sha256": "819aa4860181b055cd1bbb5830d22676cc7605fd61621c97f18be588fa8762c8",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-f-round",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/f_round.webp"
+      },
+      "kind": "image",
+      "bytes": 8312,
+      "sha256": "f9493cc957684c8d210ae30b7015c56de43bb995433c813aeecdb364bd401de0",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-f-round-dark",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/f_round_dark.webp"
+      },
+      "kind": "image",
+      "bytes": 7446,
+      "sha256": "9de1c0095836b52241326b07ff2117a6a706ccda5d377a28a8d388dc13d339b3",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-f-square",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/f_square.webp"
+      },
+      "kind": "image",
+      "bytes": 6808,
+      "sha256": "6805fe6a774a5b2961078504ea49c93cac0037692771b1d7dd411d81be26950b",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-leviathan-constructivism",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/leviathan_constructivism.webp"
+      },
+      "kind": "image",
+      "bytes": 61210,
+      "sha256": "cfaeb608aa6bacdd8be0c470a358f8602f8af3b39543f5a1f95073e57509738a",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-leviathan-surreal",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/leviathan_surreal.webp"
+      },
+      "kind": "image",
+      "bytes": 56112,
+      "sha256": "1d73736bc49591e02647147575a3ba47cf65566ca57658d9bb60e089cb6efb08",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-apple",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_apple.webp"
+      },
+      "kind": "image",
+      "bytes": 1104,
+      "sha256": "e539e2b8e5d31fb38dee5dcdedd0760b0babffb975e9087edd66338b77ac99d4",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-book-dark",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_book_dark.webp"
+      },
+      "kind": "image",
+      "bytes": 6240,
+      "sha256": "7040b6fcf1b2d425899e5b5bff5d08db1f37b26f62801a9ff839dd2f141bff81",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-book-studio",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_book_studio.webp"
+      },
+      "kind": "image",
+      "bytes": 4992,
+      "sha256": "508e41b84f76686adfcfdab08b019155497af13982e316a7f1bf7027d7eed150",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-claw",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_claw.webp"
+      },
+      "kind": "image",
+      "bytes": 5168,
+      "sha256": "1b7735beb6430fc29861574b6c6d9e968eeb2604b5abfcc7807d13b75dc7cd6d",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-feather-chim",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_feather_chim.webp"
+      },
+      "kind": "image",
+      "bytes": 3548,
+      "sha256": "eab17ff7972ff288449b9f5065b31743def81ed7efdee68fbd2e99e73de1cfb0",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-gear",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_gear.webp"
+      },
+      "kind": "image",
+      "bytes": 11808,
+      "sha256": "db9670820a526c07e35af07aaca82e109733b914eedfbbf1657c1b2da2bc7f49",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-lavender",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_lavender.webp"
+      },
+      "kind": "image",
+      "bytes": 3566,
+      "sha256": "1e3ce3970a09b448e31bc6bca8e4a5700bbdfc3da2c21d53f6e0b06005d55faa",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-paper-dark",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_paper_dark.webp"
+      },
+      "kind": "image",
+      "bytes": 4102,
+      "sha256": "5181cf8babf648f80553e26a4a3a28b268fc0290474d583eb1da7d01735d8bb5",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-paper-float",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_paper_float.webp"
+      },
+      "kind": "image",
+      "bytes": 3056,
+      "sha256": "40e8808c5dd3bada4122e4275f9b3cb34f5b056d1032113dedd46cf7d7629c4b",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-paper-lilac",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_paper_lilac.webp"
+      },
+      "kind": "image",
+      "bytes": 2734,
+      "sha256": "29eb063b2f89c3a00a7c412c792aa26dcc48be8c6283d8c497b635aa5d89422a",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-papers-pair",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_papers_pair.webp"
+      },
+      "kind": "image",
+      "bytes": 5432,
+      "sha256": "d0858a396ebc1c976a27d053df4aa6d59a4d54c7e73dd04e7d574a614a0d5ba2",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-quill",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_quill.webp"
+      },
+      "kind": "image",
+      "bytes": 2060,
+      "sha256": "0ce2f79f5e0bb14941c2c5289e0314b0b9eeb2d12726baa4488e62dd09dc9a62",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-shell",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_shell.webp"
+      },
+      "kind": "image",
+      "bytes": 5550,
+      "sha256": "850b6f5681db235347dc4486ff70d1ed8305d77b0649f5746e5582d34655f100",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-tentacle-lg",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_tentacle_lg.webp"
+      },
+      "kind": "image",
+      "bytes": 8406,
+      "sha256": "c5d6a50ee4ebdcea003d5647a429d3959fa21e7da83cb90ca5977eec97af1324",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-prop-tentacle-sm",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/prop_tentacle_sm.webp"
+      },
+      "kind": "image",
+      "bytes": 5996,
+      "sha256": "7e82de097d49be23b9da9a16a22536b16b9205fdfe7a1c6be3b5acfae79360d1",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-whale-impression",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/whale_impression.webp"
+      },
+      "kind": "image",
+      "bytes": 29340,
+      "sha256": "e388bea5699e4bd7a344843bd803abbdcea69f69dde4e77fc805c62137dc81a1",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-whale-surreal",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/whale_surreal.webp"
+      },
+      "kind": "image",
+      "bytes": 23812,
+      "sha256": "476ccc1226902bb8e5cec5cb4dc762f45d70784f1f46a04d83192b1ded832f1c",
+      "preload": "on-demand",
+      "lifetime": "card"
+    },
+    {
+      "id": "al-sp-whale-wing-surreal",
+      "source": {
+        "type": "local",
+        "path": "alive/sprites/whale_wing_surreal.webp"
+      },
+      "kind": "image",
+      "bytes": 10682,
+      "sha256": "c32b571cd843f5c5d388734736a6b051c1d136213ef021e5f17bf8dee2347b80",
+      "preload": "on-demand",
+      "lifetime": "card"
     }
   ],
   "live2d": {
