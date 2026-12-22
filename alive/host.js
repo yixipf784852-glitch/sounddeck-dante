@@ -12,7 +12,7 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
   const wrap=document.createElement('div');wrap.className='al-main';
   wrap.innerHTML='<div class="al-canvas"></div><div class="al-plate"><b>1000年生きてる</b><span>足立レイ　／　いよわ</span></div>';
   const toolbar=document.createElement('div');toolbar.className='al-tools';
-  toolbar.innerHTML='<output>等待导入音频</output><button type="button" title="仅发送节奏摘要与规范化歌词行到副 API">AI 编导</button><button type="button">流动</button><button type="button">纸页</button>';
+  toolbar.innerHTML='<output hidden aria-hidden="true"></output><button type="button" title="仅发送节奏摘要与规范化歌词行到副 API">AI 编导</button><button type="button">流动</button><button type="button">纸页</button>';
   const [direct,motion,toggle]=toolbar.querySelectorAll('button');
   const host=wrap.firstElementChild;
   const plateTitle=wrap.querySelector('.al-plate b'),plateSub=wrap.querySelector('.al-plate span');
@@ -27,7 +27,7 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
   const overlay=panel.querySelector('[id$="-skin-overlay"]')||document.getElementById('st-music-sounddeck-skin-overlay');
   const bg=document.getElementById('st-music-sounddeck-ed-bg');
   const css=document.createElement('link');
-  css.href=new URL('native.css',import.meta.url).href;css.rel='stylesheet';document.head.append(css);
+  css.href=new URL('native.css?v=2',import.meta.url).href;css.rel='stylesheet';document.head.append(css);
   const sparkBtn=mini.querySelector('[data-al-spark]');
   const miniCvs=mini.querySelector('.al-mini-cvs');
   const miniBtn=mini.querySelector('button');
@@ -208,7 +208,7 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
     }
     if(!stageOn&&!miniOn)return;
     if(miniOn)ensureMiniRig();
-    if(!loading)loading=import('./scene.js').then(({mountScene})=>{
+    if(!loading)loading=import('./scene.js?v=2').then(({mountScene})=>{
       if(dead)return;
       scene=mountScene(host,false);small=mountScene(bank,true);schedule();
     }).catch(e=>{toolbar.querySelector('output').textContent='舞台加载失败，可切纸页';console.warn('SoundDeck stage',e)});

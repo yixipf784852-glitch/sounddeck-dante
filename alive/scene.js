@@ -1,6 +1,6 @@
 import {SDReading,readPace} from '../reading.js';
 import {clamp,layoutOf,letters,stretch} from './director.js';
-const markup="<svg aria-hidden=\"true\" width=\"0\" height=\"0\" style=\"position:absolute\">\n<defs>\n<filter id=\"pen0\" x=\"-25%\" y=\"-35%\" width=\"150%\" height=\"170%\" color-interpolation-filters=\"sRGB\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".042 .065\" numOctaves=\"2\" seed=\"11\" result=\"n\"/><feDisplacementMap in=\"SourceGraphic\" in2=\"n\" scale=\"2.3\" xChannelSelector=\"R\" yChannelSelector=\"G\"/></filter>\n<filter id=\"pen1\" x=\"-25%\" y=\"-35%\" width=\"150%\" height=\"170%\" color-interpolation-filters=\"sRGB\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".042 .065\" numOctaves=\"2\" seed=\"47\" result=\"n\"/><feDisplacementMap in=\"SourceGraphic\" in2=\"n\" scale=\"2.3\" xChannelSelector=\"R\" yChannelSelector=\"G\"/></filter>\n<filter id=\"pen2\" x=\"-25%\" y=\"-35%\" width=\"150%\" height=\"170%\" color-interpolation-filters=\"sRGB\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".042 .065\" numOctaves=\"2\" seed=\"87\" result=\"n\"/><feDisplacementMap in=\"SourceGraphic\" in2=\"n\" scale=\"2.3\" xChannelSelector=\"R\" yChannelSelector=\"G\"/></filter>\n<filter id=\"rim\"><feTurbulence baseFrequency=\".039\" numOctaves=\"2\" seed=\"21\" result=\"s\"/><feDisplacementMap in=\"SourceGraphic\" in2=\"s\" scale=\"1.9\" xChannelSelector=\"R\" yChannelSelector=\"B\"/></filter>\n<filter id=\"scratch\" x=\"-10%\" y=\"-10%\" width=\"120%\" height=\"120%\"><feTurbulence baseFrequency=\".085\" numOctaves=\"3\" seed=\"8\" result=\"s\"/><feDisplacementMap in=\"SourceGraphic\" in2=\"s\" scale=\"5\" xChannelSelector=\"R\" yChannelSelector=\"B\"/></filter>\n</defs></svg><article id=\"deck\" data-size=\"desk\" data-palette=\"lilac\" data-page=\"player\" data-actor=\"yes\" data-mode=\"stage\">\n<div class=\"exhibit\">\n<div id=\"frame\">\n<canvas class=\"wind\" id=\"breeze\" aria-hidden=\"true\"></canvas>\n<div class=\"inkArea under\"><svg id=\"threads\" aria-hidden=\"true\"></svg><div id=\"underwords\" lang=\"ja\"></div></div>\n<div id=\"easel\"><div id=\"rei\"><img alt=\"\"><canvas></canvas></div></div><canvas class=\"wind\" id=\"gusts\" aria-hidden=\"true\"></canvas>\n<div class=\"inkArea\"><div id=\"words\" lang=\"ja\" aria-live=\"off\"></div><div id=\"wipe\" aria-hidden=\"true\"></div></div>\n</div></div><div id=\"reiControl\" hidden><output id=\"reiStatus\"></output></div></article>";
+const markup="<svg aria-hidden=\"true\" width=\"0\" height=\"0\" style=\"position:absolute\">\n<defs>\n<filter id=\"pen0\" x=\"-25%\" y=\"-35%\" width=\"150%\" height=\"170%\" color-interpolation-filters=\"sRGB\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".042 .065\" numOctaves=\"2\" seed=\"11\" result=\"n\"/><feDisplacementMap in=\"SourceGraphic\" in2=\"n\" scale=\"2.3\" xChannelSelector=\"R\" yChannelSelector=\"G\"/></filter>\n<filter id=\"pen1\" x=\"-25%\" y=\"-35%\" width=\"150%\" height=\"170%\" color-interpolation-filters=\"sRGB\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".042 .065\" numOctaves=\"2\" seed=\"47\" result=\"n\"/><feDisplacementMap in=\"SourceGraphic\" in2=\"n\" scale=\"2.3\" xChannelSelector=\"R\" yChannelSelector=\"G\"/></filter>\n<filter id=\"pen2\" x=\"-25%\" y=\"-35%\" width=\"150%\" height=\"170%\" color-interpolation-filters=\"sRGB\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".042 .065\" numOctaves=\"2\" seed=\"87\" result=\"n\"/><feDisplacementMap in=\"SourceGraphic\" in2=\"n\" scale=\"2.3\" xChannelSelector=\"R\" yChannelSelector=\"G\"/></filter>\n<filter id=\"rim\"><feTurbulence baseFrequency=\".039\" numOctaves=\"2\" seed=\"21\" result=\"s\"/><feDisplacementMap in=\"SourceGraphic\" in2=\"s\" scale=\"1.9\" xChannelSelector=\"R\" yChannelSelector=\"B\"/></filter>\n<filter id=\"scratch\" x=\"-10%\" y=\"-10%\" width=\"120%\" height=\"120%\"><feTurbulence baseFrequency=\".085\" numOctaves=\"3\" seed=\"8\" result=\"s\"/><feDisplacementMap in=\"SourceGraphic\" in2=\"s\" scale=\"5\" xChannelSelector=\"R\" yChannelSelector=\"B\"/></filter>\n</defs></svg><article id=\"deck\" data-size=\"desk\" data-palette=\"lilac\" data-page=\"player\" data-actor=\"yes\" data-mode=\"stage\">\n<div class=\"exhibit\">\n<div id=\"frame\">\n<canvas class=\"wind\" id=\"breeze\" aria-hidden=\"true\"></canvas>\n<div class=\"inkArea under\"><svg id=\"threads\" aria-hidden=\"true\"></svg><div id=\"underwords\" lang=\"ja\"></div></div>\n<div id=\"easel\"><div id=\"rei\"><img alt=\"\"><canvas></canvas></div></div><canvas class=\"wind\" id=\"gusts\" aria-hidden=\"true\"></canvas>\n<div class=\"inkArea\"><div id=\"words\" lang=\"ja\" aria-live=\"off\"></div><div id=\"wipe\" aria-hidden=\"true\" hidden></div></div>\n</div></div><div id=\"reiControl\" hidden><output id=\"reiStatus\"></output></div></article>";
 const brushes={
   pen:{font:'SenPen,SenBook',cn:'SenBook,SenPen',weight:1,tilt:1,bend:1,pressure:1},
   pencil:{font:'SenBook,SenPen',cn:'SenBook,SenPen',weight:.81,tilt:.5,bend:.66,pressure:.63}
@@ -488,7 +488,7 @@ class KineticLyrics{
     const orbit=l.delivery==='orbit',quiet=l.delivery==='whisper';
     const power=a.strength,flow=g.flow,amp=moving?clamp(l.driftAmp??1,0,1.24):0;
     const strike=moving&&exit==='strike'&&g.idx===0&&left<.5;
-    const dr=moving&&exit==='drift'?clamp(1-left/Math.min(1.22*speed,g.span*.27)):0;
+    const dr=moving&&(exit==='drift'||exit==='wipe')?clamp(1-left/Math.min(1.22*speed,g.span*.27)):0;
     const gust=moving&&exit==='gust'?clamp(1-left/Math.min(.83*speed,g.span*.31)):0;
     const burst=Math.max(clearing,gust);
     const slide=(age-.42)*power*amp,phase=g.phase+now*(.82+power*.79);
@@ -603,8 +603,7 @@ class KineticLyrics{
       this.renderPhrase(g,p,redraw,frame);
     }
     if(this.effect!==effect){this.svg.style.filter=effect;this.effect=effect}
-    const wipeEnd=seg.exit==='wipe'?seg.end_sec:seg.lines.find(l=>l.exit==='wipe'&&time>=l.start_sec&&time<l.end_sec)?.end_sec;
-    this.wipe.style.setProperty('--white',moving&&wipeEnd?clamp((.55-wipeEnd+time)/.4):0);
+    this.wipe.style.removeProperty('--white');
   }
 }
 
@@ -612,7 +611,7 @@ class KineticLyrics{
 export function mountScene(host,mini){
   const shadow=host.attachShadow({mode:'open'});
   const link=document.createElement('link');
-  link.rel='stylesheet';link.href=new URL('scene.css',import.meta.url).href;
+  link.rel='stylesheet';link.href=new URL('scene.css?v=2',import.meta.url).href;
   shadow.innerHTML=markup;
   shadow.prepend(link);
   const deck=shadow.getElementById('deck');
