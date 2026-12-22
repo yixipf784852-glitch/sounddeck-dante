@@ -1,4 +1,4 @@
-import {chapter, liveEnergy} from './director.js';
+import {chapter, liveEnergy, mirrorCue} from './director.js';
 import {mountAtmosphere} from './stage-art.js';
 const gallery=name=>new URL('alive1000_gallery_'+name+'.webp',import.meta.url).href;
 const still=gallery('banner_2x1'),animated=gallery('banner_anim');
@@ -12,7 +12,7 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
   const wrap=document.createElement('div');wrap.className='al-main';
   wrap.innerHTML='<div class="al-canvas"></div><div class="al-plate"><b>1000年生きてる</b><span>足立レイ　／　いよわ</span></div>';
   const toolbar=document.createElement('div');toolbar.className='al-tools';
-  toolbar.innerHTML='<output hidden aria-hidden="true"></output><button type="button" title="仅发送节奏摘要与规范化歌词行到副 API">AI 编导</button><button type="button">流动</button><button type="button">纸页</button>';
+  toolbar.innerHTML='<output hidden aria-hidden="true"></output><button type="button" title="编排歌词、风场与镜中巨兽，仅发送节奏摘要与规范化歌词行到副 API">AI 编导</button><button type="button">流动</button><button type="button">纸页</button>';
   const [direct,motion,toggle]=toolbar.querySelectorAll('button');
   const host=wrap.firstElementChild;
   const plateTitle=wrap.querySelector('.al-plate b'),plateSub=wrap.querySelector('.al-plate span');
@@ -131,28 +131,29 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
           paletteHoldUntil=now+5000;
         }
       }
-      const nextBeast=activePalette==='black'?'chimera':activePalette==='lilac'?'leviathan':'whale';
-      cue.seg={...s,energy:rawE,palette:activePalette,beastMotif:activePalette!==s.palette?nextBeast:(s.beastMotif||nextBeast),wind:{...s.wind,strength:.08+.85*smoothE,streaks:smoothE>.36}};
+      cue.seg={...s,energy:rawE,palette:activePalette,wind:{...s.wind,strength:.08+.85*smoothE,streaks:smoothE>.36}};
     }
     if(miniOn&&miniLive&&!playing)miniClock+=dt;
     let settling=false;
     if(stageOn){
       const seg=cue?.seg;
       const hasActiveLyric=Boolean(seg?.lines?.some(l=>l.start_sec<=time&&l.end_sec>time));
-      const hitLine=seg?.lines?.find(l=>l.delivery==='impact'&&Math.abs(time-(l.hitAt??l.start_sec+.24))<.09);
-      const hitStamp=hitLine?`${cue.index}:${hitLine.start_sec}`:(playing&&seg?.impactAccent&&seg.impactAccent!=='none'&&Math.abs(time-seg.start_sec)<.14?`seg:${cue.index}`:'');
+      const mirror=mirrorCue(seg,time,moving&&playing);
+      const hitStamp=mirror?.accent?[revision,cue.index,mirror.accent].join(':'):'';
       atmos.update({
         now,
         palette:seg?.palette||'lilac',
         beastMotif:seg?.beastMotif,
+        mirror,
         artEra:seg?.artEra||'surreal',
         bgBlurLevel:seg?.bgBlurLevel??(!hasActiveLyric?1.5:0),
         impactAccent:seg?.impactAccent||'none',
         transition:seg?.transition||'deckled_wipe',
         energy:seg?.energy??smoothE,
-        windAngle:seg?.wind?.angleDeg??-20,
-        windStrength:seg?.wind?.strength??.28,
+        windAngle:mirror?.wind.angleDeg??-20,
+        windStrength:mirror?.wind.strength??.28,
         quietMode:!hasActiveLyric||(seg?.energy??.35)<.26,
+        singing:hasActiveLyric,
         playing,
         moving,
         pointerX:stagePtrX,
@@ -160,7 +161,7 @@ export function mountStage({panel,toggleBtn,lyricScroll,audioEl,signal,state,get
         hitStamp,
       });
       if(scene){
-        const syncedCue=cue?{...cue,seg:{...cue.seg,palette:committedPalette}}:null;
+        const syncedCue=cue?{...cue,seg:{...cue.seg,wind:mirror.wind,palette:committedPalette}}:null;
         settling=Boolean(scene.draw({cue:syncedCue,playing,moving,time,revision,bpm:score?.bpm||summary?.bpm,dt,
           songId:score?.songId||'idle',rms:summary?.rms,full}))||settling;
       }

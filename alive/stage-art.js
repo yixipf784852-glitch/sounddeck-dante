@@ -23,12 +23,12 @@ export function resolveBgSlot({ beastMotif, artEra, palette = 'lilac' } = {}) {
     const exact = BG_SLOTS.find((s) => s.beast === beastMotif && s.era === artEra);
     if (exact) return exact;
   }
-  if (artEra === 'impression') return SLOT_BY_ID.get('bg_04_whale_impression');
-  if (artEra === 'constructivism') return SLOT_BY_ID.get('bg_05_leviathan_constructivism');
-  if (artEra === 'y2k') return SLOT_BY_ID.get('bg_06_chimera_y2k');
   if (beastMotif === 'whale') return SLOT_BY_ID.get('bg_01_whale_surreal');
   if (beastMotif === 'leviathan') return SLOT_BY_ID.get('bg_02_leviathan_surreal');
   if (beastMotif === 'chimera') return SLOT_BY_ID.get('bg_03_chimera_surreal');
+  if (artEra === 'impression') return SLOT_BY_ID.get('bg_04_whale_impression');
+  if (artEra === 'constructivism') return SLOT_BY_ID.get('bg_05_leviathan_constructivism');
+  if (artEra === 'y2k') return SLOT_BY_ID.get('bg_06_chimera_y2k');
   if (palette === 'studio') return SLOT_BY_ID.get('bg_01_whale_surreal');
   if (palette === 'black') return SLOT_BY_ID.get('bg_03_chimera_surreal');
   return SLOT_BY_ID.get('bg_02_leviathan_surreal');
@@ -436,6 +436,24 @@ export function mountAtmosphere(wrap, onCommitPalette) {
     return v*v*(3-2*v);
   };
   const tau = 2*Math.PI;
+  // The same score drives the wind, the eye and the delayed limb response.
+  // Nothing here displaces the animal across the wall or outside the glass.
+  const idlePose={action:'idle',crest:0,follow:0,brace:0,sink:0,lift:0,gaze:0,catchLight:0};
+  let pose=idlePose;
+  let lyricPresence=0;
+  function poseAt(cue,windAngle,windStrength) {
+    if(!cue)return idlePose;
+    const {action,crest,follow,power,progress}=cue;
+    const dip=action==='dive', ready=action==='gather', strong=action==='surge';
+    const push=smooth(0,1,progress)*power;
+    const brace=ready?push:0, sink=dip?push:0;
+    const rad=windAngle*Math.PI/180;
+    const force=windStrength*power;
+    const lift=(strong?.52:ready?.32:.12)*force*(1-.46*Math.sin(rad));
+    const gaze=Math.cos(rad)*force*(.36+.64*crest);
+    const catchLight=dip?0:Math.min(1,.72*crest+.38*follow+.32*brace+(strong?.35:0)*power);
+    return {action,crest,follow,brace,sink,lift,gaze,catchLight};
+  }
   function hinge(ctx,x,y,angle){
     ctx.translate(x,y);
     ctx.rotate(angle);
@@ -459,7 +477,8 @@ export function mountAtmosphere(wrap, onCommitPalette) {
     const turn=t%12.7;
     // Two unequal holds. Upper and lower lids meet at the pupil, then separate.
     const blink=(at)=>smooth(at-.16,at,turn)*(1-smooth(at+.10,at+.37,turn));
-    const opening=(1-blink(2.35)-blink(9.9))*(.76+.18*Math.sin(t*.89)+.05*energy);
+    const opening=Math.min(1,(1-blink(2.35)-blink(9.9))*
+      (.76+.18*Math.sin(t*.89)+.05*energy-.31*pose.brace+.4*pose.crest)*(1-.93*pose.sink));
     const look=smooth(1.1,1.48,turn)-smooth(4.5,5.0,turn)-.66*smooth(6.3,6.72,turn)+.66*smooth(9.6,10.1,turn);
     ctx.save();
     ctx.translate(x,y);
@@ -472,7 +491,7 @@ export function mountAtmosphere(wrap, onCommitPalette) {
     ctx.closePath();
     ctx.strokeStyle=line; ctx.lineWidth=whale?1:1.45;ctx.stroke();ctx.clip();
     if(!whale)bead(ctx,0,0,r,isBlue?'#a7d9e1':'#ebc687');
-    const iris=r*look*.33;
+    const iris=r*(look*.29+pose.gaze*(kind==='leviathan'?.34:.18));
     bead(ctx,iris,0,r*(whale ? .85 : .55),'#201e28');
     bead(ctx,iris-r*.24,-r*.28,r*.15,'#fffbe7');
     ctx.restore();
@@ -484,6 +503,7 @@ export function mountAtmosphere(wrap, onCommitPalette) {
     ctx.translate(w*.5,h*.5);
     const breath=Math.sin(1.17*t+.28*Math.sin(.49*t));
     const power=.79+energy*.21;
+    const {crest,follow,brace,sink,lift}=pose;
     function focus(x,y,width){
       const scale=w/width;
       ctx.scale(flip?-scale:scale,scale);
@@ -492,22 +512,26 @@ export function mountAtmosphere(wrap, onCommitPalette) {
     if(part==='head'){
       const {centre,joint,span}=profiles[kind];
       focus(...centre,span);
-      const nod=.082*breath+.048*Math.sin(t*.53+.6);
-      hinge(ctx,...joint,nod*power);
+      const nod=.072*breath+.041*Math.sin(t*.53+.6);
+      // A whale rises, a serpent tracks the wind, the ram bows then snaps back.
+      const gesture=kind==='whale'?-.138*crest-.08*follow-.07*lift:
+        kind==='leviathan'?-.16*crest+.10*follow-.06*lift:
+        .18*crest-.24*follow-.09*lift;
+      hinge(ctx,...joint,nod*power+.10*brace+.17*sink+gesture);
       ctx.drawImage(img,0,0);
       watch(ctx,kind,t,energy,era);
     }else if(part==='tail'){
       // A fluke drives down, pitches, and coasts on the return.
       focus(125,61,257);
       const kick=Math.sin(t*1.37-.19);
-      hinge(ctx,234,75,(.32*kick-.068*Math.sin(t*2.74))*power-.16);
+      hinge(ctx,234,75,(.29*kick-.068*Math.sin(t*2.74))*power-.16+.36*follow-.14*crest-.12*brace);
       ctx.translate(160,60);ctx.scale(1,.89+.15*Math.cos(t*1.37));ctx.translate(-160,-60);
       ctx.drawImage(img,0,0);
     }else if(part==='wing'&&kind==='whale'){
       const wing=requestSprite('whale_wing_surreal');
       if(wing){
         focus(164,78,306);
-        hinge(ctx,23,117,.29*Math.sin(t*1.15+.62)-.13);
+        hinge(ctx,23,117,.25*Math.sin(t*1.15+.62)-.13-.27*follow-.10*lift+.16*sink);
         ctx.drawImage(wing,0,0);
       }
     }else if(part==='wing'){
@@ -515,19 +539,19 @@ export function mountAtmosphere(wrap, onCommitPalette) {
       const stroke=(a)=>.31*Math.sin(a)+.066*Math.sin(2*a);
       const beat=t*1.26+.25*breath;
       ctx.save();
-      hinge(ctx,515,316,power*stroke(beat+.49));
+      hinge(ctx,515,316,power*stroke(beat+.49)*.82+.29*follow+.13*lift-.13*brace);
       plate(ctx,img,inkCuts.secondary);ctx.restore();
-      hinge(ctx,504,316,power*stroke(beat));
+      hinge(ctx,504,316,power*stroke(beat)*.82+.35*crest-.16*follow+.11*lift-.19*brace-.14*sink);
       plate(ctx,img,inkCuts.primary);
     }else if(part==='claw'){
       focus(651,467,190);
       const curl=(off)=>smooth(-.55,.9,Math.sin(t*1.52-off));
       // Parent transforms accumulate from shoulder to elbow to wrist.
-      hinge(ctx,587,424,.24*curl(0)-.11);
+      hinge(ctx,587,424,.24*curl(0)-.11-.15*crest+.08*brace);
       plate(ctx,img,inkCuts.upper);
-      hinge(ctx,632,450,.65*curl(.37)-.27);
+      hinge(ctx,632,450,.65*curl(.37)-.27+.34*follow);
       plate(ctx,img,inkCuts.lower);
-      hinge(ctx,661,484,-.81*curl(.65)+.19);
+      hinge(ctx,661,484,-.81*curl(.65)+.19-.54*follow);
       plate(ctx,img,inkCuts.talon);
     }else{
       // A school of rays opens in a fan. Keep the bases above the rim.
@@ -537,8 +561,9 @@ export function mountAtmosphere(wrap, onCommitPalette) {
         ctx.save();
         const a=t*1.54-j*.51+(near?.4:2.2);
         ctx.globalAlpha*=1-j*.29;
+        const fan=.29+.27*(near?crest:follow)+.16*lift-.13*brace-.11*sink;
         hinge(ctx,near?573:403,near?200:182,
-          -.26+j*.29+power*(.24*Math.sin(a)+.052*Math.sin(a*2)));
+          .03+(j-1)*fan+.14*pose.gaze+power*(.24*Math.sin(a)+.052*Math.sin(a*2)));
         plate(ctx,img,near?inkCuts.blade:inkCuts.finlet);
         ctx.restore();
       }
@@ -556,7 +581,8 @@ export function mountAtmosphere(wrap, onCommitPalette) {
     const current=moving?t:0;
     const veil=part==='head' ? smooth(-.85,.32, Math.cos(phase-1.65)) :
       part==='mist'?0 : smooth(-.24,.74,Math.cos(phase*(index===3||index===0?1:2)+[-.96,0,-2.9,-.86,.76,1.48][index]));
-    const alpha=veil*(quiet ? .84 : .96);
+    const expose=part==='head'?pose.catchLight:part==='mist'?0:pose.catchLight*.75+.25*pose.follow;
+    const alpha=(veil+(1-veil)*expose)*(1-.97*pose.sink)*(quiet ? .84 : .96);
     const light=ctx.createLinearGradient(0,h*.07,w*.42,h);
     light.addColorStop(0,warm?'#fff9e8':ink?'#4b4f67':'#ddddee');
     light.addColorStop(.56,warm?'#dfe5d8':ink?'#323346':'#b9bad9');
@@ -581,11 +607,11 @@ export function mountAtmosphere(wrap, onCommitPalette) {
     haze.addColorStop(.76,'rgba(40,39,68,.12)');
     haze.addColorStop(1,'rgba(31,28,53,.38)');
     ctx.fillStyle=haze;ctx.fillRect(0,0,w,h);
-    const edge=.51+.33*Math.sin(time*.9);
+    const edge=.51+.33*Math.sin(time*.9)+.045*pose.gaze;
     const glint=ctx.createLinearGradient(0,0,w,h*.58);
     glint.addColorStop(0,'rgba(251,250,234,0)');
     glint.addColorStop(edge-.10,'rgba(251,250,234,0)');
-    glint.addColorStop(edge,ink?'rgba(213,223,248,.09)':'rgba(255,255,245,.23)');
+    glint.addColorStop(edge,ink?`rgba(213,223,248,${.09+.22*pose.crest})`:`rgba(255,255,245,${.23+.18*pose.crest})`);
     glint.addColorStop(edge+.034,'rgba(251,250,234,.02)');
     glint.addColorStop(1,'rgba(251,250,234,0)');
     ctx.fillStyle=glint;ctx.fillRect(0,0,w,h);
@@ -675,7 +701,9 @@ export function mountAtmosphere(wrap, onCommitPalette) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
-      ctx.globalAlpha = layerName === 'back' ? 0.86 : 0.94;
+      // The two bronze gears sit directly under the vertical lyric columns.
+      ctx.globalAlpha = p.sprite==='prop_gear' ? .86-.61*lyricPresence :
+        layerName === 'back' ? 0.86 : 0.94;
       ctx.drawImage(img, -pw * 0.5, -ph * 0.5, pw, ph);
       ctx.restore();
     }
@@ -974,6 +1002,7 @@ export function mountAtmosphere(wrap, onCommitPalette) {
         now = performance.now(),
         palette = 'lilac',
         beastMotif,
+        mirror = null,
         artEra = 'surreal',
         bgBlurLevel = 0,
         impactAccent = 'none',
@@ -982,6 +1011,7 @@ export function mountAtmosphere(wrap, onCommitPalette) {
         windAngle = -20,
         windStrength = 0.3,
         quietMode = false,
+        singing = false,
         playing = false,
         moving = true,
         pointerX = 0,
@@ -991,9 +1021,8 @@ export function mountAtmosphere(wrap, onCommitPalette) {
 
       const effPalette = previewLock?.palette || palette;
       const effBeast = previewLock?.beast || beastMotif;
-      const effEra = previewLock?.era || artEra || 'surreal';
-
-      const slot = resolveBgSlot({ beastMotif: effBeast, artEra: effEra, palette: effPalette });
+      const slot = resolveBgSlot({ beastMotif: effBeast, artEra: previewLock?.era || artEra, palette: effPalette });
+      const effEra = slot?.era || previewLock?.era || artEra || 'surreal';
       const nextSlotId = slot ? slot.id : 'none';
       const nextBeast = effBeast || slot?.beast || 'none';
       const sceneChanged = effPalette !== currentPalette || nextSlotId !== currentSlotId ||
@@ -1002,8 +1031,8 @@ export function mountAtmosphere(wrap, onCommitPalette) {
         cancelTransition();
         commitScene(effPalette,slot,nextBeast,effEra);
       } else if (sceneChanged) {
-        const kind = transition === 'ink_overpaint' || (effPalette === 'black' && currentPalette !== 'black')
-            ? 'ink_overpaint' : transition === 'cut' ? 'cut' : 'deckled_wipe';
+        const kind = transition==='cut'||effPalette===currentPalette ? 'cut' :
+          transition==='ink_overpaint'||effPalette==='black' ? 'ink_overpaint' : 'deckled_wipe';
         triggerTransition(effPalette,slot,nextBeast,effEra,kind,moving);
       } else if (pendingScene || !moving) {
         cancelTransition();
@@ -1027,13 +1056,18 @@ export function mountAtmosphere(wrap, onCommitPalette) {
       // Mirror breathing and reveal envelope. No animal travels across the stage.
       const stepDt = lastFrameNow ? Math.max(0, Math.min(0.08, (now - lastFrameNow) / 1000)) : 0;
       lastFrameNow = now;
+      lyricPresence += (Number(singing)-lyricPresence)*
+        (!moving||!stepDt?1:1-Math.exp(-stepDt/(singing?.105:.48)));
       if (moving && stepDt > 0) {
         animClock += stepDt * (playing ? 1.0 + energy * 0.35 : 0.65);
         const speed = playing ? (0.059 + energy * 0.017) : 0.045;
         paradePos = (paradePos + stepDt * speed) % 1;
       }
 
-      if (moving && impactAccent && impactAccent !== 'none' && hitStamp && hitStamp !== lastHitStamp) {
+      const live=playing&&moving&&!previewLock&&!pendingScene;
+      pose=live&&currentBeast!=='none'?poseAt(mirror,windAngle,windStrength):idlePose;
+      if (!hitStamp) lastHitStamp='';
+      if (live && impactAccent && impactAccent !== 'none' && hitStamp && hitStamp !== lastHitStamp) {
         lastHitStamp = hitStamp;
         burst = {
           startMs: now,
@@ -1047,7 +1081,7 @@ export function mountAtmosphere(wrap, onCommitPalette) {
       }
 
       if ((moving && (stillFrame || now - lastSketchAt >= 100)) ||
-          (!moving && (!stillFrame || lastSketchAt < 0 || stillFrame.quietMode !== quietMode))) {
+          (!moving && (!stillFrame || lastSketchAt < 0 || stillFrame.quietMode !== quietMode || stillFrame.singing!==singing))) {
         lastSketchAt = now;
         sketchFrameIdx++;
         waveHist[wavePtr] = Math.min(1, Math.max(0, energy));
@@ -1056,6 +1090,7 @@ export function mountAtmosphere(wrap, onCommitPalette) {
           palette: currentPalette,
           era: currentEra,
           beast: currentBeast,
+          singing,
           energy,
           windAngle,
           windStrength,
@@ -1100,6 +1135,7 @@ export function mountAtmosphere(wrap, onCommitPalette) {
         paradeMode: hasSpritePack ? 'portal-fit-1a-2a' : 'placeholder',
         paradePos: Number(paradePos.toFixed(3)),
         reflectionMode: hasSpritePack ? 'glass-only' : 'none',
+        mirrorPose:{...pose},
         reflectionParts: Object.hasOwn(apertures,currentBeast) ? [...apertures[currentBeast]] : [],
         mirrorCount: sc.mirrors.length,
         loadedSpriteCount: spriteImgs.size,
