@@ -1810,6 +1810,7 @@ export function mountDeck(api,signal){
   let activeTeardown = null;
 
   function mountUI() {
+    let tornDown = false;
 // Injected into mountUI: use the existing DB, file selection epoch, media element and prompt bridge.
 let aliveUI=null;
 let changingBook=0;
@@ -7650,7 +7651,6 @@ function mountArchive(){
     if (state.config.theme === 'pinocchiop' || state.config.theme === 'kaidenwa' || state.config.theme === 'macaron' || state.config.theme === 'devil' || state.config.theme === 'haraguchi' || state.config.theme === 'poorpoor') renderLyricStage(true);
 
     const bridgeListeners = new Set();
-    let tornDown = false;
 
     function buildBridgeSnapshot() {
       const nowSec = getCurrentPlaybackSec();
