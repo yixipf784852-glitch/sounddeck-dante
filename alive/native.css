@@ -266,7 +266,7 @@
   position:static!important;isolation:auto!important;flex:0 0 0;min-height:0!important;height:0!important;overflow:visible!important;
 }
 #st-music-sounddeck-panel[data-theme=alive1000][data-al-full] .al-main{
-  position:absolute!important;inset:0!important;z-index:1!important;
+  position:absolute!important;inset:0!important;z-index:1!important;overflow:clip;
 }
 #st-music-sounddeck-panel[data-theme=alive1000][data-al-full] .al-canvas{inset:18px 0 92px!important}
 #st-music-sounddeck-panel[data-theme=alive1000][data-al-full] .al-plate{top:64px!important;left:22px!important;z-index:10;text-shadow:0 2px 10px rgba(18,14,44,.25)}
@@ -302,8 +302,8 @@
 #st-music-sounddeck-panel[data-theme=alive1000][data-al-full]:not([data-al-full=studio]) .st-music-sounddeck-status-line{color:rgba(244,242,255,.86)}
 @media(max-width:767px){
   #st-music-sounddeck-panel[data-theme=alive1000][data-al-full] .al-canvas{inset:10px 0 118px!important}
-  #st-music-sounddeck-panel[data-theme=alive1000][data-al-full] .al-plate{top:56px!important;left:12px!important}
-  #st-music-sounddeck-panel[data-theme=alive1000][data-al-full] .al-tools{top:52px!important;right:6px!important}
+  #st-music-sounddeck-panel[data-theme=alive1000][data-al-full] .al-plate{top:92px!important;left:12px!important;max-width:calc(100% - 158px);grid-template-columns:minmax(0,1fr)}
+  #st-music-sounddeck-panel[data-theme=alive1000][data-al-full] .al-tools{top:86px!important;right:6px!important;max-width:136px;overflow-wrap:anywhere}
   #st-music-sounddeck-panel[data-theme=alive1000][data-al-full] .st-music-sounddeck-left-col{padding:16px 10px 8px!important}
 }
 

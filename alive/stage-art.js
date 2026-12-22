@@ -1,11 +1,6 @@
-// Alive1000 Surreal Cabinet-of-Curiosities × Art-History Dynamic Stage Engine (1A + 2A)
-// - 1A Portal-Fit Parade: Mythical beasts glide left -> right across the wall as a delicate
-//   center-faded ink shadow, revealing full hand-drawn clarity & active Art-History Era texture
-//   inside every floating vintage mirror window in locked world coordinates.
-// - 2A Independent Floating Mirrors & Props: Every carved antique mirror frame and botanical/book/gear
-//   prop is an independent sprite with staggered 10fps hand-drawn float, tilt, depth parallax, and
-//   exact pixel-traced inner glass clip polygon, strictly flanking the 42% central Eye-of-the-Storm.
-// - Zero real-time SVG feTurbulence, zero per-frame box-shadow, strict <=3% beat accent budget.
+// Alive1000 · The silvered glass. The wall stays empty; three anatomical
+// close-ups share one clock and are painted only inside the actual glass.
+// Preserve the v0.5 preview API: pos is now a reveal phase, never an X position.
 
 export const BG_SLOTS = Object.freeze([
   { id: 'bg_01_whale_surreal', beast: 'whale', era: 'surreal', palette: 'studio', sprite: 'whale_surreal', label: '01 · WHALE / SURREAL' },
@@ -59,7 +54,6 @@ const PALETTE_SCENES = Object.freeze({
     glassFill: '#f5f2e9',
     glassHighlight: 'rgba(255,255,255,0.42)',
     frameShadow: 'rgba(84,74,58,0.16)',
-    ghostAlpha: 0.17,
     mirrors: [
       { id: 'st_m1', sprite: 'f_square',    x: 0.132, y: 0.315, scale: 0.56, rot: -0.09, bobY: 8,  bobX: 3.5, freq: 0.72, rotAmp: 0.032, phase: 0.2, depth: 0.85 },
       { id: 'st_m2', sprite: 'f_hex',       x: 0.248, y: 0.495, scale: 0.64, rot:  0.07, bobY: 11, bobX: 4.5, freq: 0.61, rotAmp: 0.038, phase: 1.7, depth: 1.15 },
@@ -80,7 +74,6 @@ const PALETTE_SCENES = Object.freeze({
     glassFill: '#c7c5df',
     glassHighlight: 'rgba(246,245,255,0.28)',
     frameShadow: 'rgba(30,26,96,0.28)',
-    ghostAlpha: 0.20,
     mirrors: [
       { id: 'li_m1', sprite: 'f_arch',          x: 0.114, y: 0.410, scale: 0.66, rot: -0.06, bobY: 9,  bobX: 3.5, freq: 0.64, rotAmp: 0.028, phase: 0.5, depth: 0.95 },
       { id: 'li_m2', sprite: 'f_diamond_lilac', x: 0.252, y: 0.555, scale: 0.58, rot:  0.08, bobY: 11, bobX: 4.5, freq: 0.72, rotAmp: 0.036, phase: 2.0, depth: 1.15 },
@@ -90,8 +83,6 @@ const PALETTE_SCENES = Object.freeze({
       { id: 'li_m6', sprite: 'f_arch',          x: 0.892, y: 0.655, scale: 0.44, rot:  0.09, bobY: 8,  bobX: 3.5, freq: 0.88, rotAmp: 0.036, phase: 4.7, depth: 0.75 },
     ],
     props: [
-      { sprite: 'prop_tentacle_lg', x: 0.218, y: 0.295, scale: 0.78, rot:  0.22, bobY: 8, bobX: 5, freq: 0.58, rotAmp: 0.10, phase: 0.4, depth: 0.75, layer: 'back' },
-      { sprite: 'prop_tentacle_sm', x: 0.798, y: 0.700, scale: 0.74, rot: -0.25, bobY: 7, bobX: 5, freq: 0.66, rotAmp: 0.11, phase: 2.6, depth: 0.80, layer: 'back' },
       { sprite: 'prop_shell',       x: 0.746, y: 0.268, scale: 0.68, rot: -0.14, bobY: 8, bobX: 4, freq: 0.75, rotAmp: 0.06, phase: 1.8, depth: 1.05, layer: 'front' },
       { sprite: 'prop_apple',       x: 0.262, y: 0.725, scale: 0.66, rot:  0.12, bobY: 6, bobX: 3, freq: 0.86, rotAmp: 0.06, phase: 3.4, depth: 1.15, layer: 'front' },
       { sprite: 'prop_lavender',    x: 0.046, y: 0.630, scale: 0.68, rot: -0.24, bobY: 6, bobX: 2, freq: 0.80, rotAmp: 0.07, phase: 4.9, depth: 0.85, layer: 'front' },
@@ -102,7 +93,6 @@ const PALETTE_SCENES = Object.freeze({
     glassFill: '#2f3242',
     glassHighlight: 'rgba(232,230,244,0.20)',
     frameShadow: 'rgba(6,5,16,0.52)',
-    ghostAlpha: 0.22,
     mirrors: [
       { id: 'bk_m1', sprite: 'f_oval_iron',    x: 0.118, y: 0.365, scale: 0.62, rot: -0.07, bobY: 9,  bobX: 3.5, freq: 0.68, rotAmp: 0.032, phase: 0.3, depth: 0.95 },
       { id: 'bk_m2', sprite: 'f_diamond_dark', x: 0.252, y: 0.535, scale: 0.60, rot:  0.08, bobY: 11, bobX: 4.5, freq: 0.62, rotAmp: 0.038, phase: 1.9, depth: 1.15 },
@@ -114,7 +104,6 @@ const PALETTE_SCENES = Object.freeze({
     props: [
       { sprite: 'prop_gear',         x: 0.242, y: 0.255, scale: 0.70, rot: 0,     bobY: 5, bobX: 2, freq: 0.65, rotAmp: 0,    spin:  0.42, phase: 0.2, depth: 0.85, layer: 'back' },
       { sprite: 'prop_gear',         x: 0.742, y: 0.275, scale: 0.52, rot: 0.4,   bobY: 6, bobX: 2, freq: 0.75, rotAmp: 0,    spin: -0.58, phase: 2.0, depth: 0.75, layer: 'back' },
-      { sprite: 'prop_claw',         x: 0.048, y: 0.535, scale: 0.64, rot: 0.24,  bobY: 7, bobX: 3, freq: 0.78, rotAmp: 0.07, phase: 1.4, depth: 0.95, layer: 'back' },
       { sprite: 'prop_book_dark',    x: 0.246, y: 0.735, scale: 0.74, rot: -0.06, bobY: 6, bobX: 3, freq: 0.64, rotAmp: 0.04, phase: 2.7, depth: 1.10, layer: 'front' },
       { sprite: 'prop_feather_chim', x: 0.788, y: 0.732, scale: 0.74, rot: -0.16, bobY: 9, bobX: 5, freq: 0.88, rotAmp: 0.08, phase: 4.1, depth: 1.15, layer: 'front' },
       { sprite: 'prop_paper_dark',   x: 0.908, y: 0.232, scale: 0.68, rot:  0.10, bobY: 8, bobX: 4, freq: 0.80, rotAmp: 0.06, phase: 5.2, depth: 0.92, layer: 'front' },
@@ -178,13 +167,13 @@ function makeRng(seedNum) {
 }
 
 export function mountAtmosphere(wrap, onCommitPalette) {
-  // Layer 2: Status container (holds blur/quiet/slot telemetry; dynamic parade renders on sketchCvs)
+  // Layer 2: Stage metadata and glass presets.
   const bgStage = document.createElement('div');
   bgStage.className = 'al-bg-stage';
   bgStage.setAttribute('aria-hidden', 'true');
   bgStage.innerHTML = '<div class="al-bg-slot" data-slot="a"></div><div class="al-bg-slot" data-slot="b"></div>';
 
-  // Layer 2+3: 10fps Dynamic Floating-Mirror Beast Parade + Hand-Drawn Auxiliary Canvas
+  // Layer 2+3: 10fps mirrors, glass and hand-drawn details.
   const sketchCvs = document.createElement('canvas');
   sketchCvs.className = 'al-sketch-cvs';
   sketchCvs.setAttribute('aria-hidden', 'true');
@@ -228,29 +217,33 @@ export function mountAtmosphere(wrap, onCommitPalette) {
   const sCtx = sketchCvs.getContext('2d');
   const aCtx = accentCvs.getContext('2d');
 
-  // Reusable offscreen canvas for center-faded wall ghost silhouette (1A)
-  const ghostCvs = document.createElement('canvas');
-  const gCtx = ghostCvs.getContext('2d');
-
   // Sprite cache & loader
   const spriteImgs = new Map(); // name -> HTMLImageElement (loaded)
-  const spriteLoading = new Set();
+  const spriteLoading = new Map();
+  const failed = new Set();
+  let stillFrame = null, stillRequest = 0;
   const hasSpritePack = Boolean(SPRITES_META && SPRITES_META.frames);
 
   function requestSprite(name) {
     if (!name || !hasSpritePack) return null;
     if (spriteImgs.has(name)) return spriteImgs.get(name);
-    if (spriteLoading.has(name)) return null;
-    spriteLoading.add(name);
+    if (spriteLoading.has(name) || failed.has(name)) return null;
     const img = new Image();
+    spriteLoading.set(name,img);
     img.decoding = 'async';
     img.onload = () => {
       spriteLoading.delete(name);
       if (disposed) return;
       spriteImgs.set(name, img);
-      lastSketchAt = -999; // trigger immediate redraw on next frame
+      lastSketchAt = -999;
+      // The host correctly stops its RAF in reduced motion, including on cold load.
+      if(stillFrame && !stillRequest)stillRequest=requestAnimationFrame(()=>{
+        stillRequest=0;
+        if(!disposed && stillFrame && !document.hidden && wrap.getClientRects().length)renderStageCanvas(stillFrame);
+      });
     };
     img.onerror = () => {
+      failed.add(name);
       spriteLoading.delete(name);
     };
     img.src = new URL(`sprites/${name}.webp`, import.meta.url).href;
@@ -259,7 +252,7 @@ export function mountAtmosphere(wrap, onCommitPalette) {
 
   function warmPaletteSprites(pal, beast, era) {
     if (!hasSpritePack) return;
-    requestSprite(resolveBeastSpriteKey(beast, era));
+    if(beast!=='none')requestSprite(resolveBeastSpriteKey(beast, era));
     if (beast === 'whale') requestSprite('whale_wing_surreal');
     const sc = PALETTE_SCENES[pal] || PALETTE_SCENES.lilac;
     for (const m of sc.mirrors) requestSprite(m.sprite);
@@ -284,7 +277,7 @@ export function mountAtmosphere(wrap, onCommitPalette) {
   let currentBlur = 0;
   let lastTransKind = 'cut';
   let transCount = 0;
-  let transMidTimer = 0;
+  let transMidTimer = 0, pendingScene = '';
   let transEndTimer = 0;
   let disposed = false;
 
@@ -293,10 +286,10 @@ export function mountAtmosphere(wrap, onCommitPalette) {
   let lastFrameNow = 0;
   let sketchFrameIdx = 0;
   let animClock = 0; // seconds, advances smoothly with energy
-  let paradePos = 0.24; // [0..1] left -> right beast parade progress (starts photogenically inside left mirrors!)
+  let paradePos = 0.18; // [0..1) reflection cycle
   let lastAccentAt = -999;
-  let wCss = 960;
-  let hCss = 710;
+  let wCss = 0;
+  let hCss = 0;
   let dpr = 1;
 
   let pxSmooth = 0;
@@ -326,13 +319,13 @@ export function mountAtmosphere(wrap, onCommitPalette) {
       wCss = nw;
       hCss = nh;
       dpr = nd;
-      for (const cvs of [sketchCvs, accentCvs, ghostCvs]) {
+      lastSketchAt = -999;
+      for (const cvs of [sketchCvs, accentCvs]) {
         cvs.width = Math.round(wCss * dpr);
         cvs.height = Math.round(hCss * dpr);
       }
       sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       aCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
   }
 
@@ -343,23 +336,36 @@ export function mountAtmosphere(wrap, onCommitPalette) {
     bgStage.dataset.placeholder = hasSpritePack ? 'no' : (slot && !loaded ? 'yes' : 'no');
   }
 
-  function triggerTransition(nextPalette, nextSlot, kind, moving) {
+  function cancelTransition() {
     clearTimeout(transMidTimer);
     clearTimeout(transEndTimer);
     transEl.removeAttribute('data-run');
+    pendingScene = '';
+  }
+
+  function commitScene(palette, slot, beast, era) {
+    currentPalette = palette;
+    currentSlotId = slot?.id || 'none';
+    currentEra = era;
+    currentBeast = beast;
+    pendingScene = '';
+    warmPaletteSprites(palette, beast, era);
+    syncStageMeta(slot);
+    lastSketchAt = -999;
+    if (onCommitPalette) onCommitPalette(palette);
+  }
+
+  function triggerTransition(nextPalette, nextSlot, beast, era, kind, moving) {
+    const key = [nextPalette, nextSlot?.id, beast, era].join(':');
+    if (moving && pendingScene === key) return;
+    cancelTransition();
+    pendingScene = key;
     const safeKind = !moving || kind === 'cut' ? 'cut' : kind === 'ink_overpaint' ? 'ink_overpaint' : 'deckled_wipe';
     lastTransKind = safeKind;
     transCount++;
-
     const commit = () => {
-      if (disposed) return;
-      currentPalette = nextPalette;
-      currentSlotId = nextSlot ? nextSlot.id : 'none';
-      syncStageMeta(nextSlot);
-      lastSketchAt = -999;
-      if (onCommitPalette) onCommitPalette(nextPalette);
+      if (!disposed && pendingScene === key) commitScene(nextPalette, nextSlot, beast, era);
     };
-
     if (safeKind === 'cut') {
       commit();
       return;
@@ -398,66 +404,203 @@ export function mountAtmosphere(wrap, onCommitPalette) {
     ctx.stroke();
   }
 
-  // Compute current world-space pose of the passing mythical beast (left -> right)
-  function computeBeastPose(beast, t, pos) {
-    const unit = Math.min(wCss / 960, hCss / 710);
-    // Horizontal sweep spans far left edge (-28%) to far right edge (+128%)
-    const bx = (-0.28 + pos * 1.56) * wCss;
-    if (beast === 'whale') {
-      const swimPhase = t * 0.85;
-      const by = hCss * 0.475 + Math.sin(swimPhase) * 18 * unit;
-      const rot = Math.cos(swimPhase) * 0.044;
-      return { x: bx, y: by, targetW: wCss * 0.65, rot, scaleY: 1 + Math.sin(t * 1.1) * 0.018, wingRot: -0.14 + Math.sin(t * 1.45) * 0.13 };
-    }
-    if (beast === 'chimera') {
-      // Majestic deliberate 2-beat striding gait + slight soaring wing pulse
-      const gait = t * 2.1;
-      const stride = Math.abs(Math.sin(gait));
-      const by = hCss * 0.485 - stride * 13 * unit;
-      const rot = Math.sin(gait) * 0.024;
-      return { x: bx, y: by, targetW: wCss * 0.62, rot, scaleY: 1 + stride * 0.028, wingRot: 0 };
-    }
-    // Leviathan: solemn deep-sea horizontal glide
-    const heave = t * 0.72;
-    const by = hCss * 0.49 + Math.sin(heave) * 12 * unit;
-    const rot = Math.cos(heave) * 0.026;
-    return { x: bx, y: by, targetW: wCss * 0.66, rot, scaleY: 1 + Math.sin(t * 1.25) * 0.02, wingRot: 0 };
+  // Each glass is a fixed view into a different part of the animal. Coordinates
+  // below are in the original sprite space; both editions share the same anatomy.
+  // Radial sampling rounds off the two square corners of this arch. The
+  // measured opening of the 158 x 300 sprite extends 1 px under its bevel.
+  const archGlass = { poly: [[.147,.258],[.47,.096],[.79,.258],[.79,.921],[.147,.921]] };
+  const apertures = {
+    whale:     ['mist', 'head', 'mist', 'tail', 'wing', 'mist'],
+    leviathan: ['fin',  'mist', 'mist', 'head', 'mist', 'finlet'],
+    chimera:   ['head', 'mist', 'claw', 'wing', 'mist', 'mist'],
+  };
+  const profiles = {
+    // eye, centre of portrait, cervical pivot and field width, in source pixels
+    whale:     { eye:[610,78],  centre:[660,76],  joint:[453,90],  span:342 },
+    leviathan: { eye:[674,182], centre:[678,166], joint:[575,176], span:262 },
+    chimera:   { eye:[697,255], centre:[664,253], joint:[562,337], span:287 },
+  };
+  const inkCuts = {
+    // Both feather fans rotate independently around the scapula.
+    primary: new Path2D('M0 0 H385 L429 248 Q479 286 534 311 L542 320 Q506 337 423 316 L236 278 L0 233 Z'),
+    secondary: new Path2D('M390 0 H565 L571 230 L547 311 Q501 306 450 259 L405 151 Z'),
+    // The cut follows the external silhouette and the two brass hinge caps.
+    upper: new Path2D('M568 415 L606 409 L660 447 L653 469 L585 435 Z'),
+    lower: new Path2D('M617 445 Q632 431 647 447 L675 490 L653 495 L621 461 Z'),
+    talon: new Path2D('M628 488 L648 481 Q657 471 668 477 L707 472 L723 524 H624 Z'),
+    blade: new Path2D('M436 282 L518 233 L568 196 L593 204 L550 265 L502 318 H430 Z'),
+    finlet: new Path2D('M265 271 L382 178 L427 179 L382 242 L306 301 L248 288 Z'),
+  };
+  const smooth = (lo,hi,n) => {
+    const v = Math.min(1, Math.max(0, (n-lo)/(hi-lo)));
+    return v*v*(3-2*v);
+  };
+  const tau = 2*Math.PI;
+  function hinge(ctx,x,y,angle){
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.translate(-x,-y);
+  }
+  function plate(ctx,img,path) {
+    ctx.save();
+    ctx.clip(path);
+    ctx.drawImage(img,0,0);
+    ctx.restore();
+  }
+  function bead(ctx,x,y,r,color) {
+    ctx.fillStyle=color;
+    ctx.beginPath(); ctx.arc(x,y,r,0,tau); ctx.fill();
+  }
+  function watch(ctx,kind,t,energy,era){
+    const [x,y]=profiles[kind].eye;
+    const isBlue=era==='y2k', whale=kind==='whale';
+    const r=whale?4.7:11.7;
+    const line=isBlue?'#bfc4d7':'#2a2221';
+    const turn=t%12.7;
+    // Two unequal holds. Upper and lower lids meet at the pupil, then separate.
+    const blink=(at)=>smooth(at-.16,at,turn)*(1-smooth(at+.10,at+.37,turn));
+    const opening=(1-blink(2.35)-blink(9.9))*(.76+.18*Math.sin(t*.89)+.05*energy);
+    const look=smooth(1.1,1.48,turn)-smooth(4.5,5.0,turn)-.66*smooth(6.3,6.72,turn)+.66*smooth(9.6,10.1,turn);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(kind==='leviathan' ? .19 : 0);
+    bead(ctx,0,0,r,whale?'#99a9a4':isBlue?'#262939':'#ba966c');
+    ctx.beginPath();
+    ctx.moveTo(-r,0);
+    ctx.bezierCurveTo(-r*.55,-r*opening*1.25,r*.55,-r*opening*1.25,r,0);
+    ctx.bezierCurveTo(r*.54,r*opening,-r*.54,r*opening,-r,0);
+    ctx.closePath();
+    ctx.strokeStyle=line; ctx.lineWidth=whale?1:1.45;ctx.stroke();ctx.clip();
+    if(!whale)bead(ctx,0,0,r,isBlue?'#a7d9e1':'#ebc687');
+    const iris=r*look*.33;
+    bead(ctx,iris,0,r*(whale ? .85 : .55),'#201e28');
+    bead(ctx,iris-r*.24,-r*.28,r*.15,'#fffbe7');
+    ctx.restore();
   }
 
-  // Draw the active mythical beast at world coordinates (shared by wall-ghost pass and every mirror-portal pass!)
-  function drawBeastWorld(ctx, beast, era, pose, alpha = 1) {
-    const key = resolveBeastSpriteKey(beast, era);
-    const img = requestSprite(key) || requestSprite(resolveBeastSpriteKey(beast, 'surreal'));
-    if (!img) return false;
-    const aspect = img.naturalHeight / Math.max(1, img.naturalWidth);
-    const drawW = pose.targetW;
-    const drawH = drawW * aspect;
-
+  function reflectAnatomy(ctx,kind,part,img,t,energy,era,w,h,flip) {
+    // This camera stays attached to the mirror. No world X offset or pan.
     ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(pose.x, pose.y);
-    ctx.rotate(pose.rot);
-    ctx.scale(1, pose.scaleY);
-
-    // Optional articulated Kunpeng feathered wing sweeping gently above the whale's dorsal ridge
-    if (beast === 'whale') {
-      const wingImg = requestSprite('whale_wing_surreal');
-      if (wingImg) {
-        const ww = drawW * 0.42;
-        const wh = ww * (wingImg.naturalHeight / Math.max(1, wingImg.naturalWidth));
+    ctx.translate(w*.5,h*.5);
+    const breath=Math.sin(1.17*t+.28*Math.sin(.49*t));
+    const power=.79+energy*.21;
+    function focus(x,y,width){
+      const scale=w/width;
+      ctx.scale(flip?-scale:scale,scale);
+      ctx.translate(-x,-y);
+    }
+    if(part==='head'){
+      const {centre,joint,span}=profiles[kind];
+      focus(...centre,span);
+      const nod=.082*breath+.048*Math.sin(t*.53+.6);
+      hinge(ctx,...joint,nod*power);
+      ctx.drawImage(img,0,0);
+      watch(ctx,kind,t,energy,era);
+    }else if(part==='tail'){
+      // A fluke drives down, pitches, and coasts on the return.
+      focus(125,61,257);
+      const kick=Math.sin(t*1.37-.19);
+      hinge(ctx,234,75,(.32*kick-.068*Math.sin(t*2.74))*power-.16);
+      ctx.translate(160,60);ctx.scale(1,.89+.15*Math.cos(t*1.37));ctx.translate(-160,-60);
+      ctx.drawImage(img,0,0);
+    }else if(part==='wing'&&kind==='whale'){
+      const wing=requestSprite('whale_wing_surreal');
+      if(wing){
+        focus(164,78,306);
+        hinge(ctx,23,117,.29*Math.sin(t*1.15+.62)-.13);
+        ctx.drawImage(wing,0,0);
+      }
+    }else if(part==='wing'){
+      focus(295,192,387);
+      const stroke=(a)=>.31*Math.sin(a)+.066*Math.sin(2*a);
+      const beat=t*1.26+.25*breath;
+      ctx.save();
+      hinge(ctx,515,316,power*stroke(beat+.49));
+      plate(ctx,img,inkCuts.secondary);ctx.restore();
+      hinge(ctx,504,316,power*stroke(beat));
+      plate(ctx,img,inkCuts.primary);
+    }else if(part==='claw'){
+      focus(651,467,190);
+      const curl=(off)=>smooth(-.55,.9,Math.sin(t*1.52-off));
+      // Parent transforms accumulate from shoulder to elbow to wrist.
+      hinge(ctx,587,424,.24*curl(0)-.11);
+      plate(ctx,img,inkCuts.upper);
+      hinge(ctx,632,450,.65*curl(.37)-.27);
+      plate(ctx,img,inkCuts.lower);
+      hinge(ctx,661,484,-.81*curl(.65)+.19);
+      plate(ctx,img,inkCuts.talon);
+    }else{
+      // A school of rays opens in a fan. Keep the bases above the rim.
+      const near=part==='fin';
+      focus(near?502:333,near?258:226,near?181:176);
+      for(let j=2;j>=0;j--){
         ctx.save();
-        ctx.translate(-drawW * 0.06, -drawH * 0.34);
-        ctx.rotate(pose.wingRot);
-        ctx.globalAlpha = alpha * (era === 'impression' ? 0.76 : 0.92);
-        ctx.drawImage(wingImg, -ww * 0.58, -wh * 0.72, ww, wh);
+        const a=t*1.54-j*.51+(near?.4:2.2);
+        ctx.globalAlpha*=1-j*.29;
+        hinge(ctx,near?573:403,near?200:182,
+          -.26+j*.29+power*(.24*Math.sin(a)+.052*Math.sin(a*2)));
+        plate(ctx,img,near?inkCuts.blade:inkCuts.finlet);
         ctx.restore();
       }
     }
-
-    ctx.drawImage(img, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
     ctx.restore();
-    return true;
   }
+  // Only invoked inside the glass polygon. Empty panes keep a little
+  // reflected light. A slow rolling veil uncovers one detail at a time.
+  function reflectGlass(ctx,m,beast,era,palette,t,energy,quiet,moving,w,h) {
+    const parts=Object.hasOwn(apertures,beast) && apertures[beast];
+    const index=Number(m.id.slice(-1))-1, part=parts ? parts[index] : 'mist';
+    const ink=palette==='black', warm=palette==='studio';
+    const cycle=moving?paradePos:.22;
+    const phase=tau*cycle;
+    const current=moving?t:0;
+    const veil=part==='head' ? smooth(-.85,.32, Math.cos(phase-1.65)) :
+      part==='mist'?0 : smooth(-.24,.74,Math.cos(phase*(index===3||index===0?1:2)+[-.96,0,-2.9,-.86,.76,1.48][index]));
+    const alpha=veil*(quiet ? .84 : .96);
+    const light=ctx.createLinearGradient(0,h*.07,w*.42,h);
+    light.addColorStop(0,warm?'#fff9e8':ink?'#4b4f67':'#ddddee');
+    light.addColorStop(.56,warm?'#dfe5d8':ink?'#323346':'#b9bad9');
+    light.addColorStop(1,warm?'#b1c7c5':ink?'#191929':'#797ca4');
+    ctx.fillStyle=light;ctx.fillRect(0,0,w,h);
+    if(alpha>.008){
+      const img=requestSprite(resolveBeastSpriteKey(beast,era)) || requestSprite(resolveBeastSpriteKey(beast,'surreal'));
+      if(img) {
+        ctx.save();
+        ctx.globalAlpha=alpha;
+        reflectAnatomy(ctx,beast,part,img,current,energy,era,w,h,m.x>.5);
+        ctx.restore();
+      }
+    }
+    // Behind the silvering: sparse motes and a narrow glint. Nothing
+    // outside the glass gets an animal imprint, even during a cut.
+    ctx.save();
+    const time=current*.65+m.phase;
+    const radius=Math.max(w,h)*.52;
+    const haze=ctx.createRadialGradient(w*.51,h*.46,radius*.13,w*.5,h*.49,radius);
+    haze.addColorStop(0,'rgba(36,31,55,0)');
+    haze.addColorStop(.76,'rgba(40,39,68,.12)');
+    haze.addColorStop(1,'rgba(31,28,53,.38)');
+    ctx.fillStyle=haze;ctx.fillRect(0,0,w,h);
+    const edge=.51+.33*Math.sin(time*.9);
+    const glint=ctx.createLinearGradient(0,0,w,h*.58);
+    glint.addColorStop(0,'rgba(251,250,234,0)');
+    glint.addColorStop(edge-.10,'rgba(251,250,234,0)');
+    glint.addColorStop(edge,ink?'rgba(213,223,248,.09)':'rgba(255,255,245,.23)');
+    glint.addColorStop(edge+.034,'rgba(251,250,234,.02)');
+    glint.addColorStop(1,'rgba(251,250,234,0)');
+    ctx.fillStyle=glint;ctx.fillRect(0,0,w,h);
+    for(let j=0;j<5;j++){
+      const y=1-((time*.086+j*.213)%1);
+      const x=.5+(part==='head'?(j%2?1:-1)*.25:.24*Math.sin(j*11.3+m.phase))+.048*Math.cos(time+j);
+      const size=w*(j===1 ? .014 : .006);
+      ctx.globalAlpha=(ink ? .50 : .78)*Math.sin(y*Math.PI);
+      if(!ink&&j===1){
+        ctx.beginPath();ctx.arc(x*w,y*h,size,0,tau);ctx.strokeStyle='#fffff6';ctx.lineWidth=w*.006;ctx.stroke();
+      }else bead(ctx,x*w,y*h,size,'#fffbe0');
+    }
+    ctx.restore();
+  }
+
 
   // Draw era-matched subtle glass texture inside a clipped mirror opening
   function drawMirrorGlassOverlay(ctx, mw, mh, palette, era, rng) {
@@ -539,7 +682,7 @@ export function mountAtmosphere(wrap, onCommitPalette) {
   }
 
   function renderStageCanvas(stateInfo) {
-    const { palette, era, beast, energy, windAngle, windStrength, quietMode, playing, moving, slot } = stateInfo;
+    const { palette, era, beast, energy, windAngle, windStrength, quietMode, playing, moving } = stateInfo;
     sCtx.clearRect(0, 0, wCss, hCss);
     const rng = makeRng((sketchFrameIdx + 1) * 7919 + (palette.charCodeAt(0) << 5) + era.charCodeAt(0));
     const isLight = palette === 'studio';
@@ -550,37 +693,7 @@ export function mountAtmosphere(wrap, onCommitPalette) {
     const windPushX = moving ? Math.cos(windRad) * windStrength * 7 * unit : 0;
 
     // ------------------------------------------------------------------
-    // PASS 1 (1A): Wall Ghost Silhouette gliding Left -> Right behind everything,
-    // softly faded to ~2% inside the 42% central Eye-of-the-Storm behind Live2D Rei!
-    // ------------------------------------------------------------------
-    const beastPose = beast !== 'none' ? computeBeastPose(beast, animClock, paradePos) : null;
-    if (hasSpritePack && beastPose) {
-      gCtx.clearRect(0, 0, wCss, hCss);
-      const ghostBaseAlpha = sceneCfg.ghostAlpha * (quietMode ? 1.15 : 0.92);
-      const drew = drawBeastWorld(gCtx, beast, era, beastPose, ghostBaseAlpha);
-      if (drew) {
-        // Soft center radial cutout so wall ghost never competes with central Live2D Rei or lyrics
-        gCtx.save();
-        gCtx.globalCompositeOperation = 'destination-out';
-        const rx = wCss * 0.27;
-        const ry = hCss * 0.31;
-        gCtx.translate(wCss * 0.5, hCss * 0.455);
-        gCtx.scale(1, ry / Math.max(1, rx));
-        const grad = gCtx.createRadialGradient(0, 0, rx * 0.22, 0, 0, rx);
-        grad.addColorStop(0, 'rgba(0,0,0,0.92)');
-        grad.addColorStop(0.65, 'rgba(0,0,0,0.72)');
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        gCtx.fillStyle = grad;
-        gCtx.beginPath();
-        gCtx.arc(0, 0, rx, 0, Math.PI * 2);
-        gCtx.fill();
-        gCtx.restore();
-
-        sCtx.drawImage(ghostCvs, 0, 0, wCss, hCss);
-      }
-    }
-
-    // ------------------------------------------------------------------
+    // No full-wall animal pass. Keep the central field clear at all times.
     // PASS 2: Back-layer floating props (tentacles behind frames, rotating gears, distant pages)
     // ------------------------------------------------------------------
     if (hasSpritePack) {
@@ -590,13 +703,13 @@ export function mountAtmosphere(wrap, onCommitPalette) {
     // ------------------------------------------------------------------
     // PASS 3 (2A + 1A): Independent Floating Vintage Mirror Portals!
     // Each mirror floats & tilts at 10fps on its own rhythm; inside its exact traced
-    // glass opening, the world-locked passing mythical beast renders in full clarity!
+    // glass opening, a single articulated detail emerges through the silvering.
     // ------------------------------------------------------------------
     if (hasSpritePack) {
       const frameMeta = SPRITES_META.frames || {};
       for (const m of sceneCfg.mirrors) {
         const frameImg = requestSprite(m.sprite);
-        const fm = frameMeta[m.sprite];
+        const fm = m.sprite === 'f_arch' ? archGlass : frameMeta[m.sprite];
         if (!frameImg || !fm) continue;
 
         const dx = moving ? Math.cos(animClock * m.freq * 0.71 + m.phase * 1.3) * m.bobX * unit : 0;
@@ -626,7 +739,7 @@ export function mountAtmosphere(wrap, onCommitPalette) {
         }
         sCtx.restore();
 
-        // 3b. Portal glass clip -> Fill mirror glass ground -> Draw WORLD-LOCKED passing beast -> Era mirror markings
+        // 3b. Everything inside the mirror is local to this exact polygon.
         if (fm.poly && fm.poly.length >= 3) {
           sCtx.save();
           sCtx.translate(mx, my);
@@ -647,15 +760,7 @@ export function mountAtmosphere(wrap, onCommitPalette) {
           sCtx.fillStyle = sceneCfg.glassFill;
           sCtx.fillRect(0, 0, mw, mh);
 
-          // Un-transform back to world stage coordinates while preserving the tilted mirror clip!
-          if (beastPose) {
-            sCtx.save();
-            sCtx.translate(mw * 0.5, mh * 0.5);
-            sCtx.rotate(-rot);
-            sCtx.translate(-mx, -my);
-            drawBeastWorld(sCtx, beast, era, beastPose, 0.98);
-            sCtx.restore();
-          }
+          reflectGlass(sCtx,m,beast,era,palette,animClock,energy,quietMode,moving,mw,mh);
 
           // Subtle antique glass sheen & era drafting details inside window
           drawMirrorGlassOverlay(sCtx, mw, mh, palette, era, rng);
@@ -890,30 +995,19 @@ export function mountAtmosphere(wrap, onCommitPalette) {
 
       const slot = resolveBgSlot({ beastMotif: effBeast, artEra: effEra, palette: effPalette });
       const nextSlotId = slot ? slot.id : 'none';
-      const sceneChanged = !previewLock && currentSlotId !== '' && (effPalette !== currentPalette || nextSlotId !== currentSlotId);
-
-      if (!currentSlotId || previewLock) {
-        currentPalette = effPalette;
-        currentSlotId = nextSlotId;
-        currentEra = effEra;
-        currentBeast = effBeast || (slot ? slot.beast : 'leviathan');
-        warmPaletteSprites(currentPalette, currentBeast, currentEra);
-        syncStageMeta(slot);
-        if (onCommitPalette) onCommitPalette(effPalette);
+      const nextBeast = effBeast || slot?.beast || 'none';
+      const sceneChanged = effPalette !== currentPalette || nextSlotId !== currentSlotId ||
+        nextBeast !== currentBeast || effEra !== currentEra;
+      if (!currentSlotId || (previewLock && sceneChanged)) {
+        cancelTransition();
+        commitScene(effPalette,slot,nextBeast,effEra);
       } else if (sceneChanged) {
-        const chosenKind =
-          transition === 'ink_overpaint' || (effPalette === 'black' && currentPalette !== 'black')
-            ? 'ink_overpaint'
-            : transition === 'cut'
-              ? 'cut'
-              : 'deckled_wipe';
-        triggerTransition(effPalette, slot, chosenKind, moving);
+        const kind = transition === 'ink_overpaint' || (effPalette === 'black' && currentPalette !== 'black')
+            ? 'ink_overpaint' : transition === 'cut' ? 'cut' : 'deckled_wipe';
+        triggerTransition(effPalette,slot,nextBeast,effEra,kind,moving);
+      } else if (pendingScene || !moving) {
+        cancelTransition();
       }
-
-      currentEra = effEra;
-      currentBeast = effBeast || (slot ? slot.beast : 'none');
-      warmPaletteSprites(currentPalette, currentBeast, currentEra);
-      syncStageMeta(slot);
 
       const blurBucket = quietMode ? Math.max(1, Math.round(bgBlurLevel || 1)) : Math.min(2, Math.max(0, Math.round(bgBlurLevel || 0)));
       if (blurBucket !== currentBlur) {
@@ -930,12 +1024,12 @@ export function mountAtmosphere(wrap, onCommitPalette) {
       pySmooth += (targetPy - pySmooth) * 0.14;
       vigEl.style.opacity = (0.76 + Math.min(1, Math.max(0, energy)) * 0.22).toFixed(3);
 
-      // Advance continuous beast parade & floating mirror clock
+      // Mirror breathing and reveal envelope. No animal travels across the stage.
       const stepDt = lastFrameNow ? Math.max(0, Math.min(0.08, (now - lastFrameNow) / 1000)) : 0;
       lastFrameNow = now;
       if (moving && stepDt > 0) {
         animClock += stepDt * (playing ? 1.0 + energy * 0.35 : 0.65);
-        const speed = playing ? (0.036 + energy * 0.026) : 0.017;
+        const speed = playing ? (0.059 + energy * 0.017) : 0.045;
         paradePos = (paradePos + stepDt * speed) % 1;
       }
 
@@ -952,13 +1046,13 @@ export function mountAtmosphere(wrap, onCommitPalette) {
         lastAccentAt = -999;
       }
 
-      // 10fps discrete hand-drawn tick (100ms -> crisp拍二/拍三 floating mirrors & passing beast!)
-      if (now - lastSketchAt >= 100) {
+      if ((moving && (stillFrame || now - lastSketchAt >= 100)) ||
+          (!moving && (!stillFrame || lastSketchAt < 0 || stillFrame.quietMode !== quietMode))) {
         lastSketchAt = now;
         sketchFrameIdx++;
         waveHist[wavePtr] = Math.min(1, Math.max(0, energy));
         wavePtr = (wavePtr + 1) % waveHist.length;
-        renderStageCanvas({
+        const frame = {
           palette: currentPalette,
           era: currentEra,
           beast: currentBeast,
@@ -968,8 +1062,9 @@ export function mountAtmosphere(wrap, onCommitPalette) {
           quietMode,
           playing,
           moving,
-          slot,
-        });
+        };
+        stillFrame = moving ? null : frame;
+        renderStageCanvas(frame);
       }
 
       renderAccentLayer(now, moving);
@@ -987,23 +1082,9 @@ export function mountAtmosphere(wrap, onCommitPalette) {
     },
     // Debug/QA helper: let automated visual tests preview palette / beast / era / pos cleanly
     setPreview(opts) {
-      if (!opts) {
-        previewLock = null;
-        lastSketchAt = -999;
-        return;
-      }
-      previewLock = { ...opts };
-      if (opts.palette) {
-        currentPalette = opts.palette;
-        if (onCommitPalette) onCommitPalette(opts.palette);
-      }
-      if (opts.beast) currentBeast = opts.beast;
-      if (opts.era) currentEra = opts.era;
-      if (typeof opts.pos === 'number') paradePos = ((opts.pos % 1) + 1) % 1;
-      const slot = resolveBgSlot({ beastMotif: currentBeast, artEra: currentEra, palette: currentPalette });
-      currentSlotId = slot ? slot.id : 'none';
-      warmPaletteSprites(currentPalette, currentBeast, currentEra);
-      syncStageMeta(slot);
+      cancelTransition();
+      previewLock = opts ? { ...opts } : null;
+      if (Number.isFinite(opts?.pos)) paradePos = ((opts.pos % 1) + 1) % 1;
       lastSketchAt = -999;
     },
     inspect() {
@@ -1018,6 +1099,8 @@ export function mountAtmosphere(wrap, onCommitPalette) {
         availableBgIds: [...AVAILABLE_BG_IDS],
         paradeMode: hasSpritePack ? 'portal-fit-1a-2a' : 'placeholder',
         paradePos: Number(paradePos.toFixed(3)),
+        reflectionMode: hasSpritePack ? 'glass-only' : 'none',
+        reflectionParts: Object.hasOwn(apertures,currentBeast) ? [...apertures[currentBeast]] : [],
         mirrorCount: sc.mirrors.length,
         loadedSpriteCount: spriteImgs.size,
         lastTransition: lastTransKind,
@@ -1029,8 +1112,13 @@ export function mountAtmosphere(wrap, onCommitPalette) {
     },
     dispose() {
       disposed = true;
-      clearTimeout(transMidTimer);
-      clearTimeout(transEndTimer);
+      cancelTransition();
+      cancelAnimationFrame(stillRequest);
+      stillFrame=null;
+      for(const image of spriteLoading.values())image.onload=image.onerror=null;
+      spriteLoading.clear();
+      spriteImgs.clear();
+      failed.clear();
       bgStage.remove();
       sketchCvs.remove();
       grainEl.remove();
