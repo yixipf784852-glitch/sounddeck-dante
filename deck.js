@@ -1,7 +1,7 @@
 // SoundDeck — 音律解析
 
 import { mountPoorPoor, phoneShell, poorPoorEntry } from './poorpoor/theme.js';
-import { mountP5R, callingCardShell, p5rEntry } from './p5r/theme.js?v=11';
+import { mountP5R, callingCardShell, p5rEntry } from './p5r/theme.js?v=12';
 import {setupTitles} from './reading.js';
 import { hashLyricsText, timelineHasAnyLyrics, parseWorldbookLyrics, layoutLyricsIntoSegments, buildTextOnlyLyricAlignPrompt, parseTextOnlyLyricAlignResponse } from './wb-lyrics-sync.js';
 import {attachLetter} from './letter.js';

@@ -1,4 +1,4 @@
-const asset = (name) => new URL(name.includes('?') ? name : `${name}?v=11`, import.meta.url).href;
+const asset = (name) => new URL(name.includes('?') ? name : `${name}?v=12`, import.meta.url).href;
 
 export const p5rEntry = {
   no: '12',
@@ -197,7 +197,7 @@ export function mountP5R({
 
   const link = hostDoc.createElement('link');
   link.rel = 'stylesheet';
-  link.href = asset('skin.css?v=11');
+  link.href = asset('skin.css?v=12');
   link.addEventListener('load', () => {
     if (isActive()) restore();
   }, { signal });
@@ -1809,8 +1809,12 @@ export function mountP5R({
       trAnimId = 0;
     }
     trBusy = false;
-    trCanvas.classList.remove('is-playing');
-    panel.classList.remove('is-p5-tr');
+    if (trCanvas.classList.contains('is-playing')) {
+      trCanvas.classList.remove('is-playing');
+    }
+    if (panel.classList.contains('is-p5-tr')) {
+      panel.classList.remove('is-p5-tr');
+    }
   }
 
   function playTransition(sheetKey, reverse, targetScene) {
@@ -2779,7 +2783,7 @@ export function mountP5R({
     const { playing, cur, dur, pct, loaded, title, timeline, mode } = s;
     lastSyncSnapshot = s;
     toggleBtn.style.setProperty('--p5-done', `${pct}%`);
-    toggleBtn.classList.toggle('playing', Boolean(playing));
+    if (toggleBtn.classList.contains('playing') !== Boolean(playing)) toggleBtn.classList.toggle('playing', Boolean(playing));
     if (fwPlayBtn) fwPlayBtn.classList.toggle('is-playing', Boolean(playing));
 
     syncEquipSashMirrors(s);
@@ -2846,13 +2850,43 @@ export function mountP5R({
     }
   }
 
+  let wasP5Active = false;
+  let wasPanelOpen = false;
+  let wasToggleDocked = false;
+
   function refresh() {
-    if (isActive()) {
-      ensureAssetsLoaded();
-      if (!lastFwTitleRaw) syncFwSongHeadline('Take Your Heart');
-      if (!lastFwCueKey) renderFwRansomFrame(getCurrentPlaybackSec(), lastSyncSnapshot || { loaded: Boolean(state.file), dur: getEffectiveDuration(), timeline: state.timeline, playing: equipPlaying }, false);
-      syncLibraryNativeMirrors();
-      syncApiNativeMirrors();
+    const activeNow = isActive();
+    if (!activeNow) {
+      if (!wasP5Active) return;
+      wasP5Active = false;
+      wasPanelOpen = false;
+      clearSingleTapTimer();
+      stopTransition();
+      stopBallisticRaf();
+      return;
+    }
+    const openNow = panel.classList.contains('open');
+    const dockedNow = toggleBtn.classList.contains('is-docked');
+    const entering = !wasP5Active;
+    if (!entering && openNow === wasPanelOpen && dockedNow === wasToggleDocked) {
+      return;
+    }
+    wasP5Active = true;
+    wasPanelOpen = openNow;
+    wasToggleDocked = dockedNow;
+
+    ensureAssetsLoaded();
+    if (!lastFwTitleRaw) syncFwSongHeadline('Take Your Heart');
+    if (!lastFwCueKey) {
+      renderFwRansomFrame(
+        getCurrentPlaybackSec(),
+        lastSyncSnapshot || { loaded: Boolean(state.file), dur: getEffectiveDuration(), timeline: state.timeline, playing: equipPlaying },
+        false
+      );
+    }
+    syncLibraryNativeMirrors();
+    syncApiNativeMirrors();
+    if (openNow) {
       if (currentScene === 'main') {
         hostWin.requestAnimationFrame(() => updatePalmSelection(selectedIdx));
       } else if (currentScene === 'player') {
@@ -2860,9 +2894,12 @@ export function mountP5R({
         scheduleBallisticRaf();
       }
     } else {
-      clearSingleTapTimer();
-      stopTransition();
-      stopBallisticRaf();
+      if (!fwActor.classList.contains('is-flipped') || dockedNow) {
+        stopBallisticRaf();
+      }
+    }
+    if (!dockedNow && fwActor.classList.contains('is-flipped') && equipPlaying) {
+      scheduleBallisticRaf();
     }
   }
 

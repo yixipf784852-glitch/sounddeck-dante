@@ -78,7 +78,7 @@ function setup(ctx, signal) {
         control.show(true, true);
         try {
             const [{mountDeck}, {createHost}, {attachPortrait}] = await Promise.all([
-                import('./deck.js?v=13'), import('./native-host.js'), import('./portrait.js'),
+                import('./deck.js?v=14'), import('./native-host.js'), import('./portrait.js'),
             ]);
             if (running.aborted) return;
             if (window.__SOUNDDECK__ || document.querySelector('#st-music-sounddeck-panel,#st-music-time-sync-copilot-panel')) {
