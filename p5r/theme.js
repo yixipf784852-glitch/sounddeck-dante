@@ -1,4 +1,4 @@
-const asset = (name) => new URL(name.includes('?') ? name : `${name}?v=12`, import.meta.url).href;
+const asset = (name) => new URL(name.includes('?') ? name : `${name}?v=15`, import.meta.url).href;
 
 export const p5rEntry = {
   no: '12',
@@ -122,6 +122,52 @@ const PALM_COMMANDS = [
   },
 ];
 
+
+const SNS_CAST = [
+  { idx: 0,  id: 'joker',    code: 'JOKER',   cn: '雨宫莲',     col: 0, row: 0, sw: 'w', tab: 'player',   line: '目标的心之音轨已锁定，准备同步潜入。' },
+  { idx: 1,  id: 'morgana',  code: 'MONA',    cn: '摩尔加纳',   col: 1, row: 0, sw: 'y', tab: 'player',   line: '吾辈把舞台音响调好了，放歌吧 Joker！' },
+  { idx: 2,  id: 'ryuji',    code: 'SKULL',   cn: '坂本龙司',   col: 2, row: 0, sw: 'c', tab: 'player',   line: '喔噢！这首曲子的鼓点听着就让人热血沸腾啊！' },
+  { idx: 3,  id: 'ann',      code: 'PANTHER', cn: '高卷杏',     col: 3, row: 0, sw: 'y', tab: 'player',   line: '副歌的旋律好棒，大家一起跟上节奏吧♪' },
+  { idx: 4,  id: 'yusuke',   code: 'FOX',     cn: '喜多川祐介', col: 0, row: 1, sw: 'w', tab: 'lore',     line: '多么凛冽的音色……值得化作词句铭刻进世界书。' },
+  { idx: 5,  id: 'makoto',   code: 'QUEEN',   cn: '新岛真',     col: 1, row: 1, sw: 'c', tab: 'settings', line: '副接口与解析模型运转正常，随时可以开始分析。' },
+  { idx: 6,  id: 'futaba',   code: 'NAVI',    cn: '佐仓双叶',   col: 2, row: 1, sw: 'y', tab: 'library',  line: '嘿嘿，曲库档案和时间轴雷达全在本小姐掌握中！' },
+  { idx: 7,  id: 'haru',     code: 'NOIR',    cn: '奥村春',     col: 3, row: 1, sw: 'w', tab: 'lore',     line: '旋律悄悄融进对话里了呢，真让人期待接下来的展开。' },
+  { idx: 8,  id: 'akechi',   code: 'CROW',    cn: '明智吾郎',   col: 0, row: 2, sw: 'c', tab: 'settings', line: '很有意思的编曲结构，下一段的转折可别错过了。' },
+  { idx: 9,  id: 'kasumi',   code: 'VIOLET',  cn: '芳泽霞',     col: 1, row: 2, sw: 'y', tab: 'skins',    line: '前辈！想换一套舞台装束的话，随时交给我吧！' },
+  { idx: 10, id: 'sojiro',   code: 'BOSS',    cn: '佐仓惣治郎', col: 2, row: 2, sw: 'w', tab: 'library',  line: '哼，听累了就回卢布朗喝杯咖啡歇会儿。' },
+  { idx: 11, id: 'caroline', code: 'WARDEN',  cn: '卡萝莉娜',   col: 3, row: 2, sw: 'y', tab: 'settings', line: '喂囚犯！还不快把新的音律呈上来接受检验！' },
+  { idx: 12, id: 'justine',  code: 'WARDEN',  cn: '芮丝汀娜',   col: 0, row: 3, sw: 'c', tab: 'settings', line: '认知词轴的契约参数已经记录在案了，囚犯。' },
+  { idx: 13, id: 'maruki',   code: 'COUNSEL', cn: '丸喜拓人',   col: 1, row: 3, sw: 'w', tab: 'lore',     line: '音乐能温柔地抚平心绪呢，挑一首慢慢听吧。' },
+  { idx: 14, id: 'takemi',   code: 'CLINIC',  cn: '武见妙',     col: 2, row: 3, sw: 'c', tab: 'skins',    line: '脉搏和节拍同步得不错嘛，临床听感测试继续。' },
+  { idx: 15, id: 'kawakami', code: 'BECKY',   cn: '川上贞代',   col: 3, row: 3, sw: 'y', tab: 'skins',    line: '真是的，深夜听歌也要注意休息啊主人♪' },
+  { idx: 16, id: 'hifumi',   code: 'STAR',    cn: '东乡一二三', col: 0, row: 4, sw: 'w', tab: 'lore',     line: '这一拍切入对话的时机，简直宛如盘面妙手！' },
+  { idx: 17, id: 'mishima',  code: 'ADMIN',   cn: '三岛由辉',   col: 1, row: 4, sw: 'c', tab: 'library',  line: '怪盗频道的曲目热度正在持续上升中！！' },
+  { idx: 18, id: 'iwai',     code: 'GUNSHOP', cn: '岩井宗久',   col: 2, row: 4, sw: 'y', tab: 'library',  line: '挑首趁手的曲子带上吧，就像挑把好家伙一样。' },
+  { idx: 19, id: 'hat',      code: 'PHANTOM', cn: '怪盗团徽标', col: 3, row: 4, sw: 'w', tab: 'start',    line: 'TAKE YOUR HEART · 心の怪盗団全员通讯在线。' },
+];
+
+const SNS_ROSTER_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+
+const SNS_MAIN_CHANNELS = [
+  { no: '01', tab: 'player',   title: '舞台 · 群聊同步歌词', desc: '19人轮唱对话流卡拉OK与音律装填', host: 1,  co: [2, 3, 8] },
+  { no: '02', tab: 'library',  title: '曲库 · 卢布朗档案室', desc: '本地音频槽位、歌手筛选与解析备份', host: 6,  co: [10, 17, 18] },
+  { no: '03', tab: 'lore',     title: '世界书 · 心象词轨注入', desc: '绑定酒馆世界书条目与提示词同步', host: 4,  co: [7, 13, 16] },
+  { no: '04', tab: 'settings', title: '副 API · 天鹅绒接口', desc: '多模态解析模型、载荷格式与深度', host: 5,  co: [11, 12, 8] },
+  { no: '05', tab: 'skins',    title: '换肤 · 怪盗变装画廊', desc: '打开全画幅展台 · 切换 12 套主题', host: 9,  co: [14, 15, 19] },
+];
+
+function snsAvStyle(charIdx) {
+  const c = SNS_CAST[charIdx] || SNS_CAST[0];
+  const px = (c.col * 100 / 3).toFixed(2);
+  const py = (c.row * 100 / 4).toFixed(2);
+  return `background-position:${px}% ${py}%;`;
+}
+
+function renderSnsAv(charIdx, extraCls = '') {
+  const c = SNS_CAST[charIdx] || SNS_CAST[0];
+  return `<span class="p5m-av sw-${c.sw} ${extraCls}" title="${c.code} · ${c.cn}"><i class="p5m-av-spr" style="${snsAvStyle(charIdx)}"></i></span>`;
+}
+
 const SUB_PLATES = {
   player: 'stage.webp',
   library: 'library.webp',
@@ -197,7 +243,7 @@ export function mountP5R({
 
   const link = hostDoc.createElement('link');
   link.rel = 'stylesheet';
-  link.href = asset('skin.css?v=12');
+  link.href = asset('skin.css?v=15');
   link.addEventListener('load', () => {
     if (isActive()) restore();
   }, { signal });
@@ -222,6 +268,9 @@ export function mountP5R({
   panel.prepend(svgDefs);
 
   panel.style.setProperty('--p5-default-cover', `url("${asset('cover.webp')}")`);
+  panel.style.setProperty('--p5-sns-bg', `url("${asset('sns_bg.webp')}")`);
+  panel.style.setProperty('--p5-sns-cast', `url("${asset('sns_cast.webp')}")`);
+  panel.style.setProperty('--p5-sns-sakura', `url("${asset('sns_sakura.webp')}")`);
 
   const stageHtml = `
     <div class="p5-only p5-stage-root" aria-hidden="true">
@@ -309,6 +358,256 @@ export function mountP5R({
     </div>
   `;
   panel.insertAdjacentHTML('afterbegin', stageHtml);
+
+  const mobileSnsHtml = `
+    <div class="p5-only p5m-only p5m-sns-backdrop" aria-hidden="true">
+      <i class="p5m-sakura s1"></i>
+      <i class="p5m-sakura s2"></i>
+      <i class="p5m-sakura s3"></i>
+      <svg class="p5m-zig-bg" viewBox="0 0 360 720" preserveAspectRatio="none">
+        <polyline points="42,58 64,142 36,232 66,324 38,418 62,512 40,614" fill="none" stroke="#060609" stroke-width="12" stroke-linejoin="miter" />
+      </svg>
+    </div>
+
+    <div class="p5-only p5m-only p5m-topbar">
+      <button type="button" class="p5m-sns-brand" data-p5m-act="brand" title="返回 SNS 怪盗主群 / 锁屏">
+        <img class="p5m-sns-logo-img" alt="SNS" draggable="false" />
+      </button>
+      <div class="p5m-top-chan" data-p5m="chan-badge">怪盗全员 (19)</div>
+      <div class="p5m-top-actions">
+        <button type="button" class="p5m-tbtn is-lrc" data-p5m-act="lrc-mode" title="切换 SNS 对话歌词 / 全篇聊天记录">
+          <span data-p5m="lrc-mode-txt">✦ 全屏词</span>
+        </button>
+        <button type="button" class="p5m-tbtn" data-p5m-act="nav-back" data-p5m="back-btn">锁屏</button>
+        <button type="button" class="p5m-tbtn is-close" data-p5m-act="close" title="收起为怪盗预告信悬浮窗" aria-label="关闭面板">✕</button>
+      </div>
+    </div>
+
+    <!-- MOBILE SCENE: START (Lockscreen Group Alert with Multi-Character Cascade) -->
+    <div class="p5-only p5m-only p5m-scene-start">
+      <div class="p5m-lock-stream">
+        <div class="p5m-lock-row">
+          <span class="p5m-av sw-y is-lg"><img class="p5m-trio-img" alt="怪盗团群聊" draggable="false" /></span>
+          <div class="p5m-bub">
+            <div class="p5m-bub-hd"><span>PHANTOM THIEVES · 全员群 (19)</span><b class="p5m-new-tag">NEW 99+</b></div>
+            <div class="p5m-bub-tx">怪盗团 10 人与卢布朗、天鹅绒等 9 位协力者已全员接入通讯！</div>
+          </div>
+        </div>
+
+        <div class="p5m-lock-row">
+          ${renderSnsAv(2)}
+          <div class="p5m-bub">
+            <div class="p5m-bub-hd"><span>SKULL · 坂本龙司</span><span>PANTHER · 杏</span></div>
+            <div class="p5m-bub-tx">「喂莲！音响和殿堂路线全搞定了，今天先放哪首曲子？！」</div>
+          </div>
+          ${renderSnsAv(3, 'is-sm')}
+        </div>
+
+        <div class="p5m-lock-row">
+          ${renderSnsAv(6)}
+          <div class="p5m-bub">
+            <div class="p5m-bub-hd"><span>NAVI · 佐仓双叶</span><span>FOX · 祐介</span></div>
+            <div class="p5m-bub-tx">「曲库雷达、世界书词轨和天鹅绒接口同步完毕，随时可以潜入！」</div>
+          </div>
+          ${renderSnsAv(4, 'is-sm')}
+        </div>
+
+        <div class="p5m-lock-row">
+          ${renderSnsAv(9)}
+          <div class="p5m-bub">
+            <div class="p5m-bub-hd"><span>VIOLET · 芳泽霞</span><span>CROW · 明智</span></div>
+            <div class="p5m-bub-tx">「前辈，12 套换肤装束与战术监听也都准备妥当了！」</div>
+          </div>
+          ${renderSnsAv(8, 'is-sm')}
+        </div>
+
+        <div class="p5m-lock-row is-me">
+          ${renderSnsAv(0)}
+          <div class="p5m-bub is-white">
+            <div class="p5m-bub-hd"><span>JOKER · 雨宫莲</span><span data-p5m="lock-state">STANDBY</span></div>
+            <div class="p5m-bub-tx" data-p5m="lock-song">♪ 等待导入音频或从曲库选歌</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p5m-lock-foot">
+        <div class="p5m-lock-mini-cast" aria-hidden="true">
+          ${[1, 5, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18].map((idx) => renderSnsAv(idx, 'is-xs')).join('')}
+        </div>
+        <button type="button" class="p5m-unlock-btn" data-p5m-act="unlock">✦ 解锁 SNS · 进入怪盗全员终端</button>
+      </div>
+    </div>
+
+    <!-- MOBILE SCENE: MAIN (19-Character Roster + Live DM + 5 Multi-Member Channels + Joker Quick Dock) -->
+    <div class="p5-only p5m-only p5m-scene-main">
+      <div class="p5m-roster-box">
+        <div class="p5m-roster-rail-wrap">
+          <button type="button" class="p5m-rscroll-btn" data-p5m-rscroll="-1" aria-label="向左滑动角色">‹</button>
+          <div class="p5m-roster-rail" data-p5m="roster-rail">
+            ${SNS_ROSTER_INDICES.map((cIdx) => {
+              const c = SNS_CAST[cIdx];
+              return `<button type="button" class="p5m-rchip ${cIdx === 0 ? 'is-on' : ''}" data-p5m-char="${cIdx}">
+                ${renderSnsAv(cIdx, 'is-sm')}
+                <span class="p5m-rchip-name">${c.cn}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          <button type="button" class="p5m-rscroll-btn" data-p5m-rscroll="1" aria-label="向右滑动角色">›</button>
+        </div>
+
+        <div class="p5m-dm-bar">
+          <div class="p5m-dm-av" data-p5m="dm-av">${renderSnsAv(0, 'is-sm')}</div>
+          <div class="p5m-dm-body">
+            <div class="p5m-dm-who" data-p5m="dm-who">JOKER · 雨宫莲 <small>在线 19/19</small></div>
+            <div class="p5m-dm-line" data-p5m="dm-line">目标的心之音轨已锁定，准备同步潜入。</div>
+          </div>
+          <button type="button" class="p5m-dm-go" data-p5m-act="dm-go" data-p5m="dm-go">去舞台 ▸</button>
+        </div>
+      </div>
+
+      <div class="p5m-chan-list">
+        ${SNS_MAIN_CHANNELS.map((ch, i) => `
+          <button type="button" class="p5m-chan-row ${i === 0 ? 'is-sel' : ''}" data-p5m-chan="${ch.tab}" data-p5m-cidx="${i}">
+            ${renderSnsAv(ch.host)}
+            <span class="p5m-bub p5m-chan-bub">
+              <span class="p5m-bub-hd">
+                <span>${ch.no} // ${SNS_CAST[ch.host].code} · ${SNS_CAST[ch.host].cn}</span>
+                <span class="p5m-co-strip">${ch.co.map((ci) => renderSnsAv(ci, 'is-xs')).join('')}</span>
+              </span>
+              <span class="p5m-chan-title">${ch.title}</span>
+              <span class="p5m-chan-desc">${ch.desc}</span>
+            </span>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="p5m-white-dock">
+        <div class="p5m-wd-row1">
+          <div class="p5m-wd-songwrap">
+            ${renderSnsAv(0, 'is-xs')}
+            <span class="p5m-wd-song" data-p5m="main-song">未导入音频</span>
+          </div>
+          <span class="p5m-wd-time" data-p5m="main-time">00:00 / 00:00</span>
+        </div>
+        <div class="p5m-wd-prog" data-p5m-seek="1" title="点击跳转进度">
+          <div class="p5m-wd-fill" data-p5m="main-prog"></div>
+        </div>
+        <div class="p5m-wd-btns">
+          <button type="button" class="p5m-wbtn is-pri" data-p5m-act="play" data-p5m="main-play">▶ 导入 / 播放</button>
+          <button type="button" class="p5m-wbtn" data-p5m-chan="player">进群看词 ▸</button>
+          <button type="button" class="p5m-wbtn" data-p5m-chan="library">曲库</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOBILE SCENE: PLAYER OVERLAY (19-Member Rotating SNS Karaoke Chat + Master White Dock) -->
+    <div class="p5-only p5m-only p5m-player-ui">
+      <div class="p5m-cast-bar">
+        <button type="button" class="p5m-cast-mode-btn" data-p5m-act="toggle-cast-picker" data-p5m="cast-mode-lbl">
+          ✦ 群聊轮唱：全员 19 人 ▾
+        </button>
+        <span class="p5m-sync-chip" data-p5m="valve-chip">聚焦聆听</span>
+      </div>
+
+      <div class="p5m-cast-picker" data-p5m="cast-picker" hidden>
+        <button type="button" class="p5m-cp-all is-on" data-p5m-pin="-1">全员19人轮唱</button>
+        ${SNS_ROSTER_INDICES.map((cIdx) => `
+          <button type="button" class="p5m-cp-av" data-p5m-pin="${cIdx}" title="指定 ${SNS_CAST[cIdx].cn} 主讲">
+            ${renderSnsAv(cIdx, 'is-xs')}
+            <span>${SNS_CAST[cIdx].cn.slice(0, 3)}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="p5m-chat-kar" data-p5m="chat-kar">
+        <button type="button" class="p5m-krow is-prev" data-p5m="k-prev-row" title="点击跳回上一句">
+          <span data-p5m="k-prev-av">${renderSnsAv(4, 'is-sm')}</span>
+          <span class="p5m-bub">
+            <span class="p5m-bub-hd"><span data-p5m="k-prev-who">FOX · 喜多川祐介</span><span>PREV ◁</span></span>
+            <span class="p5m-bub-tx" data-p5m="k-prev-txt">等待载入上一句词轨...</span>
+          </span>
+        </button>
+
+        <div class="p5m-krow is-cur" data-p5m="k-cur-row">
+          <span data-p5m="k-cur-av">${renderSnsAv(1)}</span>
+          <div class="p5m-bub is-white">
+            <div class="p5m-bub-hd">
+              <span data-p5m="k-cur-who">MONA · 摩尔加纳</span>
+              <span data-p5m="k-cur-seg">STAGE // STANDBY</span>
+            </div>
+            <div class="p5m-k-hero-line" data-p5m="k-cur-txt">♪ 在下方导入音频或从曲库选歌</div>
+            <div class="p5m-k-mini-rail"><div class="p5m-k-mini-fill" data-p5m="k-cur-fill"></div></div>
+          </div>
+        </div>
+
+        <button type="button" class="p5m-krow is-next is-me" data-p5m="k-next-row" title="点击跳至下一句">
+          <span data-p5m="k-next-av">${renderSnsAv(8, 'is-sm')}</span>
+          <span class="p5m-bub">
+            <span class="p5m-bub-hd"><span data-p5m="k-next-who">CROW · 明智吾郎</span><span>NEXT ▷</span></span>
+            <span class="p5m-bub-tx" data-p5m="k-next-txt">右上角可切换「全屏词」浏览整首聊天记录</span>
+          </span>
+        </button>
+
+        <div class="p5m-navi-pill">
+          ${renderSnsAv(6, 'is-xs')}
+          <span class="p5m-navi-txt" data-p5m="k-mood-txt">NAVI 导航就绪 · 支持全格式音频与世界书同步</span>
+        </div>
+      </div>
+
+      <div class="p5m-white-dock p5m-master-dock">
+        <div class="p5m-md-head">
+          <button type="button" class="p5m-md-covbtn" data-p5m-act="cover" title="点击更换单曲封面">
+            <img class="p5m-md-covimg" data-p5m="cov-img" alt="Cover" draggable="false" />
+          </button>
+          <div class="p5m-md-meta">
+            <div class="p5m-md-title" data-p5m-act="edit-title" data-p5m="song-title" title="点击编辑曲名">未导入音频</div>
+            <div class="p5m-md-sub" data-p5m="song-sub">独立新歌 · 人声歌曲</div>
+          </div>
+          <span class="p5m-wd-time" data-p5m="play-time">00:00 / 00:00</span>
+        </div>
+
+        <div class="p5m-wd-prog is-tall" data-p5m-seek="1" title="点击或拖动跳转播放进度">
+          <div class="p5m-wd-fill" data-p5m="play-prog"></div>
+        </div>
+
+        <div class="p5m-md-ctrl">
+          <button type="button" class="p5m-wbtn is-ico" data-p5m-act="back10" title="后退10秒">-10s</button>
+          <button type="button" class="p5m-wbtn is-pri is-flex" data-p5m-act="play" data-p5m="play-btn">▶ 导入音频</button>
+          <button type="button" class="p5m-wbtn is-ico" data-p5m-act="fwd10" title="前进10秒">+10s</button>
+          <button type="button" class="p5m-wbtn" data-p5m-act="valve" data-p5m="valve-btn">聚焦</button>
+          <button type="button" class="p5m-wbtn" data-p5m-act="tools" data-p5m="tools-btn">装填▾</button>
+        </div>
+
+        <div class="p5m-tools-drawer" data-p5m="tools-drawer" hidden>
+          <div class="p5m-td-grid">
+            <button type="button" class="p5m-tchip" data-p5m-tool="pick">↑导入音频</button>
+            <button type="button" class="p5m-tchip is-red" data-p5m-tool="analyze">✦解析词轴</button>
+            <button type="button" class="p5m-tchip" data-p5m-tool="reanalyze">↻重跑</button>
+            <button type="button" class="p5m-tchip" data-p5m-tool="bindlib">▤解析库</button>
+            <button type="button" class="p5m-tchip" data-p5m-tool="inst" data-p5m="inst-chip">纯音:关</button>
+            <button type="button" class="p5m-tchip" data-p5m-tool="autopause" data-p5m="stop-chip">段末停:关</button>
+          </div>
+          <div class="p5m-vol-row">
+            <button type="button" class="p5m-tchip" data-p5m-tool="mute" data-p5m="vol-lbl">音量 85%</button>
+            <div class="p5m-vol-rail" data-p5m="vol-rail">
+              <div class="p5m-vol-fill" data-p5m="vol-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOBILE BOTTOM 5-CHANNEL QUICK NAV (Visible on Library / Lore / Sub-API) -->
+    <div class="p5-only p5m-only p5m-sub-nav">
+      <button type="button" class="p5m-snav-btn" data-p5m-chan="player">${renderSnsAv(1, 'is-xs')}<span>舞台</span></button>
+      <button type="button" class="p5m-snav-btn" data-p5m-chan="library">${renderSnsAv(6, 'is-xs')}<span>曲库</span></button>
+      <button type="button" class="p5m-snav-btn" data-p5m-chan="lore">${renderSnsAv(4, 'is-xs')}<span>世界书</span></button>
+      <button type="button" class="p5m-snav-btn" data-p5m-chan="settings">${renderSnsAv(5, 'is-xs')}<span>副API</span></button>
+      <button type="button" class="p5m-snav-btn" data-p5m-chan="skins">${renderSnsAv(9, 'is-xs')}<span>换肤</span></button>
+    </div>
+  `;
+  panel.insertAdjacentHTML('afterbegin', mobileSnsHtml);
+
 
   // Mount Top-Right Lyric Form Toggle (弹道斜切 <-> 全屏歌词) & Frameless Ballistic Slash Karaoke Stage inside Player pane
   const playerPane = panel.querySelector('.st-music-sounddeck-pane[data-pane="player"]');
@@ -901,6 +1200,11 @@ export function mountP5R({
     if (assetsBooted || !isActive()) return;
     assetsBooted = true;
     fwEmblem.src = asset('emblem.webp');
+    const snsLogoEl = panel.querySelector('.p5m-sns-logo-img');
+    if (snsLogoEl) snsLogoEl.src = asset('sns_logo.webp');
+    const snsTrioEl = panel.querySelector('.p5m-trio-img');
+    if (snsTrioEl) snsTrioEl.src = asset('sns_trio.webp');
+    if (p5mCovImg) p5mCovImg.src = state.coverUrl || state.coverDataUrl || asset('cover.webp');
     if (sashCoverImg) sashCoverImg.src = state.coverUrl || state.coverDataUrl || asset('cover.webp');
     startImg.src = asset('start.webp');
     mainImg.src = asset('main_01.webp');
@@ -1510,6 +1814,504 @@ export function mountP5R({
     if (scene === 'main') {
       hostWin.requestAnimationFrame(() => updatePalmSelection(selectedIdx));
     }
+    syncMobileSceneChrome();
+  }
+
+
+  // ============================================================================
+  // MOBILE (< 768px) P5R OFFICIAL 20-CHARACTER SNS / IM CONTROLLER
+  // ============================================================================
+  const isMobileSns = () => (hostWin.innerWidth || hostDoc.documentElement?.clientWidth || 1024) < 768;
+  const nativeCloseBtn = panel.querySelector('#st-music-sounddeck-close');
+
+  const p5mChanBadge = panel.querySelector('[data-p5m="chan-badge"]');
+  const p5mLrcModeTxt = panel.querySelector('[data-p5m="lrc-mode-txt"]');
+  const p5mBackBtn = panel.querySelector('[data-p5m="back-btn"]');
+  const p5mLockState = panel.querySelector('[data-p5m="lock-state"]');
+  const p5mLockSong = panel.querySelector('[data-p5m="lock-song"]');
+  const p5mRosterRail = panel.querySelector('[data-p5m="roster-rail"]');
+  const p5mRosterChips = Array.from(panel.querySelectorAll('[data-p5m-char]'));
+  const p5mDmAv = panel.querySelector('[data-p5m="dm-av"]');
+  const p5mDmWho = panel.querySelector('[data-p5m="dm-who"]');
+  const p5mDmLine = panel.querySelector('[data-p5m="dm-line"]');
+  const p5mDmGo = panel.querySelector('[data-p5m="dm-go"]');
+  const p5mMainSong = panel.querySelector('[data-p5m="main-song"]');
+  const p5mMainTime = panel.querySelector('[data-p5m="main-time"]');
+  const p5mMainProg = panel.querySelector('[data-p5m="main-prog"]');
+  const p5mMainPlay = panel.querySelector('[data-p5m="main-play"]');
+
+  const p5mCastModeLbl = panel.querySelector('[data-p5m="cast-mode-lbl"]');
+  const p5mCastPicker = panel.querySelector('[data-p5m="cast-picker"]');
+  const p5mValveChip = panel.querySelector('[data-p5m="valve-chip"]');
+  const p5mKPrevRow = panel.querySelector('[data-p5m="k-prev-row"]');
+  const p5mKPrevAv = panel.querySelector('[data-p5m="k-prev-av"]');
+  const p5mKPrevWho = panel.querySelector('[data-p5m="k-prev-who"]');
+  const p5mKPrevTxt = panel.querySelector('[data-p5m="k-prev-txt"]');
+  const p5mKCurAv = panel.querySelector('[data-p5m="k-cur-av"]');
+  const p5mKCurWho = panel.querySelector('[data-p5m="k-cur-who"]');
+  const p5mKCurSeg = panel.querySelector('[data-p5m="k-cur-seg"]');
+  const p5mKCurTxt = panel.querySelector('[data-p5m="k-cur-txt"]');
+  const p5mKCurFill = panel.querySelector('[data-p5m="k-cur-fill"]');
+  const p5mKNextRow = panel.querySelector('[data-p5m="k-next-row"]');
+  const p5mKNextAv = panel.querySelector('[data-p5m="k-next-av"]');
+  const p5mKNextWho = panel.querySelector('[data-p5m="k-next-who"]');
+  const p5mKNextTxt = panel.querySelector('[data-p5m="k-next-txt"]');
+  const p5mKMoodTxt = panel.querySelector('[data-p5m="k-mood-txt"]');
+
+  const p5mCovImg = panel.querySelector('[data-p5m="cov-img"]');
+  const p5mSongTitle = panel.querySelector('[data-p5m="song-title"]');
+  const p5mSongSub = panel.querySelector('[data-p5m="song-sub"]');
+  const p5mPlayTime = panel.querySelector('[data-p5m="play-time"]');
+  const p5mPlayProg = panel.querySelector('[data-p5m="play-prog"]');
+  const p5mPlayBtn = panel.querySelector('[data-p5m="play-btn"]');
+  const p5mValveBtn = panel.querySelector('[data-p5m="valve-btn"]');
+  const p5mToolsBtn = panel.querySelector('[data-p5m="tools-btn"]');
+  const p5mToolsDrawer = panel.querySelector('[data-p5m="tools-drawer"]');
+  const p5mInstChip = panel.querySelector('[data-p5m="inst-chip"]');
+  const p5mStopChip = panel.querySelector('[data-p5m="stop-chip"]');
+  const p5mVolLbl = panel.querySelector('[data-p5m="vol-lbl"]');
+  const p5mVolRail = panel.querySelector('[data-p5m="vol-rail"]');
+  const p5mVolFill = panel.querySelector('[data-p5m="vol-fill"]');
+  const p5mSubNavBtns = Array.from(panel.querySelectorAll('.p5m-snav-btn'));
+
+  let activeDmCharIdx = 0;
+  let pinnedSingerIdx = -1; // -1 = all 19 characters rotate line-by-line!
+  let p5mToolsOpen = false;
+  let p5mPickerOpen = false;
+  let lastMobileCueIdx = -99;
+  let mobileKcSpans = [];
+
+  const CHAN_BADGE_MAP = {
+    start: 'SNS 未读通知',
+    main: '怪盗全员 (19)',
+    player: 'SNS 舞台群聊',
+    library: '双叶·曲库频道',
+    lore: '祐介·世界书群',
+    settings: '真·天鹅绒接口',
+  };
+
+  const TAB_GO_NAMES = {
+    player: '去舞台 ▸',
+    library: '去曲库 ▸',
+    lore: '世界书 ▸',
+    settings: '副API ▸',
+    skins: '去换肤 ▸',
+    start: '看锁屏 ▸',
+  };
+
+  function syncMobileSceneChrome() {
+    if (p5mChanBadge) {
+      const bTxt = CHAN_BADGE_MAP[currentScene] || '怪盗全员 (19)';
+      if (p5mChanBadge.textContent !== bTxt) p5mChanBadge.textContent = bTxt;
+    }
+    if (p5mBackBtn) {
+      const backLbl = currentScene === 'main' ? '锁屏' : (currentScene === 'start' ? '主群' : '↩ 主群');
+      if (p5mBackBtn.textContent !== backLbl) p5mBackBtn.textContent = backLbl;
+    }
+    if (p5mLrcModeTxt) {
+      const mLbl = lyricViewMode === 'full' ? '✦ 对话词' : '✦ 全屏词';
+      if (p5mLrcModeTxt.textContent !== mLbl) p5mLrcModeTxt.textContent = mLbl;
+    }
+    p5mSubNavBtns.forEach((b) => {
+      b.classList.toggle('is-on', b.getAttribute('data-p5m-chan') === currentScene);
+    });
+  }
+
+  function selectRosterChar(charIdx) {
+    activeDmCharIdx = SNS_CAST[charIdx] ? charIdx : 0;
+    const c = SNS_CAST[activeDmCharIdx];
+    p5mRosterChips.forEach((chip) => {
+      chip.classList.toggle('is-on', Number(chip.getAttribute('data-p5m-char')) === activeDmCharIdx);
+    });
+    if (p5mDmAv) p5mDmAv.innerHTML = renderSnsAv(activeDmCharIdx, 'is-sm');
+    if (p5mDmWho) p5mDmWho.innerHTML = `${c.code} · ${c.cn} <small>在线 19/19</small>`;
+    if (p5mDmLine) p5mDmLine.textContent = c.line;
+    if (p5mDmGo) {
+      p5mDmGo.textContent = TAB_GO_NAMES[c.tab] || '去舞台 ▸';
+      p5mDmGo.setAttribute('data-target-tab', c.tab);
+    }
+  }
+
+  function pickSpeakerForCue(cueIdx) {
+    if (pinnedSingerIdx >= 0 && SNS_CAST[pinnedSingerIdx]) {
+      if (cueIdx < 0) return SNS_CAST[(pinnedSingerIdx + 4) % 19];
+      return SNS_CAST[pinnedSingerIdx];
+    }
+    // Rotate across all 19 playable/confidant characters deterministically with coprime stride 7 so consecutive lines always feature diverse Phantom Thieves & Confidants!
+    const seed = hashRansomSeed(lastBallisticKey || 'p5r') % 19;
+    const idx = (((cueIdx < 0 ? 18 : cueIdx) * 7 + seed) % 19 + 19) % 19;
+    return SNS_CAST[idx];
+  }
+
+  function renderMobileKaraokeFrame(curSec, snap, forceSnap = false) {
+    if (!p5mKCurTxt) return;
+    const { loaded, dur, title, timeline, playing } = snap || {};
+
+    if (!timeline || !Array.isArray(timeline.segments) || !timeline.segments.length) {
+      const stateCode = loaded ? (playing ? -2 : -3) : -4;
+      if (forceSnap || lastMobileCueIdx !== stateCode) {
+        lastMobileCueIdx = stateCode;
+        const cleanT = loaded && title && title !== '未导入音频' ? title : '等待载入音律';
+        if (p5mKPrevAv) p5mKPrevAv.innerHTML = renderSnsAv(2, 'is-sm');
+        if (p5mKPrevWho) p5mKPrevWho.textContent = 'SKULL · 坂本龙司';
+        if (p5mKPrevTxt) p5mKPrevTxt.textContent = loaded ? '音频已经装填进来了，快点解析词轴吧！' : '喂莲，点下面「装填▾」导入一首曲子，或者直接去曲库挑！';
+        p5mKPrevRow?.removeAttribute('data-seek-sec');
+
+        const leadC = pinnedSingerIdx >= 0 ? SNS_CAST[pinnedSingerIdx] : SNS_CAST[1];
+        if (p5mKCurAv) p5mKCurAv.innerHTML = renderSnsAv(leadC.idx);
+        if (p5mKCurWho) p5mKCurWho.textContent = `${leadC.code} · ${leadC.cn}`;
+        if (p5mKCurSeg) p5mKCurSeg.textContent = loaded ? (playing ? '● PLAYING' : '○ PAUSED') : 'STANDBY';
+        p5mKCurTxt.innerHTML = loaded
+          ? `♪ ${escapeText(cleanT)} <b class="p5m-k-tag">${playing ? '播放中·待解析' : '已就绪·待解析'}</b>`
+          : `♪ 怪盗团 19 人待命中 <b class="p5m-k-tag">等待选曲</b>`;
+        mobileKcSpans = [];
+
+        if (p5mKNextAv) p5mKNextAv.innerHTML = renderSnsAv(6, 'is-sm');
+        if (p5mKNextWho) p5mKNextWho.textContent = 'NAVI · 佐仓双叶';
+        if (p5mKNextTxt) p5mKNextTxt.textContent = '解析完成后，大家会在群里一句一句同步接力唱词哦！';
+        p5mKNextRow?.removeAttribute('data-seek-sec');
+      }
+      const pct = dur > 0 ? Math.min(100, Math.max(0, (curSec / dur) * 100)) : 0;
+      if (p5mKCurFill) p5mKCurFill.style.width = `${pct.toFixed(1)}%`;
+      return;
+    }
+
+    if (!ballisticCues.length) {
+      if (forceSnap || lastMobileCueIdx !== -11) {
+        lastMobileCueIdx = -11;
+        if (p5mKCurAv) p5mKCurAv.innerHTML = renderSnsAv(5);
+        if (p5mKCurWho) p5mKCurWho.textContent = 'QUEEN · 新岛真';
+        if (p5mKCurSeg) p5mKCurSeg.textContent = 'SYNC LOCK';
+        p5mKCurTxt.innerHTML = `未播段落防剧透锁定中 · 推进至 <b class="p5m-k-tag">${ballisticNextLocked ? formatTime(ballisticNextLocked.start) : '下一段'}</b> 解锁`;
+        mobileKcSpans = [];
+        if (p5mKPrevTxt) p5mKPrevTxt.textContent = '聚焦阀门保护已开启';
+        if (p5mKNextTxt) p5mKNextTxt.textContent = '也可点下方「聚焦」切换为「全曲」预览全篇';
+      }
+      if (p5mKCurFill) p5mKCurFill.style.width = '0%';
+      return;
+    }
+
+    let activeIdx = 0;
+    for (let i = 0; i < ballisticCues.length; i++) {
+      if (curSec >= ballisticCues[i].start - 0.03) activeIdx = i;
+      else break;
+    }
+
+    const curCue = ballisticCues[activeIdx];
+    const prevCue = activeIdx > 0 ? ballisticCues[activeIdx - 1] : null;
+    const nextCue = activeIdx + 1 < ballisticCues.length ? ballisticCues[activeIdx + 1] : null;
+
+    if (forceSnap || activeIdx !== lastMobileCueIdx) {
+      lastMobileCueIdx = activeIdx;
+
+      // Previous bubble
+      const prevSpk = prevCue ? pickSpeakerForCue(activeIdx - 1) : SNS_CAST[10];
+      if (p5mKPrevAv) p5mKPrevAv.innerHTML = renderSnsAv(prevSpk.idx, 'is-sm');
+      if (p5mKPrevWho) p5mKPrevWho.textContent = `${prevSpk.code} · ${prevSpk.cn}`;
+      if (p5mKPrevTxt) p5mKPrevTxt.textContent = prevCue ? prevCue.text : '— 潜入曲目起始 —';
+      if (prevCue) p5mKPrevRow?.setAttribute('data-seek-sec', String(prevCue.start));
+      else p5mKPrevRow?.removeAttribute('data-seek-sec');
+
+      // Active Karaoke hero bubble
+      const curSpk = pickSpeakerForCue(activeIdx);
+      if (p5mKCurAv) p5mKCurAv.innerHTML = renderSnsAv(curSpk.idx);
+      if (p5mKCurWho) p5mKCurWho.textContent = `${curSpk.code} · ${curSpk.cn}`;
+      if (p5mKCurSeg) p5mKCurSeg.textContent = `${formatTime(curCue.start)} // ${curCue.segCode}`;
+      p5mKCurTxt.innerHTML = Array.from(String(curCue.text || '')).map((ch) => `<i class="p5m-kc">${escapeText(ch)}</i>`).join('');
+      mobileKcSpans = Array.from(p5mKCurTxt.querySelectorAll('.p5m-kc'));
+
+      // Next bubble
+      const nextSpk = nextCue
+        ? (pinnedSingerIdx >= 0 ? SNS_CAST[(pinnedSingerIdx + 1) % 19] : pickSpeakerForCue(activeIdx + 1))
+        : SNS_CAST[8];
+      if (p5mKNextAv) p5mKNextAv.innerHTML = renderSnsAv(nextSpk.idx, 'is-sm');
+      if (p5mKNextWho) p5mKNextWho.textContent = `${nextSpk.code} · ${nextSpk.cn}`;
+      if (nextCue) {
+        if (p5mKNextTxt) p5mKNextTxt.textContent = nextCue.text;
+        p5mKNextRow?.setAttribute('data-seek-sec', String(nextCue.start));
+      } else if (ballisticNextLocked) {
+        if (p5mKNextTxt) p5mKNextTxt.textContent = `⛓ 下一段 [${ballisticNextLocked.label}] @ ${formatTime(ballisticNextLocked.start)} 待解锁`;
+        p5mKNextRow?.removeAttribute('data-seek-sec');
+      } else {
+        if (p5mKNextTxt) p5mKNextTxt.textContent = '◆ END OF TRACK // 曲终余韵';
+        p5mKNextRow?.removeAttribute('data-seek-sec');
+      }
+
+      if (p5mKMoodTxt) {
+        p5mKMoodTxt.textContent = `NAVI 监听：${curCue.mood}`;
+      }
+    }
+
+    const span = Math.max(0.25, curCue.end - curCue.start);
+    const kPct = Math.min(100, Math.max(0, ((curSec - curCue.start) / span) * 100));
+    if (p5mKCurFill) p5mKCurFill.style.width = `${kPct.toFixed(1)}%`;
+    if (mobileKcSpans.length) {
+      const exact = (kPct / 100) * mobileKcSpans.length;
+      const doneN = Math.floor(exact);
+      for (let i = 0; i < mobileKcSpans.length; i++) {
+        const el = mobileKcSpans[i];
+        const sung = i < doneN || kPct >= 99.5;
+        const cur = !sung && i === doneN && kPct > 0.2;
+        if (el.classList.contains('is-sung') !== sung) el.classList.toggle('is-sung', sung);
+        if (el.classList.contains('is-cur') !== cur) el.classList.toggle('is-cur', cur);
+      }
+    }
+  }
+
+  function syncMobileSnsMirrors(s) {
+    const { playing, cur, dur, pct, loaded, title, timeline, mode, coverUrl } = s;
+    const cleanSong = (loaded && title && title !== '未导入音频')
+      ? title
+      : (timeline?.song_title || (nativeSongName?.textContent?.trim()) || '未导入音频');
+    const timeStr = `${formatTime(cur)} / ${formatTime(dur)}`;
+    const pctStr = `${Math.min(100, Math.max(0, Number(pct) || 0)).toFixed(1)}%`;
+
+    if (p5mLockState) {
+      const ls = playing ? `ON AIR · ${formatTime(cur)}` : (loaded ? 'READY' : 'STANDBY');
+      if (p5mLockState.textContent !== ls) p5mLockState.textContent = ls;
+    }
+    if (p5mLockSong) {
+      const lSong = (loaded || timeline) ? `♪ 当前曲目：${cleanSong}` : '♪ 等待导入音频或从曲库选歌';
+      if (p5mLockSong.textContent !== lSong) p5mLockSong.textContent = lSong;
+    }
+    if (p5mMainSong && p5mMainSong.textContent !== cleanSong) p5mMainSong.textContent = cleanSong;
+    if (p5mMainTime && p5mMainTime.textContent !== timeStr) p5mMainTime.textContent = timeStr;
+    if (p5mMainProg) p5mMainProg.style.width = pctStr;
+    if (p5mMainPlay) {
+      const mpTxt = playing ? '❚❚ 暂停潜入' : ((loaded || timeline) ? '▶ 立即试播' : '↑ 导入音频');
+      if (p5mMainPlay.textContent !== mpTxt) p5mMainPlay.textContent = mpTxt;
+    }
+
+    const nextCov = coverUrl || asset('cover.webp');
+    if (p5mCovImg && p5mCovImg.getAttribute('data-src') !== nextCov) {
+      p5mCovImg.setAttribute('data-src', nextCov);
+      p5mCovImg.src = nextCov;
+    }
+    if (p5mSongTitle && p5mSongTitle.textContent !== cleanSong) p5mSongTitle.textContent = cleanSong;
+    if (p5mSongSub) {
+      const wbTxt = (nativeBadgeWb?.textContent || '').trim() || '独立新歌';
+      const tpTxt = (nativeBadgeType?.textContent || '').trim() || '人声歌曲';
+      const shortWb = wbTxt.includes('无世界书') ? '无世界书' : wbTxt.replace(/^世界书[:：]\s*/, 'WB: ');
+      const subL = `${shortWb} · ${tpTxt.replace(/\s*·.*$/, '')}`;
+      if (p5mSongSub.textContent !== subL) p5mSongSub.textContent = subL;
+    }
+    if (p5mPlayTime && p5mPlayTime.textContent !== timeStr) p5mPlayTime.textContent = timeStr;
+    if (p5mPlayProg) p5mPlayProg.style.width = pctStr;
+    if (p5mPlayBtn) {
+      const pbTxt = playing ? '❚❚ 暂停' : ((loaded || timeline) ? '▶ 播放' : '↑ 导入音频');
+      if (p5mPlayBtn.textContent !== pbTxt) p5mPlayBtn.textContent = pbTxt;
+      p5mPlayBtn.classList.toggle('is-on', Boolean(playing));
+    }
+    const vShort = VALVE_SHORT[mode] || '聚焦';
+    if (p5mValveBtn && p5mValveBtn.textContent !== vShort) p5mValveBtn.textContent = vShort;
+    if (p5mValveChip) {
+      const vc = (nativeHdrRight && nativeHdrRight.textContent.trim()) || MODE_LABELS[mode] || '聚焦聆听';
+      if (p5mValveChip.textContent !== vc) p5mValveChip.textContent = vc;
+    }
+    if (p5mInstChip && nativeInstBtn) {
+      const ic = (nativeInstBtn.textContent || '').includes('开') ? '纯音:开' : '纯音:关';
+      if (p5mInstChip.textContent !== ic) p5mInstChip.textContent = ic;
+    }
+    if (p5mStopChip && nativeAutopauseBtn) {
+      const sc = (nativeAutopauseBtn.textContent || '').includes('开') ? '段末停:开' : '段末停:关';
+      if (p5mStopChip.textContent !== sc) p5mStopChip.textContent = sc;
+    }
+    if (p5mVolLbl) {
+      const vInfo = typeof getVolumeInfo === 'function' ? getVolumeInfo() : null;
+      const pctNum = vInfo ? (vInfo.muted ? 0 : Math.round(vInfo.vol * 100)) : 85;
+      const vTxt = (vInfo && vInfo.muted) || (nativeVolReadout?.textContent === 'MUTE') ? '静音' : `音量 ${pctNum}%`;
+      if (p5mVolLbl.textContent !== vTxt) p5mVolLbl.textContent = vTxt;
+      if (p5mVolFill) p5mVolFill.style.width = `${pctNum}%`;
+    }
+
+    syncMobileSceneChrome();
+  }
+
+  // Delegated click handling for all Mobile SNS controls
+  panel.addEventListener('click', (e) => {
+    if (!isActive()) return;
+
+    const charBtn = e.target?.closest('[data-p5m-char]');
+    if (charBtn) {
+      e.stopPropagation();
+      selectRosterChar(Number(charBtn.getAttribute('data-p5m-char')));
+      return;
+    }
+
+    const rScrollBtn = e.target?.closest('[data-p5m-rscroll]');
+    if (rScrollBtn && p5mRosterRail) {
+      e.stopPropagation();
+      const dir = Number(rScrollBtn.getAttribute('data-p5m-rscroll')) || 1;
+      p5mRosterRail.scrollBy({ left: dir * 168, behavior: 'smooth' });
+      return;
+    }
+
+    const pinBtn = e.target?.closest('[data-p5m-pin]');
+    if (pinBtn) {
+      e.stopPropagation();
+      pinnedSingerIdx = Number(pinBtn.getAttribute('data-p5m-pin'));
+      panel.querySelectorAll('[data-p5m-pin]').forEach((b) => {
+        b.classList.toggle('is-on', Number(b.getAttribute('data-p5m-pin')) === pinnedSingerIdx);
+      });
+      if (p5mCastModeLbl) {
+        p5mCastModeLbl.textContent = pinnedSingerIdx < 0
+          ? '✦ 群聊轮唱：全员 19 人 ▾'
+          : `✦ 指定领唱：${SNS_CAST[pinnedSingerIdx]?.cn || '雨宫莲'} ▾`;
+      }
+      p5mPickerOpen = false;
+      if (p5mCastPicker) p5mCastPicker.hidden = true;
+      lastMobileCueIdx = -99;
+      if (lastSyncSnapshot) renderMobileKaraokeFrame(getCurrentPlaybackSec(), lastSyncSnapshot, true);
+      return;
+    }
+
+    const chanBtn = e.target?.closest('[data-p5m-chan]');
+    if (chanBtn) {
+      e.stopPropagation();
+      const targetTab = chanBtn.getAttribute('data-p5m-chan');
+      const cIdx = chanBtn.getAttribute('data-p5m-cidx');
+      if (cIdx !== null) {
+        panel.querySelectorAll('.p5m-chan-row').forEach((r, idx) => r.classList.toggle('is-sel', idx === Number(cIdx)));
+      }
+      if (targetTab === 'skins') {
+        skinBtn?.click();
+      } else if (targetTab) {
+        setScene(targetTab);
+      }
+      return;
+    }
+
+    const toolBtn = e.target?.closest('[data-p5m-tool]');
+    if (toolBtn) {
+      e.stopPropagation();
+      const t = toolBtn.getAttribute('data-p5m-tool');
+      if (t === 'pick') nativePickBtn?.click();
+      else if (t === 'analyze') nativeAnalyzeBtn?.click();
+      else if (t === 'reanalyze') nativeReanalyzeBtn?.click();
+      else if (t === 'bindlib') nativeBindLibBtn?.click();
+      else if (t === 'inst') nativeInstBtn?.click();
+      else if (t === 'autopause') nativeAutopauseBtn?.click();
+      else if (t === 'mute') nativeMuteBtn?.click();
+      return;
+    }
+
+    const kSeekRow = e.target?.closest('.p5m-krow[data-seek-sec]');
+    if (kSeekRow) {
+      e.stopPropagation();
+      const sec = Number(kSeekRow.getAttribute('data-seek-sec'));
+      const dur = getEffectiveDuration();
+      if (Number.isFinite(sec) && sec >= 0 && dur > 0) {
+        seekRatio(Math.min(1, Math.max(0, (sec + 0.02) / dur)));
+      }
+      return;
+    }
+
+    const actBtn = e.target?.closest('[data-p5m-act]');
+    if (actBtn) {
+      e.stopPropagation();
+      const act = actBtn.getAttribute('data-p5m-act');
+      if (act === 'unlock') {
+        setScene('main');
+      } else if (act === 'brand') {
+        setScene(currentScene === 'main' ? 'start' : 'main');
+      } else if (act === 'nav-back') {
+        setScene(currentScene === 'main' ? 'start' : 'main');
+      } else if (act === 'close') {
+        if (nativeCloseBtn) nativeCloseBtn.click();
+        else panel.classList.remove('open');
+      } else if (act === 'lrc-mode') {
+        setLyricViewMode(lyricViewMode === 'full' ? 'ballistic' : 'full');
+        syncMobileSceneChrome();
+      } else if (act === 'dm-go') {
+        const t = actBtn.getAttribute('data-target-tab') || 'player';
+        if (t === 'skins') skinBtn?.click();
+        else setScene(t);
+      } else if (act === 'play') {
+        if (!state.file && !state.timeline) nativePickBtn?.click();
+        else togglePlayPause();
+      } else if (act === 'back10') {
+        const dur = getEffectiveDuration();
+        if (dur > 0) seekRatio(Math.min(1, Math.max(0, (getCurrentPlaybackSec() - 10) / dur)));
+      } else if (act === 'fwd10') {
+        const dur = getEffectiveDuration();
+        if (dur > 0) seekRatio(Math.min(1, Math.max(0, (getCurrentPlaybackSec() + 10) / dur)));
+      } else if (act === 'valve') {
+        const curMode = state.config?.mode || 'focus';
+        const nextMode = VALVE_ORDER[(VALVE_ORDER.indexOf(curMode) + 1) % VALVE_ORDER.length];
+        panel.querySelector(`.st-music-sounddeck-action-bar [data-mode="${nextMode}"]`)?.click();
+      } else if (act === 'tools') {
+        p5mToolsOpen = !p5mToolsOpen;
+        if (p5mToolsDrawer) p5mToolsDrawer.hidden = !p5mToolsOpen;
+        if (p5mToolsBtn) p5mToolsBtn.textContent = p5mToolsOpen ? '收起▴' : '装填▾';
+      } else if (act === 'toggle-cast-picker') {
+        p5mPickerOpen = !p5mPickerOpen;
+        if (p5mCastPicker) p5mCastPicker.hidden = !p5mPickerOpen;
+      } else if (act === 'cover') {
+        nativeArtBox?.click();
+      } else if (act === 'edit-title') {
+        nativeSongName?.click();
+      }
+    }
+  }, { signal });
+
+  // Touch-draggable progress bars on Mobile SNS Docks
+  panel.querySelectorAll('[data-p5m-seek]').forEach((bar) => {
+    let seeking = false;
+    const applySeek = (ev) => {
+      const r = bar.getBoundingClientRect();
+      if (r.width <= 4 || getEffectiveDuration() <= 0) return;
+      const ratio = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+      seekRatio(ratio);
+    };
+    bar.addEventListener('pointerdown', (e) => {
+      if (!isActive() || (e.button !== undefined && e.button !== 0)) return;
+      e.stopPropagation();
+      seeking = true;
+      try { bar.setPointerCapture(e.pointerId); } catch {}
+      applySeek(e);
+    }, { signal });
+    bar.addEventListener('pointermove', (e) => {
+      if (!seeking) return;
+      e.preventDefault();
+      applySeek(e);
+    }, { signal });
+    const stopSeek = (e) => {
+      if (!seeking) return;
+      seeking = false;
+      try { bar.releasePointerCapture(e.pointerId); } catch {}
+    };
+    bar.addEventListener('pointerup', stopSeek, { signal });
+    bar.addEventListener('pointercancel', stopSeek, { signal });
+  });
+
+  // Touch-draggable volume rail in Mobile SNS tools drawer
+  if (p5mVolRail) {
+    let draggingMVol = false;
+    const applyMVol = (ev) => {
+      if (typeof setVolumeRatio !== 'function') return;
+      const r = p5mVolRail.getBoundingClientRect();
+      if (r.width <= 4) return;
+      setVolumeRatio(Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)));
+    };
+    p5mVolRail.addEventListener('pointerdown', (e) => {
+      if (!isActive() || (e.button !== undefined && e.button !== 0)) return;
+      e.stopPropagation();
+      draggingMVol = true;
+      try { p5mVolRail.setPointerCapture(e.pointerId); } catch {}
+      applyMVol(e);
+    }, { signal });
+    p5mVolRail.addEventListener('pointermove', (e) => {
+      if (!draggingMVol) return;
+      e.preventDefault();
+      applyMVol(e);
+    }, { signal });
+    const stopMVol = (e) => {
+      if (!draggingMVol) return;
+      draggingMVol = false;
+      try { p5mVolRail.releasePointerCapture(e.pointerId); } catch {}
+    };
+    p5mVolRail.addEventListener('pointerup', stopMVol, { signal });
+    p5mVolRail.addEventListener('pointercancel', stopMVol, { signal });
   }
 
   panel.dataset.p5Equip = 'pre';
@@ -1530,7 +2332,10 @@ export function mountP5R({
         if (curBlk) curBlk.scrollIntoView({ block: 'center', behavior: 'smooth' });
       });
     } else {
-      if (lastSyncSnapshot) renderBallisticFrame(getCurrentPlaybackSec(), lastSyncSnapshot, true);
+      if (lastSyncSnapshot) {
+        renderBallisticFrame(getCurrentPlaybackSec(), lastSyncSnapshot, true);
+        renderMobileKaraokeFrame(getCurrentPlaybackSec(), lastSyncSnapshot, true);
+      }
       scheduleBallisticRaf();
     }
   }
@@ -1829,7 +2634,7 @@ export function mountP5R({
       }
       if (state.activeTab !== targetScene) switchTab(targetScene);
     }
-    if (!sheet || !sheet.complete || !sheet.naturalWidth || reduced.matches) {
+    if (isMobileSns() || !sheet || !sheet.complete || !sheet.naturalWidth || reduced.matches) {
       setScene(targetScene);
       return;
     }
@@ -1880,7 +2685,7 @@ export function mountP5R({
   function playEquipPoseTransition(reverseToPre) {
     if (trBusy) stopTransition();
     const sheet = trSheets.get('tr_equip_play');
-    if (!sheet || !sheet.complete || !sheet.naturalWidth || reduced.matches || !panel.classList.contains('open')) {
+    if (isMobileSns() || !sheet || !sheet.complete || !sheet.naturalWidth || reduced.matches || !panel.classList.contains('open')) {
       applyPlayerPlateImmediate();
       return;
     }
@@ -2757,6 +3562,11 @@ export function mountP5R({
       updateEdgeLaserBlade(liveSec, liveDur);
       if (lyricViewMode !== 'full' && lastSyncSnapshot) {
         renderBallisticFrame(liveSec, lastSyncSnapshot, false);
+        renderMobileKaraokeFrame(liveSec, lastSyncSnapshot, false);
+      }
+      if (liveDur > 0 && p5mPlayProg) {
+        p5mPlayProg.style.width = `${Math.min(100, Math.max(0, (liveSec / liveDur) * 100)).toFixed(1)}%`;
+        if (p5mPlayTime) p5mPlayTime.textContent = `${formatTime(liveSec)} / ${formatTime(liveDur)}`;
       }
     }
     if (fwActor.classList.contains('is-flipped') && !toggleBtn.classList.contains('is-docked') && lastSyncSnapshot) {
@@ -2787,6 +3597,7 @@ export function mountP5R({
     if (fwPlayBtn) fwPlayBtn.classList.toggle('is-playing', Boolean(playing));
 
     syncEquipSashMirrors(s);
+    syncMobileSnsMirrors(s);
 
     if (p5SyncBadge) {
       const hdrTxt = (nativeHdrRight && nativeHdrRight.textContent.trim()) || MODE_LABELS[mode] || '聚焦聆听';
@@ -2821,6 +3632,7 @@ export function mountP5R({
     if (lyricKey !== lastBallisticKey) {
       lastBallisticKey = lyricKey;
       lastBallisticActiveIdx = -2;
+      lastMobileCueIdx = -99;
       lastFwCueKey = '';
       const built = buildBallisticCueList(timeline, cur, mode);
       ballisticCues = built.cues;
@@ -2829,6 +3641,7 @@ export function mountP5R({
 
     if (currentScene === 'player' && lyricViewMode !== 'full') {
       renderBallisticFrame(cur, s, false);
+      renderMobileKaraokeFrame(cur, s, false);
     }
     renderFwRansomFrame(cur, s, false);
     if (equipPlaying) scheduleBallisticRaf();
@@ -2839,6 +3652,7 @@ export function mountP5R({
     if (currentScene !== 'start' && currentScene !== 'main' && SUB_PLATES[targetTab] && currentScene !== targetTab) {
       currentScene = targetTab;
       panel.dataset.p5Scene = targetTab;
+      syncMobileSceneChrome();
       if (targetTab === 'player') {
         applyPlayerPlateImmediate();
         scheduleBallisticRaf();
