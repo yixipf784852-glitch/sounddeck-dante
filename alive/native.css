@@ -327,3 +327,6 @@
 #st-music-sounddeck-toggle[data-theme=alive1000]:not(.is-docked) .al-small:not([data-m01-ready])[data-mini-live] button,
 #st-music-sounddeck-toggle[data-theme=alive1000]:not(.is-docked).playing .al-small:not([data-m01-ready]) button{animation:al-mini-float 3.8s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){#st-music-sounddeck-panel[data-theme=alive1000] .al-main{transition:none!important}#st-music-sounddeck-panel[data-theme=alive1000] :is(.al-paper-grain,.al-wipe-curtain,.al-ink-strokes i){animation:none!important}#st-music-sounddeck-panel[data-theme=alive1000] .al-bg-slot{transform:scale(1.02)!important;transition:none!important}#st-music-sounddeck-toggle[data-theme=alive1000] .al-small button{animation:none!important}}
+
+#st-music-sounddeck-archive{z-index:2147483600!important}
+#st-music-sounddeck-archive input[type="search"]{background:#ffffff!important;color:#262536!important;-webkit-text-fill-color:#262536!important;border:1px solid #9c9ab0!important;color-scheme:light!important}

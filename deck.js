@@ -1,7 +1,7 @@
 // SoundDeck — 音律解析
 
 import { mountPoorPoor, phoneShell, poorPoorEntry } from './poorpoor/theme.js';
-import { mountP5R, callingCardShell, p5rEntry } from './p5r/theme.js?v=15';
+import { mountP5R, callingCardShell, p5rEntry } from './p5r/theme.js?v=18';
 import {setupTitles} from './reading.js';
 import { hashLyricsText, timelineHasAnyLyrics, parseWorldbookLyrics, layoutLyricsIntoSegments, buildTextOnlyLyricAlignPrompt, parseTextOnlyLyricAlignResponse } from './wb-lyrics-sync.js';
 import {attachLetter} from './letter.js';
@@ -7520,10 +7520,15 @@ function mountArchive(){
       totTimeEl.textContent = formatTime(dur);
 
       const playing = Boolean(state.file && audioEl.src && !audioEl.paused && !audioEl.ended);
-      playBtn.innerHTML = playing ? ICONS.pause : ICONS.play;
-      playBtn.classList.toggle('playing', playing);
-      toggleBtn.classList.toggle('playing', playing);
-      if (state.config.theme === 'haraguchi') {
+      const curTheme = state.config.theme;
+      const playFlag = playing ? '1' : '0';
+      if (playBtn.dataset.sdPlay !== playFlag) {
+        playBtn.dataset.sdPlay = playFlag;
+        playBtn.innerHTML = playing ? ICONS.pause : ICONS.play;
+      }
+      if (playBtn.classList.contains('playing') !== playing) playBtn.classList.toggle('playing', playing);
+      if (toggleBtn.classList.contains('playing') !== playing) toggleBtn.classList.toggle('playing', playing);
+      if (curTheme === 'haraguchi') {
         const label = playing ? 'PLAY' : audioEl.ended && state.file ? 'END' : state.file ? (cur > 0 ? 'PAUSE' : 'READY') : state.timeline ? 'SYNC' : 'STANDBY';
         if (hsLamp) hsLamp.textContent = label;
         const pose = playing?'play':label==='PAUSE'?'pause':label==='END'?'end':'idle';
@@ -7538,27 +7543,31 @@ function mountArchive(){
         progressWrap.setAttribute('aria-valuetext', formatTime(cur) + ' / ' + formatTime(dur));
         volYoru.setAttribute('aria-valuenow', String(Math.round((audioEl.muted ? 0 : audioEl.volume) * 100)));
         volYoru.setAttribute('aria-valuetext', audioEl.muted ? '静音' : Math.round(audioEl.volume * 100) + '%');
+      } else if (curTheme === 'pinocchiop') {
+        const radioClock = toggleBtn.querySelector('.pnp-clock');
+        if (radioClock) radioClock.textContent = (playing ? 'ON AIR' : state.file ? 'PAUSE' : 'STANDBY') + '  /  ' + formatTime(cur);
+        toggleBtn.style.setProperty('--pnp-done', pct + '%');
+        if (panel.classList.contains('pnp-live') !== playing) panel.classList.toggle('pnp-live', playing);
+        if (toggleBtn.classList.contains('pnp-live') !== playing) toggleBtn.classList.toggle('pnp-live', playing);
+      } else if (curTheme === 'kaidenwa') {
+        const kdwClock = toggleBtn.querySelector('.kdw-clock');
+        if (kdwClock) kdwClock.textContent = (playing ? 'ON LINE' : state.file ? 'HOLD' : 'STANDBY') + '  /  ' + formatTime(cur);
+        toggleBtn.style.setProperty('--kdw-done', pct + '%');
+        if (panel.classList.contains('kdw-live') !== playing) panel.classList.toggle('kdw-live', playing);
+        if (toggleBtn.classList.contains('kdw-live') !== playing) toggleBtn.classList.toggle('kdw-live', playing);
+      } else if (curTheme === 'macaron') {
+        const mcrClock = toggleBtn.querySelector('.mcr-clock');
+        if (mcrClock) mcrClock.textContent = (playing ? 'ON AIR' : state.file ? 'HOLD' : 'STANDBY') + '  /  ' + formatTime(cur);
+        toggleBtn.style.setProperty('--mcr-done', pct + '%');
+        if (panel.classList.contains('mcr-live') !== playing) panel.classList.toggle('mcr-live', playing);
+        if (toggleBtn.classList.contains('mcr-live') !== playing) toggleBtn.classList.toggle('mcr-live', playing);
+      } else if (curTheme === 'devil') {
+        const dvlClock = toggleBtn.querySelector('.dvl-clock');
+        if (dvlClock) dvlClock.textContent = formatTime(cur);
+        toggleBtn.style.setProperty('--dvl-done', pct + '%');
+        if (panel.classList.contains('dvl-live') !== playing) panel.classList.toggle('dvl-live', playing);
+        if (toggleBtn.classList.contains('dvl-live') !== playing) toggleBtn.classList.toggle('dvl-live', playing);
       }
-      const radioClock = toggleBtn.querySelector('.pnp-clock');
-      if (radioClock) radioClock.textContent = (playing ? 'ON AIR' : state.file ? 'PAUSE' : 'STANDBY') + '  /  ' + formatTime(cur);
-      toggleBtn.style.setProperty('--pnp-done', pct + '%');
-      panel.classList.toggle('pnp-live', playing);
-      toggleBtn.classList.toggle('pnp-live', playing);
-      const kdwClock = toggleBtn.querySelector('.kdw-clock');
-      if (kdwClock) kdwClock.textContent = (playing ? 'ON LINE' : state.file ? 'HOLD' : 'STANDBY') + '  /  ' + formatTime(cur);
-      toggleBtn.style.setProperty('--kdw-done', pct + '%');
-      panel.classList.toggle('kdw-live', playing);
-      toggleBtn.classList.toggle('kdw-live', playing);
-      const mcrClock = toggleBtn.querySelector('.mcr-clock');
-      if (mcrClock) mcrClock.textContent = (playing ? 'ON AIR' : state.file ? 'HOLD' : 'STANDBY') + '  /  ' + formatTime(cur);
-      toggleBtn.style.setProperty('--mcr-done', pct + '%');
-      panel.classList.toggle('mcr-live', playing);
-      toggleBtn.classList.toggle('mcr-live', playing);
-      const dvlClock = toggleBtn.querySelector('.dvl-clock');
-      if (dvlClock) dvlClock.textContent = formatTime(cur);
-      toggleBtn.style.setProperty('--dvl-done', pct + '%');
-      panel.classList.toggle('dvl-live', playing);
-      toggleBtn.classList.toggle('dvl-live', playing);
       if (state.config.theme === 'poorpoor' && ppApp) {
         const timeline = state.chatDetached ? null : state.timeline;
         const {seg, index} = timeline ? getActiveSegmentInfo(timeline, cur) : {};
@@ -7582,32 +7591,43 @@ function mountArchive(){
           coverUrl: state.coverUrl || state.coverDataUrl || '',
         });
       }
-      fwPlayBtns.forEach((btn) => {
-        if (btn.id === `${PLUGIN_ID}-fw-ado-play` || btn.id === `${PLUGIN_ID}-fw-ztmy-play`) return;
-        btn.innerHTML = playing ? ICONS.pause : ICONS.play;
-      });
-      if (fwYoruSub) fwYoruSub.textContent = playing ? '奏鳴中' : '夏の手帖';
-      if (fwZtmyTime) fwZtmyTime.textContent = formatTime(cur);
-      if (fwZtmyPlayIco) fwZtmyPlayIco.innerHTML = playing ? ICONS.pause : ICONS.play;
-      if (fwZtmyPlayTxt) fwZtmyPlayTxt.textContent = playing ? '暂停' : '播放';
-      if (fwAdoState) fwAdoState.textContent = playing ? 'ON AIR' : state.timeline ? 'PAUSED' : 'STANDBY';
-      if (fwAdoSub) fwAdoSub.textContent = `${formatTime(cur)} · SOUNDDECK`;
-      if (fwAdoPlayIco) fwAdoPlayIco.innerHTML = playing ? ICONS.pause : ICONS.play;
-      if (fwAdoPlayTxt) fwAdoPlayTxt.textContent = playing ? '暂停' : '播放';
-      if (fwMikuSub) {
-        fwMikuSub.textContent = playing
-          ? `PLAYING · ${formatTime(cur)}`
-          : state.timeline
-            ? `PAUSED · ${formatTime(cur)}`
-            : '01 MIKU · STANDBY';
-      }
-      if (mikuSegs) {
-        const blocks = mikuSegs.querySelectorAll(`.${PLUGIN_ID}-miku-seg`);
-        const curBlock = dur > 0 ? Math.min(blocks.length - 1, Math.floor((pct / 100) * blocks.length)) : -1;
-        blocks.forEach((b, idx) => {
-          b.classList.toggle('done', dur > 0 && idx < curBlock);
-          b.classList.toggle('cur', dur > 0 && (idx === curBlock || (pct >= 99.5 && idx === blocks.length - 1)));
+      if (curTheme !== 'p5r' && curTheme !== 'poorpoor' && curTheme !== 'alive1000') {
+        fwPlayBtns.forEach((btn) => {
+          if (btn.id === `${PLUGIN_ID}-fw-ado-play` || btn.id === `${PLUGIN_ID}-fw-ztmy-play`) return;
+          if (btn.dataset.sdPlay !== playFlag) {
+            btn.dataset.sdPlay = playFlag;
+            btn.innerHTML = playing ? ICONS.pause : ICONS.play;
+          }
         });
+        if (fwYoruSub) fwYoruSub.textContent = playing ? '奏鳴中' : '夏の手帖';
+        if (fwZtmyTime) fwZtmyTime.textContent = formatTime(cur);
+        if (fwZtmyPlayIco && fwZtmyPlayIco.dataset.sdPlay !== playFlag) {
+          fwZtmyPlayIco.dataset.sdPlay = playFlag;
+          fwZtmyPlayIco.innerHTML = playing ? ICONS.pause : ICONS.play;
+        }
+        if (fwZtmyPlayTxt) fwZtmyPlayTxt.textContent = playing ? '暂停' : '播放';
+        if (fwAdoState) fwAdoState.textContent = playing ? 'ON AIR' : state.timeline ? 'PAUSED' : 'STANDBY';
+        if (fwAdoSub) fwAdoSub.textContent = `${formatTime(cur)} · SOUNDDECK`;
+        if (fwAdoPlayIco && fwAdoPlayIco.dataset.sdPlay !== playFlag) {
+          fwAdoPlayIco.dataset.sdPlay = playFlag;
+          fwAdoPlayIco.innerHTML = playing ? ICONS.pause : ICONS.play;
+        }
+        if (fwAdoPlayTxt) fwAdoPlayTxt.textContent = playing ? '暂停' : '播放';
+        if (fwMikuSub) {
+          fwMikuSub.textContent = playing
+            ? `PLAYING · ${formatTime(cur)}`
+            : state.timeline
+              ? `PAUSED · ${formatTime(cur)}`
+              : '01 MIKU · STANDBY';
+        }
+        if (mikuSegs && curTheme === 'miku') {
+          const blocks = mikuSegs.querySelectorAll(`.${PLUGIN_ID}-miku-seg`);
+          const curBlock = dur > 0 ? Math.min(blocks.length - 1, Math.floor((pct / 100) * blocks.length)) : -1;
+          blocks.forEach((b, idx) => {
+            b.classList.toggle('done', dur > 0 && idx < curBlock);
+            b.classList.toggle('cur', dur > 0 && (idx === curBlock || (pct >= 99.5 && idx === blocks.length - 1)));
+          });
+        }
       }
       syncMikuPetLoop();
       waveEl.classList.toggle('playing', playing);

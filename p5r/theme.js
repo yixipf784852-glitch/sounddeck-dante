@@ -1,4 +1,4 @@
-const asset = (name) => new URL(name.includes('?') ? name : `${name}?v=15`, import.meta.url).href;
+const asset = (name) => new URL(name.includes('?') ? name : `${name}?v=18`, import.meta.url).href;
 
 export const p5rEntry = {
   no: '12',
@@ -14,40 +14,21 @@ export const p5rEntry = {
   bgPos: '38% center',
 };
 
-const RINGS_SVG = `<svg class="p5fw-rings-svg" viewBox="-150 -90 300 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <rect x="-150" y="-90" width="300" height="180" fill="#08080b"/>
-  <g class="p5fw-rings-grp">
-    <path class="p5fw-ring p5fw-rk12" d="M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z" fill="#08080b"/>
-    <path class="p5fw-ring p5fw-rk11" d="M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z" fill="#dc0414"/>
-    <path class="p5fw-ring p5fw-rk10" d="M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z" fill="#08080b"/>
-    <path class="p5fw-ring p5fw-rk9" d="M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z" fill="#dc0414"/>
-    <path class="p5fw-ring p5fw-rk8" d="M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z" fill="#08080b"/>
-    <path class="p5fw-ring p5fw-rk7" d="M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z" fill="#dc0414"/>
-    <path class="p5fw-ring p5fw-rk6" d="M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z" fill="#08080b"/>
-    <path class="p5fw-ring p5fw-rk5" d="M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z" fill="#dc0414"/>
-    <path class="p5fw-ring p5fw-rk4" d="M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z" fill="#08080b"/>
-    <path class="p5fw-ring p5fw-rk3" d="M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z" fill="#dc0414"/>
-    <path class="p5fw-ring p5fw-rk2" d="M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z" fill="#08080b"/>
-    <path class="p5fw-ring p5fw-rk1" d="M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z" fill="#dc0414"/>
-    <path class="p5fw-ring p5fw-rk0" d="M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z" fill="#08080b"/>
-    <path class="p5fw-ring p5fw-rkm1" d="M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z" fill="#dc0414"/>
-  </g>
-  <g class="p5fw-ink-specks" fill="#07070a" opacity="0.58">
-    <circle cx="-116" cy="54" r="2.1"/>
-    <circle cx="-111" cy="58" r="1.1"/>
-    <circle cx="-122" cy="-52" r="1.6"/>
-    <circle cx="118" cy="-56" r="1.9"/>
-    <circle cx="124" cy="-51" r="1.0"/>
-  </g>
-</svg>`;
+const RING_PATH_D = 'M105.6,0.0L105.2,10.4L103.8,20.6L101.2,30.7L97.6,40.4L93.0,49.7L87.4,58.4L81.0,66.4L73.7,73.7L65.8,80.2L57.3,85.8L48.3,90.4L39.0,94.2L29.4,97.0L19.7,98.9L9.8,99.9L0.0,100.0L-9.8,99.2L-19.4,97.6L-28.8,95.1L-38.0,91.8L-46.8,87.6L-55.2,82.6L-63.0,76.8L-70.2,70.2L-76.7,63.0L-82.4,55.1L-87.2,46.6L-91.1,37.7L-93.9,28.5L-95.8,19.1L-96.6,9.5L-96.5,0.0L-95.4,-9.4L-93.4,-18.6L-90.6,-27.5L-87.0,-36.0L-82.7,-44.2L-77.7,-51.9L-72.1,-59.2L-66.0,-66.0L-59.3,-72.3L-52.1,-78.0L-44.5,-83.2L-36.3,-87.7L-27.7,-91.4L-18.8,-94.5L-9.5,-96.6L-0.0,-97.9L9.7,-98.2L19.4,-97.6L29.1,-95.9L38.6,-93.2L47.9,-89.5L56.7,-84.9L65.1,-79.3L72.9,-72.9L80.0,-65.7L86.4,-57.7L92.0,-49.2L96.7,-40.0L100.4,-30.5L103.2,-20.5L104.9,-10.3Z';
+
+const RING_INK_SPECKS = [
+  [-116, 54, 2.1],
+  [-111, 58, 1.1],
+  [-122, -52, 1.6],
+  [118, -56, 1.9],
+  [124, -51, 1.0],
+];
 
 export const callingCardShell = `<div class="st-music-sounddeck-fw-shell p5fw-shell" id="st-music-sounddeck-fw-p5r">
   <div class="p5fw-tilt-rig">
     <div class="p5fw-actor" title="单击展开 / 收起主界面 · 双击翻转怪盗预告信与歌词 · 按住拖动位置">
-      <div class="p5fw-jagged-w" aria-hidden="true"></div>
-      <div class="p5fw-jagged-b" aria-hidden="true"></div>
       <div class="p5fw-body">
-        ${RINGS_SVG}
+        <canvas class="p5fw-rings-cvs" width="600" height="360" aria-hidden="true"></canvas>
         <div class="p5fw-face p5fw-face-back">
           <img class="p5fw-emblem-img" alt="Phantom Thieves" draggable="false" />
         </div>
@@ -144,22 +125,23 @@ const SNS_CAST = [
   { idx: 17, id: 'mishima',  code: 'ADMIN',   cn: '三岛由辉',   col: 1, row: 4, sw: 'c', tab: 'library',  line: '怪盗频道的曲目热度正在持续上升中！！' },
   { idx: 18, id: 'iwai',     code: 'GUNSHOP', cn: '岩井宗久',   col: 2, row: 4, sw: 'y', tab: 'library',  line: '挑首趁手的曲子带上吧，就像挑把好家伙一样。' },
   { idx: 19, id: 'hat',      code: 'PHANTOM', cn: '怪盗团徽标', col: 3, row: 4, sw: 'w', tab: 'start',    line: 'TAKE YOUR HEART · 心の怪盗団全员通讯在线。' },
+  { idx: 20, id: 'lavenza',  code: 'LAVENZA', cn: '拉雯妲',     col: 0, row: 5, sw: 'c', tab: 'settings', line: '天鹅绒房间的音律契约已缔结，愿旋律指引您的前路，Trickster。' },
 ];
 
-const SNS_ROSTER_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+const SNS_ROSTER_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 9, 20, 11, 12, 10, 13, 14, 15, 16, 17, 18, 8];
 
 const SNS_MAIN_CHANNELS = [
-  { no: '01', tab: 'player',   title: '舞台 · 群聊同步歌词', desc: '19人轮唱对话流卡拉OK与音律装填', host: 1,  co: [2, 3, 8] },
+  { no: '01', tab: 'player',   title: '舞台 · 群聊同步歌词', desc: '20人轮唱对话流卡拉OK与音律装填', host: 1,  co: [2, 3, 5] },
   { no: '02', tab: 'library',  title: '曲库 · 卢布朗档案室', desc: '本地音频槽位、歌手筛选与解析备份', host: 6,  co: [10, 17, 18] },
   { no: '03', tab: 'lore',     title: '世界书 · 心象词轨注入', desc: '绑定酒馆世界书条目与提示词同步', host: 4,  co: [7, 13, 16] },
-  { no: '04', tab: 'settings', title: '副 API · 天鹅绒接口', desc: '多模态解析模型、载荷格式与深度', host: 5,  co: [11, 12, 8] },
+  { no: '04', tab: 'settings', title: '副 API · 天鹅绒接口', desc: '多模态解析模型、载荷格式与深度', host: 20, co: [5, 11, 12] },
   { no: '05', tab: 'skins',    title: '换肤 · 怪盗变装画廊', desc: '打开全画幅展台 · 切换 12 套主题', host: 9,  co: [14, 15, 19] },
 ];
 
 function snsAvStyle(charIdx) {
   const c = SNS_CAST[charIdx] || SNS_CAST[0];
   const px = (c.col * 100 / 3).toFixed(2);
-  const py = (c.row * 100 / 4).toFixed(2);
+  const py = (c.row * 100 / 5).toFixed(2);
   return `background-position:${px}% ${py}%;`;
 }
 
@@ -243,7 +225,7 @@ export function mountP5R({
 
   const link = hostDoc.createElement('link');
   link.rel = 'stylesheet';
-  link.href = asset('skin.css?v=15');
+  link.href = asset('skin.css?v=18');
   link.addEventListener('load', () => {
     if (isActive()) restore();
   }, { signal });
@@ -360,20 +342,13 @@ export function mountP5R({
   panel.insertAdjacentHTML('afterbegin', stageHtml);
 
   const mobileSnsHtml = `
-    <div class="p5-only p5m-only p5m-sns-backdrop" aria-hidden="true">
-      <i class="p5m-sakura s1"></i>
-      <i class="p5m-sakura s2"></i>
-      <i class="p5m-sakura s3"></i>
-      <svg class="p5m-zig-bg" viewBox="0 0 360 720" preserveAspectRatio="none">
-        <polyline points="42,58 64,142 36,232 66,324 38,418 62,512 40,614" fill="none" stroke="#060609" stroke-width="12" stroke-linejoin="miter" />
-      </svg>
-    </div>
+    <div class="p5-only p5m-only p5m-sns-backdrop" aria-hidden="true"></div>
 
     <div class="p5-only p5m-only p5m-topbar">
       <button type="button" class="p5m-sns-brand" data-p5m-act="brand" title="返回 SNS 怪盗主群 / 锁屏">
         <img class="p5m-sns-logo-img" alt="SNS" draggable="false" />
       </button>
-      <div class="p5m-top-chan" data-p5m="chan-badge">怪盗全员 (19)</div>
+      <div class="p5m-top-chan" data-p5m="chan-badge">怪盗全员 (20)</div>
       <div class="p5m-top-actions">
         <button type="button" class="p5m-tbtn is-lrc" data-p5m-act="lrc-mode" title="切换 SNS 对话歌词 / 全篇聊天记录">
           <span data-p5m="lrc-mode-txt">✦ 全屏词</span>
@@ -383,42 +358,50 @@ export function mountP5R({
       </div>
     </div>
 
-    <!-- MOBILE SCENE: START (Lockscreen Group Alert with Multi-Character Cascade) -->
+    <!-- MOBILE SCENE: START (Lockscreen Authentic 1-Speaker-Per-Bubble SNS Feed · Zero Shared Bubbles · No Akechi) -->
     <div class="p5-only p5m-only p5m-scene-start">
       <div class="p5m-lock-stream">
+        <svg class="p5m-thread-svg" viewBox="0 0 340 420" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="24,26 20,104 25,182 19,260 23,336 316,392" fill="none" stroke="#060609" stroke-width="20" stroke-linejoin="miter" stroke-linecap="square" />
+        </svg>
         <div class="p5m-lock-row">
           <span class="p5m-av sw-y is-lg"><img class="p5m-trio-img" alt="怪盗团群聊" draggable="false" /></span>
           <div class="p5m-bub">
-            <div class="p5m-bub-hd"><span>PHANTOM THIEVES · 全员群 (19)</span><b class="p5m-new-tag">NEW 99+</b></div>
-            <div class="p5m-bub-tx">怪盗团 10 人与卢布朗、天鹅绒等 9 位协力者已全员接入通讯！</div>
+            <div class="p5m-bub-hd"><span>PHANTOM THIEVES · 怪盗频段</span><b class="p5m-new-tag">NEW 99+</b></div>
+            <div class="p5m-bub-tx">心の怪盗団与卢布朗、天鹅绒房间协力者已接入通讯！</div>
           </div>
         </div>
 
         <div class="p5m-lock-row">
           ${renderSnsAv(2)}
           <div class="p5m-bub">
-            <div class="p5m-bub-hd"><span>SKULL · 坂本龙司</span><span>PANTHER · 杏</span></div>
-            <div class="p5m-bub-tx">「喂莲！音响和殿堂路线全搞定了，今天先放哪首曲子？！」</div>
+            <div class="p5m-bub-hd"><span>SKULL · 坂本龙司</span><span class="p5m-lock-meta">STAGE</span></div>
+            <div class="p5m-bub-tx">「喂莲！舞台音响全搞定了，今天先放哪首曲子？！」</div>
           </div>
-          ${renderSnsAv(3, 'is-sm')}
         </div>
 
         <div class="p5m-lock-row">
           ${renderSnsAv(6)}
           <div class="p5m-bub">
-            <div class="p5m-bub-hd"><span>NAVI · 佐仓双叶</span><span>FOX · 祐介</span></div>
-            <div class="p5m-bub-tx">「曲库雷达、世界书词轨和天鹅绒接口同步完毕，随时可以潜入！」</div>
+            <div class="p5m-bub-hd"><span>NAVI · 佐仓双叶</span><span class="p5m-lock-meta">RADAR</span></div>
+            <div class="p5m-bub-tx">「曲库档案和世界书词轨雷达已同步完毕，随时潜入！」</div>
           </div>
-          ${renderSnsAv(4, 'is-sm')}
         </div>
 
         <div class="p5m-lock-row">
           ${renderSnsAv(9)}
           <div class="p5m-bub">
-            <div class="p5m-bub-hd"><span>VIOLET · 芳泽霞</span><span>CROW · 明智</span></div>
-            <div class="p5m-bub-tx">「前辈，12 套换肤装束与战术监听也都准备妥当了！」</div>
+            <div class="p5m-bub-hd"><span>VIOLET · 芳泽霞</span><span class="p5m-lock-meta">STYLE</span></div>
+            <div class="p5m-bub-tx">「前辈！12 套换肤装束也已经整理妥当了！」</div>
           </div>
-          ${renderSnsAv(8, 'is-sm')}
+        </div>
+
+        <div class="p5m-lock-row">
+          ${renderSnsAv(20)}
+          <div class="p5m-bub">
+            <div class="p5m-bub-hd"><span>LAVENZA · 拉雯妲</span><span class="p5m-lock-meta">VELVET</span></div>
+            <div class="p5m-bub-tx">「天鹅绒房间的音律契约已缔结，愿旋律指引您的前路。」</div>
+          </div>
         </div>
 
         <div class="p5m-lock-row is-me">
@@ -432,7 +415,7 @@ export function mountP5R({
 
       <div class="p5m-lock-foot">
         <div class="p5m-lock-mini-cast" aria-hidden="true">
-          ${[1, 5, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18].map((idx) => renderSnsAv(idx, 'is-xs')).join('')}
+          ${[1, 3, 4, 5, 7, 10, 11, 12, 13, 14, 15, 16].map((idx) => renderSnsAv(idx, 'is-xs')).join('')}
         </div>
         <button type="button" class="p5m-unlock-btn" data-p5m-act="unlock">✦ 解锁 SNS · 进入怪盗全员终端</button>
       </div>
@@ -458,7 +441,7 @@ export function mountP5R({
         <div class="p5m-dm-bar">
           <div class="p5m-dm-av" data-p5m="dm-av">${renderSnsAv(0, 'is-sm')}</div>
           <div class="p5m-dm-body">
-            <div class="p5m-dm-who" data-p5m="dm-who">JOKER · 雨宫莲 <small>在线 19/19</small></div>
+            <div class="p5m-dm-who" data-p5m="dm-who">JOKER · 雨宫莲 <small>在线 20/20</small></div>
             <div class="p5m-dm-line" data-p5m="dm-line">目标的心之音轨已锁定，准备同步潜入。</div>
           </div>
           <button type="button" class="p5m-dm-go" data-p5m-act="dm-go" data-p5m="dm-go">去舞台 ▸</button>
@@ -466,6 +449,9 @@ export function mountP5R({
       </div>
 
       <div class="p5m-chan-list">
+        <svg class="p5m-thread-svg" viewBox="0 0 340 340" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="23,30 19,102 25,174 20,246 24,312" fill="none" stroke="#060609" stroke-width="18" stroke-linejoin="miter" stroke-linecap="square" />
+        </svg>
         ${SNS_MAIN_CHANNELS.map((ch, i) => `
           <button type="button" class="p5m-chan-row ${i === 0 ? 'is-sel' : ''}" data-p5m-chan="${ch.tab}" data-p5m-cidx="${i}">
             ${renderSnsAv(ch.host)}
@@ -504,13 +490,13 @@ export function mountP5R({
     <div class="p5-only p5m-only p5m-player-ui">
       <div class="p5m-cast-bar">
         <button type="button" class="p5m-cast-mode-btn" data-p5m-act="toggle-cast-picker" data-p5m="cast-mode-lbl">
-          ✦ 群聊轮唱：全员 19 人 ▾
+          ✦ 群聊轮唱：全员 20 人 ▾
         </button>
         <span class="p5m-sync-chip" data-p5m="valve-chip">聚焦聆听</span>
       </div>
 
       <div class="p5m-cast-picker" data-p5m="cast-picker" hidden>
-        <button type="button" class="p5m-cp-all is-on" data-p5m-pin="-1">全员19人轮唱</button>
+        <button type="button" class="p5m-cp-all is-on" data-p5m-pin="-1">全员20人轮唱</button>
         ${SNS_ROSTER_INDICES.map((cIdx) => `
           <button type="button" class="p5m-cp-av" data-p5m-pin="${cIdx}" title="指定 ${SNS_CAST[cIdx].cn} 主讲">
             ${renderSnsAv(cIdx, 'is-xs')}
@@ -520,6 +506,10 @@ export function mountP5R({
       </div>
 
       <div class="p5m-chat-kar" data-p5m="chat-kar">
+        <div class="p5m-kar-rows">
+          <svg class="p5m-thread-svg" viewBox="0 0 340 220" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points="18,24 23,108 320,196" fill="none" stroke="#060609" stroke-width="18" stroke-linejoin="miter" stroke-linecap="square" />
+          </svg>
         <button type="button" class="p5m-krow is-prev" data-p5m="k-prev-row" title="点击跳回上一句">
           <span data-p5m="k-prev-av">${renderSnsAv(4, 'is-sm')}</span>
           <span class="p5m-bub">
@@ -541,12 +531,14 @@ export function mountP5R({
         </div>
 
         <button type="button" class="p5m-krow is-next is-me" data-p5m="k-next-row" title="点击跳至下一句">
-          <span data-p5m="k-next-av">${renderSnsAv(8, 'is-sm')}</span>
+          <span data-p5m="k-next-av">${renderSnsAv(20, 'is-sm')}</span>
           <span class="p5m-bub">
-            <span class="p5m-bub-hd"><span data-p5m="k-next-who">CROW · 明智吾郎</span><span>NEXT ▷</span></span>
+            <span class="p5m-bub-hd"><span data-p5m="k-next-who">LAVENZA · 拉雯妲</span><span>NEXT ▷</span></span>
             <span class="p5m-bub-tx" data-p5m="k-next-txt">右上角可切换「全屏词」浏览整首聊天记录</span>
           </span>
         </button>
+
+        </div>
 
         <div class="p5m-navi-pill">
           ${renderSnsAv(6, 'is-xs')}
@@ -602,7 +594,7 @@ export function mountP5R({
       <button type="button" class="p5m-snav-btn" data-p5m-chan="player">${renderSnsAv(1, 'is-xs')}<span>舞台</span></button>
       <button type="button" class="p5m-snav-btn" data-p5m-chan="library">${renderSnsAv(6, 'is-xs')}<span>曲库</span></button>
       <button type="button" class="p5m-snav-btn" data-p5m-chan="lore">${renderSnsAv(4, 'is-xs')}<span>世界书</span></button>
-      <button type="button" class="p5m-snav-btn" data-p5m-chan="settings">${renderSnsAv(5, 'is-xs')}<span>副API</span></button>
+      <button type="button" class="p5m-snav-btn" data-p5m-chan="settings">${renderSnsAv(20, 'is-xs')}<span>副API</span></button>
       <button type="button" class="p5m-snav-btn" data-p5m-chan="skins">${renderSnsAv(9, 'is-xs')}<span>换肤</span></button>
     </div>
   `;
@@ -800,9 +792,12 @@ export function mountP5R({
           <div class="p5-lib-hint-txt" data-p5-lib="hint-txt">单击左侧槽位选歌，双击曲目载入播放，Q / E 翻页</div>
         </div>
 
-        <button type="button" class="p5-lib-keycap p5-lib-q" data-p5-page="prev" title="上一页 [Q]" aria-label="上一页"></button>
-        <div class="p5-lib-dots" data-p5-lib="dots"></div>
-        <button type="button" class="p5-lib-keycap p5-lib-e" data-p5-page="next" title="下一页 [E]" aria-label="下一页"></button>
+        <div class="p5-lib-pager-bar is-single" data-p5-lib="pager-bar">
+          <button type="button" class="p5-lib-keycap p5-lib-q" data-p5-page="prev" title="上一页 [Q]" aria-label="上一页"></button>
+          <span class="p5m-only p5-lib-page-readout" data-p5-lib="page-readout">第 1 / 1 页</span>
+          <div class="p5-lib-dots" data-p5-lib="dots"></div>
+          <button type="button" class="p5-lib-keycap p5-lib-e" data-p5-page="next" title="下一页 [E]" aria-label="下一页"></button>
+        </div>
       </div>`
     );
   }
@@ -811,8 +806,10 @@ export function mountP5R({
   if (lorePane) {
     lorePane.insertAdjacentHTML(
       'afterbegin',
-      `<button type="button" class="p5-only p5-lore-tab is-active" data-p5-lore-btn="wb" title="切换到世界书绑定 [Q]">世界书绑定</button>
-       <button type="button" class="p5-only p5-lore-tab" data-p5-lore-btn="prompt" title="切换到注入提示词 [E]">注入提示词</button>`
+      `<nav class="p5-only p5-lore-tabs-bar" aria-label="世界书与提示词切换">
+         <button type="button" class="p5-lore-tab is-active" data-p5-lore-btn="wb" title="切换到世界书绑定 [Q]">世界书绑定</button>
+         <button type="button" class="p5-lore-tab" data-p5-lore-btn="prompt" title="切换到注入提示词 [E]">注入提示词</button>
+       </nav>`
     );
   }
 
@@ -903,6 +900,55 @@ export function mountP5R({
   const fwRansomLine = fwRoot.querySelector('.p5fw-ransom-line');
   const fwRTime = fwRoot.querySelector('.p5fw-rtime');
   const fwPlayBtn = fwRoot.querySelector('[data-p5fw-act="play"]');
+  const fwProgFill = fwRoot.querySelector('.p5fw-prog-fill');
+  const fwRingsCvs = fwRoot.querySelector('.p5fw-rings-cvs');
+  const fwRingsCtx = fwRingsCvs ? fwRingsCvs.getContext('2d') : null;
+  const fwRingPath = (typeof hostWin.Path2D === 'function') ? new hostWin.Path2D(RING_PATH_D) : null;
+  let fwSpecksPath = null;
+  if (typeof hostWin.Path2D === 'function') {
+    fwSpecksPath = new hostWin.Path2D();
+    for (const [sx, sy, sr] of RING_INK_SPECKS) {
+      fwSpecksPath.moveTo(sx + sr, sy);
+      fwSpecksPath.arc(sx, sy, sr, 0, Math.PI * 2);
+    }
+  }
+  let fwRingPhase = 0.28;
+  let fwRingLastTs = 0;
+
+  function drawFwRingsFrame(phase) {
+    if (!fwRingsCtx || !fwRingPath) return;
+    fwRingsCtx.setTransform(2, 0, 0, 2, 300, 180);
+    fwRingsCtx.fillStyle = '#08080b';
+    fwRingsCtx.fillRect(-150, -90, 300, 180);
+    const p2 = ((phase % 1) + 1) % 1 * 2;
+    const stepRad = (68 * Math.PI) / 180;
+    for (let k = 13; k >= -1; k--) {
+      const u = k + p2;
+      if (u <= 0.002) continue;
+      const sc = 0.22 * u;
+      const ang = stepRad * u;
+      const cs = Math.cos(ang) * sc * 2;
+      const sn = Math.sin(ang) * sc * 2;
+      fwRingsCtx.setTransform(cs, sn, -sn, cs, 300, 180);
+      fwRingsCtx.fillStyle = (k & 1) !== 0 ? '#dc0414' : '#08080b';
+      fwRingsCtx.fill(fwRingPath);
+    }
+    if (fwSpecksPath) {
+      fwRingsCtx.setTransform(2, 0, 0, 2, 300, 180);
+      fwRingsCtx.fillStyle = 'rgba(7, 7, 10, 0.58)';
+      fwRingsCtx.fill(fwSpecksPath);
+    }
+  }
+  drawFwRingsFrame(fwRingPhase);
+
+  let lastFwProgRatio = -1;
+  function setFwProgressRatio(ratio) {
+    if (!fwProgFill) return;
+    const clamped = Math.min(1, Math.max(0, Number(ratio) || 0));
+    if (Math.abs(clamped - lastFwProgRatio) < 0.0015) return;
+    lastFwProgRatio = clamped;
+    fwProgFill.style.transform = `scaleX(${clamped.toFixed(4)})`;
+  }
 
   const subPlateImg = panel.querySelector('.p5-stage-root .p5-plate-img');
   const startImg = panel.querySelector('.p5-start-img');
@@ -955,6 +1001,8 @@ export function mountP5R({
   const p5QuotaTxt = panel.querySelector('[data-p5-lib="quota-txt"]');
   const p5QuotaFill = panel.querySelector('[data-p5-lib="quota-fill"]');
   const p5HintTxt = panel.querySelector('[data-p5-lib="hint-txt"]');
+  const p5PagerBar = panel.querySelector('[data-p5-lib="pager-bar"]');
+  const p5PageReadout = panel.querySelector('[data-p5-lib="page-readout"]');
   const p5DotsBox = panel.querySelector('[data-p5-lib="dots"]');
   const p5PrevPageBtn = panel.querySelector('.p5-lib-q');
   const p5NextPageBtn = panel.querySelector('.p5-lib-e');
@@ -1250,7 +1298,10 @@ export function mountP5R({
       p5HintTxt.textContent = '未找到匹配曲目 · 点击搜索行右侧「清空」或切换筛选条件';
       return;
     }
-    p5HintTxt.textContent = `第 ${libSnap.page} / ${libSnap.totalPages} 页（共 ${libSnap.filteredCount} 首）· 单击选歌，双击载入，Q / E 翻页`;
+    const mobHint = (hostWin.innerWidth || hostDoc.documentElement?.clientWidth || 1024) < 768;
+    p5HintTxt.textContent = mobHint
+      ? `第 ${libSnap.page} / ${libSnap.totalPages} 页（共 ${libSnap.filteredCount} 首）· 轻点选歌，再点或点上方 PLAY 载入`
+      : `第 ${libSnap.page} / ${libSnap.totalPages} 页（共 ${libSnap.filteredCount} 首）· 单击选歌，双击载入，Q / E 翻页`;
   }
 
   function syncLibraryNativeMirrors() {
@@ -1354,6 +1405,8 @@ export function mountP5R({
     p5DotsBox.innerHTML = parts.join('');
     if (p5PrevPageBtn) p5PrevPageBtn.disabled = curP <= 1;
     if (p5NextPageBtn) p5NextPageBtn.disabled = curP >= tp;
+    if (p5PagerBar) p5PagerBar.classList.toggle('is-single', tp <= 1);
+    if (p5PageReadout) p5PageReadout.textContent = `第 ${curP} / ${tp} 页`;
   }
 
   function triggerSelectedCardAction(selector) {
@@ -1405,7 +1458,8 @@ export function mountP5R({
       selectedLibHash = hash;
       syncSelectedSlotUI();
       setRightRowFocus(0, false);
-      if (clickedCover && wasSelected) {
+      const mobNow = (hostWin.innerWidth || hostDoc.documentElement?.clientWidth || 1024) < 768;
+      if ((clickedCover || mobNow) && wasSelected) {
         triggerSelectedCardAction('[data-lib-load]');
       }
     }, { signal });
@@ -1801,7 +1855,7 @@ export function mountP5R({
         switchTab(scene);
       }
     }
-    if (scene === 'player') {
+    if (needsKaraokeRaf()) {
       scheduleBallisticRaf();
     } else {
       stopBallisticRaf();
@@ -1883,11 +1937,11 @@ export function mountP5R({
 
   const CHAN_BADGE_MAP = {
     start: 'SNS 未读通知',
-    main: '怪盗全员 (19)',
+    main: '怪盗全员 (20)',
     player: 'SNS 舞台群聊',
     library: '双叶·曲库频道',
     lore: '祐介·世界书群',
-    settings: '真·天鹅绒接口',
+    settings: '拉雯妲·天鹅绒',
   };
 
   const TAB_GO_NAMES = {
@@ -1901,7 +1955,7 @@ export function mountP5R({
 
   function syncMobileSceneChrome() {
     if (p5mChanBadge) {
-      const bTxt = CHAN_BADGE_MAP[currentScene] || '怪盗全员 (19)';
+      const bTxt = CHAN_BADGE_MAP[currentScene] || '怪盗全员 (20)';
       if (p5mChanBadge.textContent !== bTxt) p5mChanBadge.textContent = bTxt;
     }
     if (p5mBackBtn) {
@@ -1924,7 +1978,7 @@ export function mountP5R({
       chip.classList.toggle('is-on', Number(chip.getAttribute('data-p5m-char')) === activeDmCharIdx);
     });
     if (p5mDmAv) p5mDmAv.innerHTML = renderSnsAv(activeDmCharIdx, 'is-sm');
-    if (p5mDmWho) p5mDmWho.innerHTML = `${c.code} · ${c.cn} <small>在线 19/19</small>`;
+    if (p5mDmWho) p5mDmWho.innerHTML = `${c.code} · ${c.cn} <small>在线 20/20</small>`;
     if (p5mDmLine) p5mDmLine.textContent = c.line;
     if (p5mDmGo) {
       p5mDmGo.textContent = TAB_GO_NAMES[c.tab] || '去舞台 ▸';
@@ -1933,14 +1987,18 @@ export function mountP5R({
   }
 
   function pickSpeakerForCue(cueIdx) {
+    const N = SNS_ROSTER_INDICES.length;
     if (pinnedSingerIdx >= 0 && SNS_CAST[pinnedSingerIdx]) {
-      if (cueIdx < 0) return SNS_CAST[(pinnedSingerIdx + 4) % 19];
+      if (cueIdx < 0) {
+        const pPos = Math.max(0, SNS_ROSTER_INDICES.indexOf(pinnedSingerIdx));
+        return SNS_CAST[SNS_ROSTER_INDICES[(pPos + 4) % N]];
+      }
       return SNS_CAST[pinnedSingerIdx];
     }
-    // Rotate across all 19 playable/confidant characters deterministically with coprime stride 7 so consecutive lines always feature diverse Phantom Thieves & Confidants!
-    const seed = hashRansomSeed(lastBallisticKey || 'p5r') % 19;
-    const idx = (((cueIdx < 0 ? 18 : cueIdx) * 7 + seed) % 19 + 19) % 19;
-    return SNS_CAST[idx];
+    // Rotate across all 20 playable & confidant characters (including Lavenza) with coprime stride 7 (gcd(7,20)=1)
+    const seed = hashRansomSeed(lastBallisticKey || 'p5r') % N;
+    const rPos = (((cueIdx < 0 ? N - 1 : cueIdx) * 7 + seed) % N + N) % N;
+    return SNS_CAST[SNS_ROSTER_INDICES[rPos]];
   }
 
   function renderMobileKaraokeFrame(curSec, snap, forceSnap = false) {
@@ -1963,7 +2021,7 @@ export function mountP5R({
         if (p5mKCurSeg) p5mKCurSeg.textContent = loaded ? (playing ? '● PLAYING' : '○ PAUSED') : 'STANDBY';
         p5mKCurTxt.innerHTML = loaded
           ? `♪ ${escapeText(cleanT)} <b class="p5m-k-tag">${playing ? '播放中·待解析' : '已就绪·待解析'}</b>`
-          : `♪ 怪盗团 19 人待命中 <b class="p5m-k-tag">等待选曲</b>`;
+          : `♪ 怪盗团 20 人待命中 <b class="p5m-k-tag">等待选曲</b>`;
         mobileKcSpans = [];
 
         if (p5mKNextAv) p5mKNextAv.innerHTML = renderSnsAv(6, 'is-sm');
@@ -1972,7 +2030,8 @@ export function mountP5R({
         p5mKNextRow?.removeAttribute('data-seek-sec');
       }
       const pct = dur > 0 ? Math.min(100, Math.max(0, (curSec / dur) * 100)) : 0;
-      if (p5mKCurFill) p5mKCurFill.style.width = `${pct.toFixed(1)}%`;
+      const wStr = `${pct.toFixed(1)}%`;
+      if (p5mKCurFill && p5mKCurFill.style.width !== wStr) p5mKCurFill.style.width = wStr;
       return;
     }
 
@@ -2022,8 +2081,10 @@ export function mountP5R({
 
       // Next bubble
       const nextSpk = nextCue
-        ? (pinnedSingerIdx >= 0 ? SNS_CAST[(pinnedSingerIdx + 1) % 19] : pickSpeakerForCue(activeIdx + 1))
-        : SNS_CAST[8];
+        ? (pinnedSingerIdx >= 0
+          ? SNS_CAST[SNS_ROSTER_INDICES[(Math.max(0, SNS_ROSTER_INDICES.indexOf(pinnedSingerIdx)) + 1) % SNS_ROSTER_INDICES.length]]
+          : pickSpeakerForCue(activeIdx + 1))
+        : SNS_CAST[20];
       if (p5mKNextAv) p5mKNextAv.innerHTML = renderSnsAv(nextSpk.idx, 'is-sm');
       if (p5mKNextWho) p5mKNextWho.textContent = `${nextSpk.code} · ${nextSpk.cn}`;
       if (nextCue) {
@@ -2044,7 +2105,8 @@ export function mountP5R({
 
     const span = Math.max(0.25, curCue.end - curCue.start);
     const kPct = Math.min(100, Math.max(0, ((curSec - curCue.start) / span) * 100));
-    if (p5mKCurFill) p5mKCurFill.style.width = `${kPct.toFixed(1)}%`;
+    const kwStr = `${kPct.toFixed(1)}%`;
+    if (p5mKCurFill && p5mKCurFill.style.width !== kwStr) p5mKCurFill.style.width = kwStr;
     if (mobileKcSpans.length) {
       const exact = (kPct / 100) * mobileKcSpans.length;
       const doneN = Math.floor(exact);
@@ -2076,7 +2138,7 @@ export function mountP5R({
     }
     if (p5mMainSong && p5mMainSong.textContent !== cleanSong) p5mMainSong.textContent = cleanSong;
     if (p5mMainTime && p5mMainTime.textContent !== timeStr) p5mMainTime.textContent = timeStr;
-    if (p5mMainProg) p5mMainProg.style.width = pctStr;
+    if (p5mMainProg && p5mMainProg.style.width !== pctStr) p5mMainProg.style.width = pctStr;
     if (p5mMainPlay) {
       const mpTxt = playing ? '❚❚ 暂停潜入' : ((loaded || timeline) ? '▶ 立即试播' : '↑ 导入音频');
       if (p5mMainPlay.textContent !== mpTxt) p5mMainPlay.textContent = mpTxt;
@@ -2096,7 +2158,7 @@ export function mountP5R({
       if (p5mSongSub.textContent !== subL) p5mSongSub.textContent = subL;
     }
     if (p5mPlayTime && p5mPlayTime.textContent !== timeStr) p5mPlayTime.textContent = timeStr;
-    if (p5mPlayProg) p5mPlayProg.style.width = pctStr;
+    if (p5mPlayProg && p5mPlayProg.style.width !== pctStr) p5mPlayProg.style.width = pctStr;
     if (p5mPlayBtn) {
       const pbTxt = playing ? '❚❚ 暂停' : ((loaded || timeline) ? '▶ 播放' : '↑ 导入音频');
       if (p5mPlayBtn.textContent !== pbTxt) p5mPlayBtn.textContent = pbTxt;
@@ -2155,7 +2217,7 @@ export function mountP5R({
       });
       if (p5mCastModeLbl) {
         p5mCastModeLbl.textContent = pinnedSingerIdx < 0
-          ? '✦ 群聊轮唱：全员 19 人 ▾'
+          ? '✦ 群聊轮唱：全员 20 人 ▾'
           : `✦ 指定领唱：${SNS_CAST[pinnedSingerIdx]?.cn || '雨宫莲'} ▾`;
       }
       p5mPickerOpen = false;
@@ -2882,7 +2944,15 @@ export function mountP5R({
 
     const afterToggle = () => {
       if (fwActor.classList.contains('is-flipped')) {
-        if (lastSyncSnapshot) renderFwRansomFrame(getCurrentPlaybackSec(), lastSyncSnapshot, true);
+        const snap = lastSyncSnapshot;
+        const cleanTitle = snap?.loaded && snap?.title && snap.title !== '未导入音频'
+          ? snap.title
+          : (snap?.timeline?.song_title || 'Take Your Heart');
+        syncFwSongHeadline(cleanTitle);
+        const liveDur = getEffectiveDuration();
+        const liveSec = getCurrentPlaybackSec();
+        setFwProgressRatio(liveDur > 0 ? liveSec / liveDur : 0);
+        if (snap) renderFwRansomFrame(liveSec, snap, true);
         if (equipPlaying) scheduleBallisticRaf();
       }
     };
@@ -3173,10 +3243,10 @@ export function mountP5R({
       return { el, startPct, endPct };
     });
 
-    if (!reduced.matches) {
-      fwRansomLine.classList.remove('is-slap');
-      void fwRansomLine.offsetWidth;
-      fwRansomLine.classList.add('is-slap');
+    if (!reduced.matches && !isMobileSns()) {
+      const useAlt = fwRansomLine.classList.contains('is-slap');
+      fwRansomLine.classList.toggle('is-slap', !useAlt);
+      fwRansomLine.classList.toggle('is-slap-alt', useAlt);
     }
   }
 
@@ -3526,9 +3596,9 @@ export function mountP5R({
       }
 
       if (!reduced.matches) {
-        p5BsHero.classList.remove('is-snap');
-        void p5BsHero.offsetWidth;
-        p5BsHero.classList.add('is-snap');
+        const useAlt = p5BsHero.classList.contains('is-snap');
+        p5BsHero.classList.toggle('is-snap', !useAlt);
+        p5BsHero.classList.toggle('is-snap-alt', useAlt);
       }
     }
 
@@ -3539,42 +3609,75 @@ export function mountP5R({
   }
 
   function stopBallisticRaf() {
+    fwRingLastTs = 0;
     if (ballisticRafId) {
       hostWin.cancelAnimationFrame(ballisticRafId);
       ballisticRafId = 0;
     }
   }
 
+  function isFwCardVisible() {
+    if (toggleBtn.classList.contains('is-docked')) return false;
+    if (isMobileSns() && panel.classList.contains('open')) return false;
+    return true;
+  }
+
   function needsKaraokeRaf() {
     if (!isActive() || !equipPlaying) return false;
     const playerOpen = panel.classList.contains('open') && currentScene === 'player';
-    const fwFrontOpen = fwActor.classList.contains('is-flipped') && !toggleBtn.classList.contains('is-docked');
-    return playerOpen || fwFrontOpen;
+    const fwNeedsTick = isFwCardVisible() && (!reduced.matches || fwActor.classList.contains('is-flipped'));
+    return playerOpen || fwNeedsTick;
   }
 
-  function tickBallisticRaf() {
+  function tickBallisticRaf(ts) {
     ballisticRafId = 0;
-    if (!needsKaraokeRaf()) return;
+    if (!needsKaraokeRaf()) {
+      fwRingLastTs = 0;
+      return;
+    }
+    const nowTs = typeof ts === 'number' ? ts : hostWin.performance.now();
     const liveSec = getCurrentPlaybackSec();
     const liveDur = getEffectiveDuration();
+    const mob = isMobileSns();
+    const panelOpen = panel.classList.contains('open');
 
-    if (panel.classList.contains('open') && currentScene === 'player') {
-      updateEdgeLaserBlade(liveSec, liveDur);
-      if (lyricViewMode !== 'full' && lastSyncSnapshot) {
-        renderBallisticFrame(liveSec, lastSyncSnapshot, false);
-        renderMobileKaraokeFrame(liveSec, lastSyncSnapshot, false);
-      }
-      if (liveDur > 0 && p5mPlayProg) {
-        p5mPlayProg.style.width = `${Math.min(100, Math.max(0, (liveSec / liveDur) * 100)).toFixed(1)}%`;
-        if (p5mPlayTime) p5mPlayTime.textContent = `${formatTime(liveSec)} / ${formatTime(liveDur)}`;
+    if (panelOpen && currentScene === 'player') {
+      if (mob) {
+        if (lyricViewMode !== 'full' && lastSyncSnapshot) {
+          renderMobileKaraokeFrame(liveSec, lastSyncSnapshot, false);
+        }
+        if (liveDur > 0 && p5mPlayProg) {
+          const wStr = `${Math.min(100, Math.max(0, (liveSec / liveDur) * 100)).toFixed(1)}%`;
+          if (p5mPlayProg.style.width !== wStr) p5mPlayProg.style.width = wStr;
+          const tStr = `${formatTime(liveSec)} / ${formatTime(liveDur)}`;
+          if (p5mPlayTime && p5mPlayTime.textContent !== tStr) p5mPlayTime.textContent = tStr;
+        }
+      } else {
+        updateEdgeLaserBlade(liveSec, liveDur);
+        if (lyricViewMode !== 'full' && lastSyncSnapshot) {
+          renderBallisticFrame(liveSec, lastSyncSnapshot, false);
+        }
       }
     }
-    if (fwActor.classList.contains('is-flipped') && !toggleBtn.classList.contains('is-docked') && lastSyncSnapshot) {
-      if (liveDur > 0) {
-        toggleBtn.style.setProperty('--p5-done', `${Math.min(100, Math.max(0, (liveSec / liveDur) * 100)).toFixed(2)}%`);
+
+    const fwVisible = !(mob && panelOpen) && !toggleBtn.classList.contains('is-docked');
+    if (fwVisible) {
+      if (!reduced.matches) {
+        if (fwRingLastTs > 0) {
+          const dt = Math.min(0.08, Math.max(0, (nowTs - fwRingLastTs) * 0.001));
+          fwRingPhase = (fwRingPhase + dt / 2.3) % 1;
+        }
+        fwRingLastTs = nowTs;
+        drawFwRingsFrame(fwRingPhase);
       }
-      renderFwRansomFrame(liveSec, lastSyncSnapshot, false);
+      if (fwActor.classList.contains('is-flipped') && lastSyncSnapshot) {
+        setFwProgressRatio(liveDur > 0 ? liveSec / liveDur : 0);
+        renderFwRansomFrame(liveSec, lastSyncSnapshot, false);
+      }
+    } else {
+      fwRingLastTs = 0;
     }
+
     if (needsKaraokeRaf()) {
       ballisticRafId = hostWin.requestAnimationFrame(tickBallisticRaf);
     }
@@ -3592,35 +3695,38 @@ export function mountP5R({
 
     const { playing, cur, dur, pct, loaded, title, timeline, mode } = s;
     lastSyncSnapshot = s;
-    toggleBtn.style.setProperty('--p5-done', `${pct}%`);
-    if (toggleBtn.classList.contains('playing') !== Boolean(playing)) toggleBtn.classList.toggle('playing', Boolean(playing));
-    if (fwPlayBtn) fwPlayBtn.classList.toggle('is-playing', Boolean(playing));
+    const mob = isMobileSns();
+    const panelOpen = panel.classList.contains('open');
+    const isPlayingBool = Boolean(playing);
 
-    syncEquipSashMirrors(s);
-    syncMobileSnsMirrors(s);
+    if (toggleBtn.classList.contains('playing') !== isPlayingBool) toggleBtn.classList.toggle('playing', isPlayingBool);
+    if (fwPlayBtn && fwPlayBtn.classList.contains('is-playing') !== isPlayingBool) fwPlayBtn.classList.toggle('is-playing', isPlayingBool);
 
-    if (p5SyncBadge) {
-      const hdrTxt = (nativeHdrRight && nativeHdrRight.textContent.trim()) || MODE_LABELS[mode] || '聚焦聆听';
-      if (p5SyncBadge.textContent !== hdrTxt) p5SyncBadge.textContent = hdrTxt;
+    if (mob) {
+      if (panelOpen) syncMobileSnsMirrors(s);
+    } else {
+      syncEquipSashMirrors(s);
+      if (p5SyncBadge) {
+        const hdrTxt = (nativeHdrRight && nativeHdrRight.textContent.trim()) || MODE_LABELS[mode] || '聚焦聆听';
+        if (p5SyncBadge.textContent !== hdrTxt) p5SyncBadge.textContent = hdrTxt;
+      }
+      const wristVal = (loaded || dur > 0) ? `${formatTime(cur)} / ${formatTime(dur)}` : 'STANDBY';
+      if (wristTxt && wristTxt.textContent !== wristVal) wristTxt.textContent = wristVal;
     }
 
-    const nextEquipPlaying = Boolean(playing);
+    const nextEquipPlaying = isPlayingBool;
     if (nextEquipPlaying !== equipPlaying) {
       equipPlaying = nextEquipPlaying;
       panel.dataset.p5Equip = equipPlaying ? 'post' : 'pre';
-      updateEdgeLaserBlade(cur, dur);
-      if (currentScene === 'player') {
-        playEquipPoseTransition(!equipPlaying);
+      if (!mob) {
+        updateEdgeLaserBlade(cur, dur);
+        if (currentScene === 'player') {
+          playEquipPoseTransition(!equipPlaying);
+        }
       }
       if (equipPlaying) scheduleBallisticRaf();
       else stopBallisticRaf();
     }
-
-    const cleanTitle = loaded && title && title !== '未导入音频' ? title : (timeline?.song_title || 'Take Your Heart');
-    syncFwSongHeadline(cleanTitle);
-
-    const wristVal = (loaded || dur > 0) ? `${formatTime(cur)} / ${formatTime(dur)}` : 'STANDBY';
-    if (wristTxt.textContent !== wristVal) wristTxt.textContent = wristVal;
 
     const unlockedCount = timeline?.segments
       ? (mode === 'full'
@@ -3639,11 +3745,18 @@ export function mountP5R({
       ballisticNextLocked = built.nextLocked;
     }
 
-    if (currentScene === 'player' && lyricViewMode !== 'full') {
-      renderBallisticFrame(cur, s, false);
-      renderMobileKaraokeFrame(cur, s, false);
+    if (panelOpen && currentScene === 'player' && lyricViewMode !== 'full') {
+      if (mob) renderMobileKaraokeFrame(cur, s, false);
+      else renderBallisticFrame(cur, s, false);
     }
-    renderFwRansomFrame(cur, s, false);
+
+    const fwFrontVisible = !(mob && panelOpen) && !toggleBtn.classList.contains('is-docked') && fwActor.classList.contains('is-flipped');
+    if (fwFrontVisible) {
+      const cleanTitle = loaded && title && title !== '未导入音频' ? title : (timeline?.song_title || 'Take Your Heart');
+      syncFwSongHeadline(cleanTitle);
+      setFwProgressRatio((Number(pct) || 0) / 100);
+      renderFwRansomFrame(cur, s, false);
+    }
     if (equipPlaying) scheduleBallisticRaf();
   }
 
@@ -3657,7 +3770,7 @@ export function mountP5R({
         applyPlayerPlateImmediate();
         scheduleBallisticRaf();
       } else {
-        stopBallisticRaf();
+        if (!needsKaraokeRaf()) stopBallisticRaf();
         subPlateImg.setAttribute('data-plate', targetTab);
         subPlateImg.src = asset(SUB_PLATES[targetTab]);
       }
@@ -3701,19 +3814,31 @@ export function mountP5R({
     syncLibraryNativeMirrors();
     syncApiNativeMirrors();
     if (openNow) {
-      if (currentScene === 'main') {
+      if (isMobileSns()) {
+        syncMobileSceneChrome();
+        if (lastSyncSnapshot) {
+          syncMobileSnsMirrors(lastSyncSnapshot);
+          if (currentScene === 'player' && lyricViewMode !== 'full') {
+            renderMobileKaraokeFrame(getCurrentPlaybackSec(), lastSyncSnapshot, true);
+          }
+        }
+        if (currentScene === 'player') scheduleBallisticRaf();
+      } else if (currentScene === 'main') {
         hostWin.requestAnimationFrame(() => updatePalmSelection(selectedIdx));
       } else if (currentScene === 'player') {
         if (lastSyncSnapshot) renderBallisticFrame(getCurrentPlaybackSec(), lastSyncSnapshot, false);
         scheduleBallisticRaf();
       }
     } else {
-      if (!fwActor.classList.contains('is-flipped') || dockedNow) {
+      if (dockedNow) {
         stopBallisticRaf();
       }
     }
-    if (!dockedNow && fwActor.classList.contains('is-flipped') && equipPlaying) {
+    drawFwRingsFrame(fwRingPhase);
+    if (isFwCardVisible() && equipPlaying) {
       scheduleBallisticRaf();
+    } else if (!openNow) {
+      stopBallisticRaf();
     }
   }
 

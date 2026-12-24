@@ -1569,3 +1569,100 @@
 /* DANTE floating moon/Miku expanded interactive hit zone & moonlit glow */
 #st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter .dn-hello{left:54.5%;width:35.5%;top:0%;height:55%;cursor:pointer}
 #st-music-sounddeck-toggle[data-theme=haraguchi]:not(.is-docked) .hs-mini.dn-letter[data-moon-live] .dn-rose{animation-play-state:running;filter:drop-shadow(0 0 6px rgba(255,227,158,.45))}
+
+/* Round 15: High-specificity !important armor against SillyTavern 1.19 mobile white-input overrides on Theme 09 神曲 (haraguchi) */
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="settings"] .fm-channel :is(input[type="text"],input[type="password"],input[type="number"],input[type="url"],input[type="search"],select,textarea),
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="settings"] .st-music-sounddeck-sec :is(input[type="text"],input[type="password"],input[type="number"],input[type="url"],input[type="search"],select,textarea) {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: #111f37 !important;
+  background-color: #111f37 !important;
+  color: #ebe4d8 !important;
+  -webkit-text-fill-color: #ebe4d8 !important;
+  border: 1px solid #758297 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color-scheme: dark !important;
+  opacity: 1 !important;
+}
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="settings"] :is(input,textarea)::placeholder {
+  color: #9bb0c4 !important;
+  -webkit-text-fill-color: #9bb0c4 !important;
+  opacity: 1 !important;
+}
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="settings"] select option {
+  background: #0d1b31 !important;
+  background-color: #0d1b31 !important;
+  color: #ebe4d8 !important;
+  -webkit-text-fill-color: #ebe4d8 !important;
+}
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="settings"] .st-music-sounddeck-sec .sd-read-select.sd-mirror > select,
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="settings"] .fm-channel .sd-read-select.sd-mirror > select {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="settings"] .sd-read-select > span {
+  color: #ebe4d8 !important;
+  -webkit-text-fill-color: #ebe4d8 !important;
+}
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="settings"] :is(input,select,textarea):focus,
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="settings"] :is(input,select,textarea):focus-visible {
+  background: #152744 !important;
+  background-color: #152744 !important;
+  border-color: #c92a38 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Also protect Theme 09 神曲 Library & Worldbook light-paper inputs/selects from SillyTavern dark/light !important leaks */
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="library"] .st-music-sounddeck-lib-toolbar :is(input[type="text"],input[type="search"],select) {
+  background: #ebe4d8 !important;
+  background-color: #ebe4d8 !important;
+  color: #112242 !important;
+  -webkit-text-fill-color: #112242 !important;
+  border: 1px solid #9aa3af !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color-scheme: light !important;
+}
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="library"] .st-music-sounddeck-lib-toolbar input::placeholder {
+  color: #4f5f78 !important;
+  -webkit-text-fill-color: #4f5f78 !important;
+  opacity: 1 !important;
+}
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="library"] .st-music-sounddeck-lib-toolbar select option {
+  background: #ebe4d8 !important;
+  color: #112242 !important;
+}
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="lore"] #st-music-sounddeck-wb-box :is(input:not([type="checkbox"]),select) {
+  background: #fffaf0 !important;
+  background-color: #fffaf0 !important;
+  color: #14233b !important;
+  -webkit-text-fill-color: #14233b !important;
+  border: 1px solid #b5a89a !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color-scheme: light !important;
+}
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="lore"] #st-music-sounddeck-wb-box input::placeholder {
+  color: #625a52 !important;
+  -webkit-text-fill-color: #625a52 !important;
+  opacity: 1 !important;
+}
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="lore"] #st-music-sounddeck-wb-box select option {
+  background: #fffaf0 !important;
+  color: #14233b !important;
+}
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="lore"] #st-music-sounddeck-wb-box .sd-read-select.sd-mirror > select {
+  -webkit-text-fill-color: transparent !important;
+}
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="lore"] #st-music-sounddeck-wb-box .sd-read-select > span {
+  color: #14233b !important;
+  -webkit-text-fill-color: #14233b !important;
+}
+#st-music-sounddeck-panel[data-theme="haraguchi"] .st-music-sounddeck-pane[data-pane="lore"] #st-music-sounddeck-prompt-textarea {
+  background-color: #fffeed !important;
+  color: #14233b !important;
+  -webkit-text-fill-color: #14233b !important;
+  color-scheme: light !important;
+}

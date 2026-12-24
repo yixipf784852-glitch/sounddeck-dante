@@ -78,7 +78,7 @@ function setup(ctx, signal) {
         control.show(true, true);
         try {
             const [{mountDeck}, {createHost}, {attachPortrait}] = await Promise.all([
-                import('./deck.js?v=15'), import('./native-host.js'), import('./portrait.js'),
+                import('./deck.js?v=18'), import('./native-host.js'), import('./portrait.js'),
             ]);
             if (running.aborted) return;
             if (window.__SOUNDDECK__ || document.querySelector('#st-music-sounddeck-panel,#st-music-time-sync-copilot-panel')) {
@@ -92,7 +92,7 @@ function setup(ctx, signal) {
             deck.toggleBtn.dataset.danteMini = '';
             const css = document.createElement('link');
             css.rel = 'stylesheet';
-            css.href = new URL('sleeve.css', import.meta.url).href;
+            css.href = new URL('sleeve.css?v=18', import.meta.url).href;
             running.addEventListener('abort', () => css.remove(), {once:true});
             document.head.append(css);
             attachPortrait(deck, running);
