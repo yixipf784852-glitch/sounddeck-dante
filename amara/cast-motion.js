@@ -1,0 +1,152 @@
+import {contours} from './contours.js';
+// ÅMARA • five independent small performances. Values are authored in the
+// mesh's own rig. Use the same performance clock in the editor take and live UI.
+const sat=x=>Math.max(0,Math.min(1,x));
+const ease=x=>(x=sat(x),x*x*(3-2*x));
+const ramp=(t,a,b)=>ease((t-a)/(b-a));
+const pulse=(t,a,b,c,d)=>ramp(t,a,b)*(1-ramp(t,c,d));
+const {sin,PI}=Math;
+export function castMotion(){
+ let id,t,age,ptr,last,pose,vel,blinkN,next,turn,follow,notice,ask,turnAgain,phase;
+ const waits=[4.86,3.57,5.61,4.23,3.96,5.29];
+ function enter(key){
+   id=key;t=0;age=-.38;ptr=null;pose={};vel={};blinkN=0;next=key==='mirror'?1.69:2.03;
+   turn=-8;follow=0;notice=-9;ask=false;last=-1;turnAgain=false;phase='';
+ }
+ function point(x,y){if(id==='menu'){ptr=[x,y];last=t}}
+ function poke(){
+   if(id==='threshold'||ask)return;
+   // Re-entrant clicks queue a single new action after the hand has settled.
+   if(age<0)return;
+   if(age<({stacks:3.62,atlas:2.8,mirror:3.33,menu:2.42})[id]){turnAgain=true;return}
+   turn=t;age=0;
+ }
+ function connection(kind){
+   if(id!=='mirror')return;
+   ask=kind==='pending';
+   if(ask){
+     turnAgain=false;
+     if(age>3.32||age<0){turn=t;age=0}
+   }
+   if(kind==='success'){notice=t;next=t+.12}
+ }
+ function step(delta){
+   const dt=Math.min(.05,Math.max(0,delta));
+   t+=dt;age+=dt;
+   // Exact damped solution. Small dt, tab suspension and 120 Hz are equivalent.
+   function damp(k,to,w=10,initial=0){
+     const a=(pose[k]??initial)-to,b=(vel[k]||0)+w*a,e=Math.exp(-dt*w);
+     vel[k]=((vel[k]||0)-w*b*dt)*e;
+     return pose[k]=to+(a+b*dt)*e;
+   }
+   if(age>({stacks:3.75,atlas:2.9,mirror:3.47,menu:2.64})[id]&&turnAgain&&!ask){turn=t;age=0;turnAgain=false}
+   if(age>[8.2,10.4,7.73,9.68][follow%4]&&id!=='threshold'&&!ask){age=0;follow++}
+   if(t>next+.4)next+=waits[blinkN++%waits.length];
+   const eye=pulse(t-next,0,.098,.139,.321);
+   const tide=q=>.62*sin(t*1.27-q)+.38*sin(t*.91+.33-q*.63);
+   const breath=.8*sin(t*1.48-.18)+.2*sin(t*2.15+.8);
+   let glance=0,lift=0,lean=0,accent=0;
+   const p={Close:eye};
+   if(id==='threshold'){
+     const move=ramp(t,.15,2.98),s=2*PI*(.94*ramp(t,.22,2.72)+.06*ramp(t,2.72,3.08));
+     const weight=sin(s)*pulse(t,.2,.54,2.33,2.87);
+     const walk=.53*ramp(t,.24,1.27)+.47*ramp(t,1.28,2.63);
+     p.Walk=walk;p.Pace=.92*weight;p.Stride=.98*sin(2*PI*move);
+     p.Door=ramp(t,.46,3.14);
+     const current=pulse(t,.7,2.25,3.1,5);
+     p.Breeze=.54*weight+.35*tide(.3)+.1*current;
+     p.Stream=.40*tide(.72)+.5*current+.09*sin(2*s-.5);
+     p.Tail=.43*tide(1.18)+.46*current-.08*weight;
+     phase=t<.45?'step':p.Door<1?'unseal':'light';
+   }else if(id==='menu'){
+     const look=ptr&&t-last<3.25?ptr:null;
+     const f=pulse(age,.2,.93,1.35,2.34);
+     const k=follow%2?-.32:.44;
+     glance=look?look[0]:-.18-.43*f+k*sin(.83*t);
+     lift=look?look[1]:.74*f+.14*sin(t*.95);
+     lean=.36*breath+.52*f+.22*glance;
+     p.Leaf=pulse(age,.45,.99,1.04,1.86);
+     p.Wrist=pulse(age,.13,.83,1.2,2.09);
+     accent=f;
+     phase=look?'watch':p.Wrist>.12?'leaf':'seat';
+   }else if(id==='stacks'){
+     const take=pulse(age,.04,1.38,2.23,3.59),head=pulse(age,.69,1.58,2.43,3.48);
+     p.Pull=take; p.Grip=pulse(age,-.16,.6,2.47,3.53);
+     p.Balance=pulse(age,.45,1.41,2.11,3.52);
+     glance=.45-.98*head;lift=-.47+1.44*head;
+     lean=.31*breath-.60*take;accent=take;
+     phase=take>.93?'inspect':take>.01?'reach':'shelf';
+   }else if(id==='atlas'){
+     const line=pulse(age,-.27,1.3,1.55,2.81);
+     // Disengage the folio at its fully seated, invisible endpoint.
+     p.Trace=line;p.Turn=age<2.72?ramp(age,1.29,2.68):0;
+     p.Lift=pulse(age,1.04,1.61,1.79,2.61);
+     p.Pin=pulse(age,.16,.69,1.94,2.72);
+     lift=.56*line+.12*breath-.3*p.Lift;glance=.6-line;
+     lean=.28*breath+.55*line;accent=p.Lift;
+     phase=p.Turn>.01?'turn':line>.05?'trace':'meditate';
+   }else if(id==='mirror'){
+     const ok=pulse(t-notice,.04,.72,1.84,3.19);
+     const contact=pulse(age,.09,1.13,2.14,3.31);
+     const hold=damp('response',ask?1:ok,9);
+     p.Reach=1-Math.max(contact,hold);
+     p.Fingers=1-Math.max(pulse(age,.29,1.02,2.18,3.16),hold);
+     p.Tips=1-Math.max(pulse(age,.52,1.17,2.12,2.99),hold);
+     // Both extremes are invisible. Never traverse the visible keys backward.
+     p.Ring=age>2.38?0:ramp(age,1.09,2.34);
+     p.Answer=ok;
+     p.Glass=sat(.56*contact+.34*hold+.14*(1+tide(.12))+.35*ok);
+     glance=.28+.4*contact;lift=.13+.36*contact-1.34*ok;
+     lean=.29*breath+.60*(1-p.Reach);accent=1-p.Reach;
+     phase=ok>.01?'answer':ask?'listen':p.Reach<.08?'contact':'approach';
+   }
+   p.LookX=damp('x',glance,20);p.LookY=damp('y',lift,19);
+   p.Nod=damp('nod',p.LookY*.86+.12*breath+(id==='atlas'?.27*p.LookX:0),8);
+   p.Roll=damp('roll',.49*p.LookX+.29*p.LookY+.17*breath,6.7);
+   p.Weight=damp('weight',lean,7.4);
+   p.Breath=breath;
+   const lag=p.Nod-damp('hang',p.Nod,5)+.65*(p.Roll-damp('lock',p.Roll,4));
+   p.Locks=.56*tide(.35)+.63*lag+.14*accent;
+   p.Fringe=.5*tide(.15)+.55*lag;
+   p.Lace=.52*tide(.74)+.22*accent+.57*lag;
+   p.Fall=.67*tide(.94)+.18*accent+.42*lag;
+   p.Trail=.75*tide(1.38)+.14*accent+.38*lag;
+   p.Gold=.32*tide(1.44)+.33*lag+.28*(p.Weight-damp('still',p.Weight,3));
+   p.Skirt=.58*tide(1.84)+.29*accent;
+   p.Blade=.49*tide(1.07)+.25*accent;
+   for(const k in p)p[k]=Math.max(-1,Math.min(p[k],1));
+   return p;
+ }
+ return {step,enter,point,poke,connection,lean(){},get phase(){return phase}};
+}
+// Round irises stay round. The shader moves UVs inside the actual canthi.
+// The native take also has a full three-axis eyelid rig for offline editing.
+export function prepareCast(p,scene){
+ p.behaviors(0);
+ p.update(0);
+ p.lids={};
+ for(const [n,i] of ({menu:[13,11],stacks:[12,10],mirror:[18]}[scene]||[]).entries()){
+   const m=p.meshes[i],v=p.meshVertices(i),uv=m.uvs;
+   const rows=contours[scene][n].slice();
+   while(rows.length<8)rows.push(rows.at(-1));
+   const s=rows[7][0]-rows[0][0];
+   function ratio(j){
+     let a=0,b=0;
+     for(let k=j+2;k<v.length;k+=2){
+       a+=(v[k]-v[j])*(uv[k]-uv[j]);b+=(v[k]-v[j])**2;
+     }
+     return b?a/b:0;
+   }
+   p.lids[i]={profile:new Float32Array(rows.flat()),line:p.width===1024?1.16:2.1,
+     x:v[0],y:v[1],dx:s*.101*ratio(0),dy:s*.081*ratio(1),closed:0,u:0,v:0};
+ }
+ p.apertures=Object.values(p.lids);
+}
+export function perform(p,pose){
+ for(const lid of p.apertures){
+   lid.closed=pose.Close??0;lid.u=lid.dx*(pose.LookX??0);lid.v=lid.dy*(pose.LookY??0);
+ }
+ for(const name of p.parameters)p.setParameter(name,name==='Close'?0:pose[name]??0);
+ p.update(0);
+ p.draw();
+}

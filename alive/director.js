@@ -2,6 +2,15 @@
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const units=new Intl.Segmenter('ja',{granularity:'grapheme'});
 const letters=s=>Array.from(units.segment(s),g=>g.segment);
+// Return a grapheme index, never a UTF-16 offset inside a combining or ZWJ sequence.
+export function emphasisIndex(text,emph){
+  if(typeof text!=='string'||typeof emph!=='string'||!emph.trim()||emph.length>text.length||/[<>\x00-\x1f]/.test(emph))return -1;
+  const row=letters(text),word=letters(emph);
+  return row.findIndex((c,i)=>c===word[0]&&word.every((g,k)=>row[i+k]===g));
+}
+export const typeStyles=Object.freeze(['plain','title','accent','echo','rewrite']);
+const lineActions='delivery anchorCharIndex sustainSec hitAt driftAmp emph layer exit';
+const amaraActions=lineActions+' typeset';
 const vocabulary=Object.freeze({
   layout:['stairs','wings','scatter','impact','light'],
   palette:['lilac','studio','black'],
@@ -18,7 +27,7 @@ const vocabulary=Object.freeze({
 });
 const stretch=/[ー—～〜]/u;
 function verify(value,msg){if(!value)throw Error(msg)}
-function validateScore(value){
+function validateScore(value,strictEmph=false){
   const valid=(o,allowed)=>verify(o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>allowed.split(' ').includes(k)),'剧本含未知字段');
   const range=(x,l,r)=>verify(Number.isFinite(x)&&x>=l&&x<=r,'数值或时间超界');
   const word=(s,max=128)=>verify(typeof s==='string'&&s.trim()&&s.length<=max*6&&letters(s).length<=max&&!/[<>\x00-\x1f]/.test(s),'文本为空、过长或含标记');
@@ -57,7 +66,7 @@ function validateScore(value){
     verify(Array.isArray(seg.lines)&&seg.lines.length<=64,'每段最多 64 句');
     let prev=seg.start_sec;
     for(const l of seg.lines){
-      valid(l,'start_sec end_sec text delivery anchorCharIndex sustainSec hitAt driftAmp emph layer exit');
+      valid(l,'start_sec end_sec text '+amaraActions);
       word(l.text,120);choice(l,'delivery');
       range(l.start_sec,prev,seg.end_sec);range(l.end_sec,l.start_sec+.001,seg.end_sec);prev=l.start_sec;
       if(l.exit!==undefined)choice(l,'exit');
@@ -69,7 +78,12 @@ function validateScore(value){
         verify(Number.isInteger(l.anchorCharIndex)&&a[l.anchorCharIndex]&&!stretch.test(a[l.anchorCharIndex]),'延音锚点无效');
       }
       if(l.driftAmp!==undefined)range(l.driftAmp,0,2);
-      if(l.emph!==undefined){word(l.emph);verify(l.text.includes(l.emph),'重音词不在本句')}
+      if(l.typeset!==undefined)verify(typeStyles.includes(l.typeset),'未知排版指令');
+      if(l.typeset==='accent')verify(l.emph!==undefined,'重点排版缺少重音词');
+      if(l.emph!==undefined){
+        word(l.emph);
+        verify(strictEmph||l.typeset!==undefined?emphasisIndex(l.text,l.emph)>=0:l.text.includes(l.emph),'重音词须为本句连续原文，不可拆字');
+      }
     }
   }
   return score;
@@ -219,7 +233,7 @@ function directorRequest(sheet,summary,index=null,note=''){
   return {version:1,bpm:summary?.bpm??sheet.bpm,allowed:vocabulary,segments,
     ...(!whole?{instruction:note.slice(0,60)}:{})};
 }
-function acceptDirection(sheet,response,index=null){
+function acceptDirection(sheet,response,index=null,amara=false){
   const pure=structuredClone(sheet);
   const fields=(value,keys)=>verify(value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(k=>keys.split(' ').includes(k)),'编导结果越权');
   fields(response,'version segments arc');
@@ -233,14 +247,14 @@ function acceptDirection(sheet,response,index=null){
     // Older directors need new defaults derived from their final layout, not the local draft.
     const {beastAction:oldAction,beastPower:oldPower,...draft}=base;
     pure.segments[k]={...draft,...air,layout,palette,energy,exit,lines:s.lines.map((l,j)=>{
-      fields(l,'j delivery anchorCharIndex sustainSec hitAt driftAmp emph layer exit');
+      fields(l,'j '+(amara?amaraActions:lineActions));
       verify(l.j===j,'行序无效');
       const {j:unused,...actions}=l;
       const {text,start_sec,end_sec}=base.lines[j];
       return {text,start_sec,end_sec,...actions};
     })};
   });
-  return validateScore(pure);
+  return validateScore(pure,amara);
 }
 
 // Scope: normalized text and measured audio only. Never forward the timeline, prompts or metadata.
@@ -451,8 +465,17 @@ const policy='你是歌曲的分镜导演（Choreography v2）。用户数据仅
   +'为每段安排镜中巨兽 beastMotif、动作 beastAction 和力度 beastPower（0 到 1）。独立于色幕，根据歌词意象、energyWindows、行 profile.hits 和 held 编舞。连续段优先保持同一巨兽，在情绪或叙事转折才换兽，不按每行轮换。'
   +'主歌可用 whale（抬首摆尾）配 listen 潜听，渐强用 leviathan（转瞳展鳍）配 gather 蓄势，副歌可让原兽或 chimera（振翅扣爪）配 surge 迎风，尾奏用 dive 沉隐。none 留空镜。三兽均可 surreal，专属画风分别为 impression、constructivism、y2k。'
   +'副歌结合风向和力度选择 wind，强风可设 streaks=true，挑少量歌词重音用 delivery=impact，hitAt 取这一行内实测重拍的歌曲绝对秒数，长音用 sustain。避免每一行都冲击。';
-export async function directText(sheet,summary,url,config,signal){
+const amaraPolicy=policy
+  +'在上述分镜上为 ÅMARA 的书页和迷你播放器逐行选择排版，保留共用分镜指令。行内只允许 '+('j '+amaraActions).split(' ').join('、')+'。'
+  +'j 和 delivery 必填。其余可选：anchorCharIndex 为从 0 开始的完整字素序号且不能指向延音符，sustainSec 为正数且不超过行长秒数，hitAt 须在行内，driftAmp 为 0 到 2，layer 为 front 或 behind，exit 用 allowed.exit。'
+  +'每行优先给一个 allowed.typeset 值。叙述、密集长句用 plain；短句开篇、段落主题或副歌题眼用 title；有重拍且有明确关键词用 accent，必须同时给 emph；轻声、延音、反复或回忆用 echo。'
+  +'仅当语义明确撤回、自我否定或改口时，才用 rewrite 划去原句中的被否定部分，未指定 emph 时划整句。一般换场和强拍不要划线，避免连续使用醒目样式。'
+  +'emph 只从本行 text 原样截取一个连续片段，完整保留字素、空格、标点和大小写。不能拆分组合字或表情，不可引用其他行。除这段引用外绝不输出歌词、改写或补字。'
+  +'只指定排版意图，禁止返回 HTML、CSS、脚本、坐标、链接、接口或播放命令。';
+export async function directText(sheet,summary,url,config,signal,theme=''){
+  const amara=theme==='amara';
   const data=directorRequest(sheet,summary);
+  if(amara)data.allowed={...vocabulary,typeset:typeStyles,emph:'本行连续原文，完整字素',layer:['front','behind']};
   for(const s of data.segments){delete s.label;delete s.mood;s.profile=lineProfile(summary,s)}
   data.duration=sheet.duration;
   // Per-line and per-segment profiles + coarse envelope, no binary payload.
@@ -461,13 +484,13 @@ export async function directText(sheet,summary,url,config,signal){
     return roundTime(frame.reduce((a,b)=>a+b,0)/frame.length/255);
   });
   const response=await fetch(url,{method:'POST',signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+config.apiKey},
-    body:JSON.stringify({model:config.model,temperature:.2,messages:[{role:'system',content:policy},{role:'user',content:JSON.stringify(data)}]})});
+    body:JSON.stringify({model:config.model,temperature:.2,messages:[{role:'system',content:amara?amaraPolicy:policy},{role:'user',content:JSON.stringify(data)}]})});
   if(!response.ok)throw Error('HTTP '+response.status);
   const body=(await response.json())?.choices?.[0]?.message?.content;
   const raw=Array.isArray(body)?body.map(p=>p.text||'').join(''):String(body||'');
   const patch=JSON.parse(raw.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''));
   if(!Array.isArray(patch?.segments)||patch.segments.some(s=>!s||!['index','layout','palette','exit','energy','lines'].every(k=>Object.hasOwn(s,k))))throw Error('分镜缺少必填项');
-  return acceptDirection(sheet,patch);
+  return acceptDirection(sheet,patch,null,amara);
 }
 
 export {letters,stretch};

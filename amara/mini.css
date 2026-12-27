@@ -1,0 +1,111 @@
+/* Geometry is confined to the current theme. Only the illustrated region takes input. */
+#st-music-sounddeck-toggle>.amr-mini{display:none}
+#st-music-sounddeck-toggle[data-theme=amara]{
+  pointer-events:none!important;overflow:visible!important;touch-action:none;
+  width:min(380px,100vw - 20px)!important;height:min(205.833px,54.16667vw - 10.833px)!important;min-height:0!important;padding:0!important;min-width:0!important;max-width:none!important;max-height:none!important;
+  background:none!important;border:none!important;filter:none;box-shadow:none!important;
+  &[data-amr-away]{visibility:hidden!important;opacity:0!important}
+  &[data-amr-pair]{z-index:2147483002!important}
+  &[data-amr-pair] .amr-expand svg{transform:rotate(180deg)}
+  &>*:not(.amr-mini),&::before,&::after{display:none!important}
+  &>.amr-mini{display:block;position:absolute;inset:0;--am-gilt:#ffc47e;--am-ink:#fff4df;--am-trace:#ffba6a66;--am-faint:#ffab4836;text-align:left;isolation:isolate;pointer-events:none;color:#fff1d6}
+  & .amr-mini *{box-sizing:border-box;pointer-events:none;user-select:none}
+  & .amr-mini [hidden]{display:none!important}
+  & .amr-mini :is(button,input){
+    all:unset;box-sizing:border-box;position:absolute;display:grid;place-items:center;cursor:pointer;
+    pointer-events:auto;touch-action:none;color:inherit;border:0;box-shadow:none;-webkit-tap-highlight-color:transparent;
+  }
+  & .amr-mini :is(button,input):focus-visible{outline:2px solid #ffe497;outline-offset:1px}
+  & .amr-codex,& .amr-codex>svg,& .amr-doll{
+    position:absolute;display:block;inset:0;width:100%;height:100%;overflow:visible;object-fit:contain;
+    max-width:none;max-height:none;border:0;border-radius:0;margin:0;padding:0;opacity:1
+  }
+  & .amr-veil{position:absolute;inset:-6% -5%;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);background:
+    radial-gradient(ellipse 29% 12% at 21% 80%,#201519 30%,#201715de 45%,transparent 75%),
+    radial-gradient(ellipse 46% 47% at 26% 43%,#211816 36%,#201616f0 52%,transparent 82%),
+    radial-gradient(ellipse 41% 48% at 62% 49%,#1b1414 20%,#1e1615b5 57%,transparent 90%)}
+  & .amr-mini:not(.amr-on) .amr-veil,& .amr-mini:not(:has(.amr-quote[data-typeset])) .amr-veil{opacity:0}
+  & .amr-stream{z-index:1}
+  & #sd-amr-relic{mask-image:linear-gradient(90deg,transparent 11%,#0008 31%,#000b 44%,#000 49%)}
+  & #sd-amr-skies{filter:drop-shadow(0 0 7px #d65e192b)}
+  & #sd-amr-eclipseStar{mix-blend-mode:screen}
+  & .amr-trail{stroke:#ffde9c;opacity:0;stroke-width:1.5;filter:drop-shadow(0 1px 1px #462110)}
+  & .amr-doll{z-index:2;filter:drop-shadow(0 2px 2px #2a130baa)}
+  & #sd-amr-brass{z-index:3}
+  & .amr-quote{position:absolute;display:flex;align-items:center;top:12%;height:60%;left:3.6%;width:41%;z-index:4;filter:drop-shadow(0 1px 2px #29140a) drop-shadow(0 1px 2px #27180f)}
+  & .amr-label{position:absolute;display:flex;align-items:baseline;gap:5px;left:4.6%;top:79%;width:31%;isolation:isolate;z-index:4}
+  & .amr-label:before{content:"";position:absolute;inset:-2px -3px;background:#211615f5;box-shadow:0 0 8px 5px #211615de;filter:blur(3px);z-index:-1}
+  & .amr-label strong{display:block;min-width:0;flex:1;overflow:hidden;white-space:nowrap;letter-spacing:.02em;font:italic 600 13px/1.35 Georgia,"Songti SC",SimSun,serif;color:#ffeacf}
+  & .amr-label time{font:11px/1.2 Consolas,monospace;color:#ffc27b}
+  & .amr-mini .amr-play{z-index:5;left:48%;top:6%;width:36%;height:62%;cursor:grab}
+  & .amr-play:active{cursor:grabbing}
+  & .amr-play .seal{position:absolute;width:44px;height:44px;right:-6px;bottom:-7px;filter:drop-shadow(0 2px 2px #341b0f85)}
+  & .amr-play:is(:hover,:focus-visible) .seal{scale:1.09}
+  & .amr-mini:not(.amr-on) .pause,& .amr-mini.amr-on .play{display:none}
+  & .amr-mini :is(.amr-dock,.amr-expand){width:44px;height:44px;z-index:6}
+  & .amr-mini .amr-dock{left:calc(87% - 22px);top:calc(14% - 22px)}
+  & .amr-dock svg{width:15px;height:28px;transform:rotate(12deg)}
+  & .amr-mini .amr-expand{left:calc(93% - 22px);top:calc(68% - 22px)}
+  & .amr-expand svg{width:25px;height:25px}
+  & .amr-progress{position:absolute;left:28%;width:52%;top:calc(78% - 20px);height:40px;z-index:4}
+  & .amr-mini .amr-progress input{inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;appearance:auto}
+  & .amr-mini .amr-progress:focus-visible,& .amr-progress:has(input:focus-visible){outline:1px dashed #ffe7b7}
+  & .amr-mini .amr-progress input:disabled{pointer-events:none}
+  & .amr-mirror{
+    & :is(#sd-amr-relic,#sd-amr-brass,.amr-stream,.amr-veil,.amr-doll,.amr-progress){transform:scaleX(-1)}
+    & .amr-progress{left:20%}
+    & .amr-quote{left:auto;right:3.6%}
+    & .amr-label{left:auto;right:4.6%}
+    & .amr-play{left:16%}
+    & .amr-play .seal{left:-6px;right:auto}
+    & .amr-expand{left:calc(7% - 22px)}
+    & .amr-dock{left:calc(13% - 22px)}
+    & .amr-dock svg{transform:rotate(-12deg)}
+  }
+  & .amr-mini .amr-bookmark{display:none}
+  /* Same hit target, illustration and seal as the full eclipse. Only the
+     playback arc survives alongside the main stage's title and lyrics. */
+  &[data-amr-compact]:not(.is-docked){
+    width:68px!important;height:68px!important;
+    & .amr-codex{
+      overflow:hidden;border-radius:50%;
+      background:radial-gradient(circle at 58% 39%,#ffb354,#913e1c 48%,#281518 75%);
+      box-shadow:0 0 0 1px #3c2316,0 0 0 3px #fff1cb,0 0 0 4px #9b5a37,0 3px 15px #30100345
+    }
+    & .amr-mini::before{
+      content:"";position:absolute;inset:-4px;z-index:10;pointer-events:none;
+      background:conic-gradient(from -20deg,#c94d0e var(--amr-progress,0%),transparent 0);
+      mask:radial-gradient(circle closest-side,transparent 91%,#000 92% 97%,transparent 98%)
+    }
+    & .amr-codex :is(.amr-quote,.amr-veil,.amr-label,.amr-stream,.amr-expand,.amr-dock,.amr-progress,#sd-amr-brass){display:none!important}
+    & .amr-codex :is(.amr-doll,#sd-amr-relic){height:120px;width:222px;left:-109px;top:-7px;transform:none}
+    & .amr-mini .amr-play{width:100%;height:100%;inset:0;border-radius:50%}
+    & .amr-mini .amr-play:focus-visible{outline-offset:-3px}
+    & .amr-play .seal{left:17px;top:35px;right:auto;bottom:auto;width:34px;height:34px}
+  }
+  &.dock-hint .amr-codex{filter:drop-shadow(0 0 7px #ffad60)}
+  &.is-docked{width:37px!important;height:78px!important}
+  &.is-docked .amr-codex{display:none!important}
+  &.is-docked .amr-mini .amr-bookmark{display:block;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 3px #33150799)}
+  & .amr-bookmark svg{width:100%;height:100%}
+  & .amr-mini[data-quiet] *{animation:none!important}
+}
+#st-music-sounddeck-panel[data-theme=amara]{
+  & .amr-memory,& .amr-passage{pointer-events:none!important;position:absolute;inset:0;z-index:16;overflow:hidden}
+  & .amr-passage{z-index:17}
+  & .amr-passage svg{display:block;max-width:none;max-height:none;overflow:visible;filter:drop-shadow(0 0 8px #27140766)}
+}
+.amr-flight{position:fixed;z-index:2147483630;pointer-events:none;background-repeat:no-repeat;background-size:cover;outline:3px double #ffce8f;box-shadow:0 8px 32px #180f0d85;overflow:hidden}
+.amr-flight::before,.amr-flight::after{content:"";inset:-10%;border:6px double #ffdb9eaa;position:absolute;border-radius:50%;transform:rotate(25deg);pointer-events:none}
+.amr-flight::after{inset:12% -7%;transform:rotate(-24deg);border-width:3px}
+@media(prefers-reduced-motion:reduce){
+  #st-music-sounddeck-toggle[data-theme=amara] .amr-mini *{animation:none!important}
+  .amr-flight,#st-music-sounddeck-panel[data-theme=amara] :is(.amr-memory,.amr-passage){display:none!important}
+}
+#st-music-sounddeck-toggle[data-theme=amara][data-amr-folding] .amr-mini{opacity:0}
+.amr-fold{position:fixed;pointer-events:none;z-index:2147483600;width:164px;height:168px;perspective:420px;transform-origin:50% 82%;filter:drop-shadow(0 3px 2px #23120a88)}
+.amr-fold>*{position:absolute;display:block;inset:0;pointer-events:none;background:transparent url(art/leaves.webp) center/100% 100% no-repeat;transform-origin:50% 78%}
+.amr-fold>span{background-image:url(art/eclipse.svg)}
+.amr-fold>i:nth-child(2){clip-path:inset(0 50% 0 0)}
+.amr-fold>i:nth-child(3){clip-path:inset(0 0 0 50%)}
+@media(prefers-reduced-motion:reduce){.amr-fold{display:none!important}}

@@ -1,0 +1,23 @@
+/* One line clock, two measures. Letter spacing belongs to words, never to hidden markers. */
+#st-music-sounddeck-panel[data-theme=amara] .amr .amr-verse{
+  --am-gilt:#a83b09;--am-ink:#302521;--am-trace:#87390b3d;--am-faint:#87390b1e;
+  & small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%}
+  &[data-typeset] > div{height:clamp(48px,10.2cqw,111px);max-height:none;overflow:visible;pointer-events:none}
+  @media(max-width:767px){ &[data-typeset] > div{height:clamp(48px,13cqh,96px)} & small{display:none} }
+}
+:is(#st-music-sounddeck-panel[data-theme=amara] .amr-verse,#st-music-sounddeck-toggle[data-theme=amara] .amr-quote)[data-typeset]{
+  & .amr-script{display:flex;position:relative;width:100%;height:max-content;flex-direction:column;justify-content:center;text-align:left;gap:1px;color:var(--am-ink);white-space:pre;font:500 16px/1.15 "Noto Serif SC","Noto Serif CJK SC",SimSun,"Songti SC",serif;letter-spacing:0;pointer-events:none}
+  & .amr-row{display:block;position:relative;white-space:pre;width:max-content;flex:none;transform-origin:center center}
+  & :is(.amr-glyph,.amr-mark,.amr-focus){display:inline-block;position:relative;transform-origin:50% 78%;white-space:pre;vertical-align:baseline}
+  & .amr-glyph{letter-spacing:.024em}
+  & .amr-mark{font:550 .64em/1 Consolas,monospace;color:var(--am-gilt);letter-spacing:0}
+  & .amr-nib{position:absolute;top:6%;bottom:5%;width:1.6px;right:-2px;background:var(--am-gilt);pointer-events:none}
+  &[data-typeset=title] .amr-row{font-weight:850;line-height:1.05}
+  &[data-typeset=title] .amr-row:nth-child(2) .amr-glyph:last-child{color:var(--am-gilt)}
+  &[data-typeset=title] .amr-mark{font:italic 500 .8em/1 Georgia,serif}
+  &[data-typeset=accent] .amr-focus{font-weight:780;font-size:1.62em;line-height:1.01;color:var(--am-gilt)}
+  &[data-typeset=echo] .amr-echo .amr-glyph{text-shadow:-1px var(--lag) var(--am-trace),1px calc(var(--lag) * 1.89) var(--am-faint)!important}
+  &[data-typeset=rewrite] .amr-focus{color:color-mix(in srgb,var(--am-ink) 74%,transparent)}
+  &[data-typeset=rewrite] .amr-focus:after{content:"";position:absolute;left:-2%;top:51%;height:max(1.6px,.082em);width:105%;transform-origin:left center;transform:rotate(-4deg) scaleX(var(--wipe,0));background:var(--am-gilt);clip-path:polygon(0 47%,16% 10%,79% 28%,100% 0,97% 74%,12% 95%)}
+}
+
