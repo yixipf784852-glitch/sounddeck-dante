@@ -85,7 +85,8 @@ export function camera({panel,stage,actor,enabled,signal}){
     const rapid=active;
     finish();
     if(!enabled()||!from||from===to||rapid){swap();return}
-    const preload=new Image();preload.src=url;
+    const preload=new Image();preload.decoding='async';preload.src=url;
+    preload.decode?.().catch(()=>{});
     const kind=[from,to].find(k=>k!=='menu'),reverse=to==='menu'&&from!=='opening'||to==='opening';
     const dual=kind==='opening'||kind==='lore';
     const w=panel.clientWidth,h=panel.clientHeight;
@@ -98,22 +99,54 @@ export function camera({panel,stage,actor,enabled,signal}){
     const blade=create('div','amr-passage');
     blade.innerHTML=`<svg aria-hidden="true" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><g>${b.svg}</g>${dual?'<g>'+b.svg.slice(b.svg.indexOf('</defs>')+7)+'</g>':''}</svg>`;
     const marks=blade.querySelectorAll('svg>g');
+    blade.firstElementChild.style.filter='none';
     blade.hidden=true;panel.dataset.amrFx=kind;
     active=true;commit=swap;actor.lean(1);
     const out=stage.querySelector('.amr-ink');
     animate(out,[{opacity:1},{opacity:0,transform:`translateX(${-dir*17}px)`}],.21*length);
     const body=panel.querySelector('.st-music-sounddeck-body');
     if(from!=='menu'&&from!=='opening')animate(body,[{opacity:1},{opacity:0}],.18*length);
-    let overlay;
+    // Build the two clip paths once, and let the browser interpolate.
+    // Keep the metal edge and the outgoing plate on the same timeline.
+    function sweep(layer){
+      const run=(node,frames)=>{
+        const a=node.animate(frames,{duration:.59*length,fill:'both',easing:'cubic-bezier(.333333,0,.666667,1)'});
+        animations.add(a);
+      };
+      const shift=(x,scale=1)=>({transform:'translate3d('+x+'px,0,0) scaleX('+scale+')'});
+      if(dual){
+        const span=w*.5+b.bw+6;
+        const steps=reverse?[span,0]:[0,span];
+        run(layer,steps.map(d=>{
+          const l=w*.5-d+'px',r=w*.5+d+'px';
+          return {clipPath:reverse?'inset(0 '+l+')':
+            'polygon(0 0,'+l+' 0,'+l+' 100%,'+r+' 100%,'+r+' 0,100% 0,100% 100%,0 100%)'};
+        }));
+        marks.forEach((m,i)=>run(m,steps.map(d=>shift(w*.5+(i?d:-d)))));
+        run(blade,[{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.92},{opacity:0}]);
+      }else{
+        const pad=Math.abs(b.bend(.5))+b.bw;
+        const steps=reverse?[-pad,w+pad]:[w+pad,-pad];
+        const edge=reverse?'100%':'0%';
+        run(layer,steps.map(x=>{
+          const line=Array.from({length:25},(_,i)=>(x+dir*b.bend(i/24))+'px '+i*h/24+'px');
+          return {clipPath:'polygon('+edge+' 0,'+line.join(',')+','+edge+' 100%)'};
+        }));
+        run(blade.firstElementChild,steps.map(x=>shift(x,dir)));
+        blade.firstElementChild.style.transformOrigin='0 0';
+      }
+    }
+    let overlay,landedAt=0;
     function tick(now){
       if(!active)return;
       const t=sat((now-start)/length);
       if(!enabled()||!panel.classList.contains('open')||doc.hidden){finish();return}
       if(t>=.20&&!overlay){
-        // The old side is an inert copy of one plate. No form, text or canvas is cloned.
+        // Keep just the old plate and its last rendered pose, never a live form.
         overlay=create('div','amr amr-memory');
         overlay.dataset.art=stage.dataset.art;
         const copy=old.cloneNode(true);copy.querySelectorAll('canvas,.amr-detail').forEach(node=>node.remove());
+        actor.freeze(copy.querySelector('.amr-plate'));
         overlay.append(copy);
         copy.style.transformOrigin=zoom[from];
         animate(copy,[{transform:'scale(1)'},{transform:'scale(1.10)'}],length*.61);
@@ -128,32 +161,18 @@ export function camera({panel,stage,actor,enabled,signal}){
           animate(el,[{opacity:0,translate:shift+'px 6px'},{opacity:1,translate:'0px 0px'}],.215*length,(.29+Math.min(i,6)*.041)*length);
         });
         blade.hidden=false;
+        if(kind!=='settings')sweep(overlay);
+        // A slow layout pass should not skip the first half of the wipe.
+        landedAt=performance.now();
       }
       if(overlay){
-        const k=map(t,.20,.79);
-        if(kind==='settings'){
-          b.draw(blade,overlay,k,reverse);
-        }else if(dual){
-          const span=w*.5+b.bw+6,dist=span*(reverse?1-k:k);
-          if(reverse){
-            overlay.style.clipPath=`inset(0 ${Math.max(0,w*.5-dist)}px)`;
-          }else{
-            const a=w*.5-dist,z=w*.5+dist;
-            overlay.style.clipPath=`polygon(0 0,${a}px 0,${a}px 100%,${z}px 100%,${z}px 0,100% 0,100% 100%,0 100%)`;
-          }
-          marks.forEach((m,i)=>m.setAttribute('transform',`translate(${w/2+(i?dist:-dist)} 0)`));
-          blade.style.opacity=map(t,.2,.28)*(1-map(t,.71,.79));
-        }else{
-          const pad=Math.abs(b.bend(.5))+b.bw;
-          const x=dir===1?-pad+k*(w+2*pad):w+pad-k*(w+2*pad);
-          const edge=dir===1?'100%':'0%';
-          const p=Array.from({length:25},(_,i)=>`${x+dir*b.bend(i/24)}px ${i*h/24}px`);
-          overlay.style.clipPath=`polygon(${edge} 0,${p.join(',')},${edge} 100%)`;
-          marks[0].setAttribute('transform',`translate(${x} 0) scale(${dir} 1)`);
-        }
-        if(k>=1){overlay.hidden=true;blade.hidden=true}
+        const elapsed=(now-landedAt)/length;
+        if(elapsed>=.59){
+          if(!overlay.hidden){overlay.hidden=true;blade.hidden=true}
+        }else if(kind==='settings')b.draw(blade,overlay,map(elapsed,0,.59),reverse);
+        if(elapsed>=.80){finish();return}
       }
-      if(t<1)raf=requestAnimationFrame(tick);else finish();
+      raf=requestAnimationFrame(tick);
     }
     raf=requestAnimationFrame(tick);
   }

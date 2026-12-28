@@ -1,8 +1,8 @@
 import {chapter,liveEnergy} from '../alive/director.js?v=9';
 import {letterpress} from './letterpress.js';
 import {SDReading} from '../reading.js';
-import {libraryStage} from './folio.js?v=12';
-import {camera} from './journey.js';
+import {libraryStage} from './folio.js?v=13';
+import {camera} from './journey.js?v=13';
 import {companion} from './mini.js?v=11';
 
 const asset=id=>new URL('./art/'+id+'.webp',import.meta.url).href;

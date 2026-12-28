@@ -7,7 +7,7 @@ import { hashLyricsText, timelineHasAnyLyrics, parseWorldbookLyrics, layoutLyric
 import {attachLetter} from './letter.js';
 import * as AL from './alive/director.js?v=9';
 import {mountStage as ALStage,aliveEntry,galleryArt} from './alive/host.js';
-import {mountStage as AMStage,amaraEntry} from './amara/theme.js?v=13';
+import {mountStage as AMStage,amaraEntry} from './amara/theme.js?v=14';
 export function mountDeck(api,signal){
 
 

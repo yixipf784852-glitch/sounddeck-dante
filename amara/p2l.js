@@ -912,7 +912,7 @@ export class P2LPlayer {
     const gl = this.gl;
     const rt = this.rt;
     const canvas = this.canvas;
-    const ratio = Math.min(2, Math.max(window.devicePixelRatio || 1, this.width <= 640 ? 2 : this.width > 2000 ? 1.65 : 1.32)); // Limit shimmer on the detailed still pose.
+    const ratio = Math.min(2, Math.max(canvas.pixelRatio || globalThis.devicePixelRatio || 1, this.width <= 640 ? 2 : this.width > 2000 ? 1.65 : 1.32)); // Limit shimmer on the detailed still pose.
     const w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;

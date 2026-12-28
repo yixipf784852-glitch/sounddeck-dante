@@ -100,8 +100,12 @@ export function castMotion(){
      lean=.29*breath+.60*(1-p.Reach);accent=1-p.Reach;
      phase=ok>.01?'answer':ask?'listen':p.Reach<.08?'contact':'approach';
    }
-   p.LookX=damp('x',glance,20);p.LookY=damp('y',lift,19);
-   p.Nod=damp('nod',p.LookY*.86+.12*breath+(id==='atlas'?.27*p.LookX:0),8);
+   const seated=id==='menu';
+   p.LookX=damp('x',glance*(seated?.80:1),20);p.LookY=damp('y',lift,19);
+   // A pointer can cross all four rows before a neck has time to turn.
+   // Follow it with the eyes first, keeping the chin close to the collar.
+   p.Nod=damp('nod',seated?.53*p.LookY+.072*breath:
+     p.LookY*.86+.12*breath+(id==='atlas'?.27*p.LookX:0),seated?6.6:8);
    p.Roll=damp('roll',.49*p.LookX+.29*p.LookY+.17*breath,6.7);
    p.Weight=damp('weight',lean,7.4);
    p.Breath=breath;
@@ -119,11 +123,54 @@ export function castMotion(){
  }
  return {step,enter,point,poke,connection,lean(){},get phase(){return phase}};
 }
+// The seated model's jaw straddles Head (15) and Blouse (25); the hair
+// behind the ear is on Veil (37). Register their common edge to the same
+// three points on Head, leaving the lower collar and long strands free.
+function bindSeatedHead(p){
+ const fringe=p.meshes[4];
+ if(p.width!==1024||p.height!==585||p.meshes.length!==39||
+    p.meshes[15].vertices!==90||fringe.vertices!==37)return null;
+ // Two disconnected iris flecks are the final five triangles in Fringe.
+ // Shorten only the draw count; the uploaded element buffer stays intact.
+ const ix=fringe.indices;
+ if(ix.length===93&&ix.subarray(0,78).every(i=>i<28)&&
+    ix.subarray(78).every(i=>i>=28))fringe.indices=ix.subarray(0,78);
+ const head=p.meshVertices(15),B=32,C=72;
+ const bx=head[B]-head[0],by=head[B+1]-head[1],cx=head[C]-head[0],cy=head[C+1]-head[1];
+ const det=bx*cy-by*cx;
+ if(Math.abs(det)<1)return null;
+ // Precompute local coordinates once. Never retain WASM views across updates.
+ const seams=[];
+ for(const i of [25,37,7,8,9]){
+   const v=p.meshVertices(i),links=[];
+   for(let j=0;j<v.length;j+=2){
+     const x=v[j],y=v[j+1],dx=x-head[0],dy=y-head[1];
+     const w=i===25?(1-ramp(y,174,222))*(1-ramp(x,718,747)):
+       i===37?1-ramp(y,178,227):i===7?1-ramp(y,143,178):1-ramp(y,174,230);
+     if(w>0)links.push(j,w,(dx*cy-dy*cx)/det,(dy*bx-dx*by)/det);
+   }
+   seams.push({i,links:new Float32Array(links)});
+ }
+ return function align(){
+   const h=p.meshVertices(15);
+   const a=h[B]-h[0],b=h[B+1]-h[1],c=h[C]-h[0],d=h[C+1]-h[1];
+   for(const {i,links} of seams){
+     const v=p.meshVertices(i);
+     for(let k=0;k<links.length;k+=4){
+       const j=links[k],w=links[k+1],s=links[k+2],t=links[k+3];
+       v[j]+=w*(h[0]+a*s+c*t-v[j]);
+       v[j+1]+=w*(h[1]+b*s+d*t-v[j+1]);
+     }
+   }
+ };
+}
+
 // Round irises stay round. The shader moves UVs inside the actual canthi.
 // The native take also has a full three-axis eyelid rig for offline editing.
 export function prepareCast(p,scene){
  p.behaviors(0);
  p.update(0);
+ p.seatedHead=scene==='menu'?bindSeatedHead(p):null;
  p.lids={};
  for(const [n,i] of ({menu:[13,11],stacks:[12,10],mirror:[18]}[scene]||[]).entries()){
    const m=p.meshes[i],v=p.meshVertices(i),uv=m.uvs;
@@ -148,5 +195,6 @@ export function perform(p,pose){
  }
  for(const name of p.parameters)p.setParameter(name,name==='Close'?0:pose[name]??0);
  p.update(0);
+ p.seatedHead?.();
  p.draw();
 }

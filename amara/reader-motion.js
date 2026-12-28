@@ -2,8 +2,11 @@
 // Reversing the hinge travels through the same 33 authored book positions.
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 const smooth=(x,a,b)=>{const u=clamp((x-a)/(b-a));return u*u*(3-2*u)};
+// Stretch the authored Hermite curve in time, not in hinge space.
+const stretch=1.50/1.149;
 const beats=[[0,0,0],[.209,.18,1.021],[.421,.405,.532],[.501,.448,.596],
-             [.674,.603,.851],[.895,.81,1.043],[1.149,1,0]];
+             [.674,.603,.851],[.895,.81,1.043],[1.149,1,0]]
+            .map(([t,value,slope])=>[t*stretch,value,slope/stretch]);
 const span=beats.at(-1)[0];
 export function hinge(sec){
   if(sec<=0)return 0;
@@ -122,7 +125,7 @@ export function readerMotion(){
       !open?'opening':!running?'held':high?'surge':'reading';
     const page=sin(Math.PI*turn);
     const focus=gazes[glance][0],approach=opened?1-smooth(Book,.57,.94):smooth(Book,.05,.53);
-    // The arms meet the registered nine grips at the neutral rest transform.
+    // The shoulders meet the registered Omni grips at the neutral transform.
     // Unweight the elbows *before* the first grip, then settle into a new pose.
     const planted=opened?open:arm===0;
     seat=clamp(seat+dt*(planted?1/.72:opened?-1/.32:-1/.44));
@@ -161,16 +164,23 @@ export function readerMotion(){
     const lean=follow('lean',.76*dip+.16*focus+.15*page,.24);
     const balance=follow('balance',lean,.41);
     const headTrail=follow('headTrail',nod,.26);
-    // The two fine tips are only fully visible near the final Breeze key.
-    // Let a sustained accent reach it even with a quiet backing track.
+    // The skirt can catch a full gust. Holding every lock at the final
+    // illustrated Breeze key pins the whole silhouette horizontally.
+    const openAir=smooth(Book,.22,.88);
     const target=running?clamp(.29+.37*force+.51*lift):opened?.15:0;
-    const air=follow('air',target*smooth(Book,.22,.88),running?.28:.47);
-    const trailing=follow('trail',air,.275);
-    const hem=follow('hem',air,.37);
+    const fabric=follow('fabric',target*openAir,.35);
+    const hem=follow('hem',fabric,.37);
+    const front=follow('air',target*openAir,running?.29:.43);
+    const trailing=follow('trail',front,.32);
+    const air=.58*front+.42*trailing;
     tempo+=dt*(1.42+.54*air+.082*sin(.56*time));
     drift+=dt*(.195+.188*air+.038*lift);
     const breath=.64*sin(1.45*time-.73+.125*sin(.49*time))+.13*sin(2.35*time)+.18*air;
     const tap=follow('tap',page,.14);
+    // Let the wind breathe between accents even with a constant chorus cue.
+    // Keep the hair below the baked, upturned gust illustration at .75.
+    const breeze=air*(.638+.04*sin(.78*tempo)+.027*sin(tempo*.43+.6))+
+      .025*air*lift;
     const pose={
       Book,Close:Math.max(blink,lids),Sight,Read:-.88*nod+.05*sin(1.3*time)+.08*breath,
       Brows:follow('brow',.36*aim-.28*lift+.15*page+.19*focus,.23),
@@ -178,16 +188,17 @@ export function readerMotion(){
       Incline:nod,Attention:aim,Trail:headTrail-nod,
       Carry:grip*(carry+.064*breath+.11*page),Lean:grip*(lean+.073*breath),
       Balance:grip*balance,Cradle:grip*(.72*carry+.28*lean+.095*sin(tempo*.64)),
-      Breeze:air*(.964+.034*sin(tempo*.91)),
+      Breeze:breeze,WakeSin:sin(tempo),WakeCos:Math.cos(tempo),
+      Drag:clamp((front-trailing)*1.3,-1,1),
       Hem:hem*(.952+.045*sin(tempo*.78)),
-      Brooch:(.17+.13*air)*sin(tempo-.53)+.61*trailing+.071*sin(tempo*1.7),
-      FringeAir:(.105+.165*air)*sin(tempo)+.62*air+.068*sin(tempo*1.52)+.39*(headTrail-nod),
+      Brooch:(.17+.11*air)*sin(tempo-.53)+.49*trailing+.056*sin(tempo*1.7),
+      FringeAir:(.105+.128*air)*sin(tempo)+.52*air+.061*sin(tempo*1.52)+.39*(headTrail-nod),
       Breath:breath,Orbit:sin(drift),Sway:.53*sin(time*1.44-.97)+.14*sin(time*2.17)+.18*air+.12*tap,
       Jewel:.195*sin(time*1.81)+.56*sin(tempo*1.32+.24)*hem,
       Folio1:(.66*sin(tempo*1.71)+.20*sin(tempo*2.73))*air-.56*tap,
       Folio2:(.58*sin(tempo*1.71-.84)+.26*sin(tempo*2.34))*air-.43*page
     };
-    for(let i=0;i<3;i++)pose['Air'+i]=(.32+.61*air)*(.72*sin(tempo-i*.90)+.24*sin(tempo*.48+i*.54))+.17*(air-trailing);
+    for(let i=0;i<3;i++)pose['Air'+i]=(.32+.48*air)*(.72*sin(tempo-i*.90)+.24*sin(tempo*.48+i*.54))+.17*(air-trailing);
     for(let i=0;i<4;i++)pose['Cloth'+i]=(.19+.79*hem)*(.71*sin(tempo*.97-i*.44)+.24*sin(tempo*1.19-.34));
     for(const k in pose)pose[k]=clamp(pose[k],-1,1);
     return pose;
