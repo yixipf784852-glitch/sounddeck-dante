@@ -1,6 +1,6 @@
 // Local PSD2Live web meshes. One WebGL surface, one active rig, no camera or network service.
 import { contours } from './contours.js';
-import { P2LPlayer } from './p2l.js';
+import { P2LPlayer } from './p2l.js?v=14';
 
 import {living} from './motion.js?v=6';
 import {stageDetail} from './details.js?v=6';
@@ -52,7 +52,7 @@ export function mixer(p,scene){
     }
     const span=edges[7][0]-edges[0][0];
     const lid=p.lids[index]={id:side?'BlinkR':'BlinkL',profile:new Float32Array(edges.flat()),
-      x:v[0],y:v[1],du:scale(0)*span*.082,dv:scale(1)*span*.061,line:p.width===2688?2.3:1.18};
+      x:v[0],y:v[1],du:scale(0)*span*.082,dv:scale(1)*span*.061,thick:0,p0x:0,p0y:0,bx:0,by:0,nx:0,ny:0,openArch:-.3,closeBow:.12,closeBase:.04,lowerOpen:.24,outerAtOne:0};
     apertures.push(lid);
   }
   return params=>{

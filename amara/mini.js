@@ -211,7 +211,7 @@ export function companion({toggleBtn:host,panel,state,audioEl,formatTime,getCurr
       attached=amara;
       if(amara){
         const doll=q('.amr-doll');
-        if(!doll.hasAttribute('src'))doll.src=new URL('art/eclipse.svg',import.meta.url).href;
+        if(!doll.hasAttribute('src'))doll.src=new URL('art/eclipse.svg?v=14',import.meta.url).href;
         placeAfterResize();
       }
     }

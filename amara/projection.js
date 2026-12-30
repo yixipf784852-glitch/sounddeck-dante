@@ -60,7 +60,7 @@ export function projection(canvas,local,drive,sample,commit,reset){
     release();scene=name;active=true;
     if(name!=='reader')drive.enter(name);
     try{
-      const worker=job=new Worker(new URL('./rig-worker.js?v=13',import.meta.url),{type:'module'});
+      const worker=job=new Worker(new URL('./rig-worker.js?v=30',import.meta.url),{type:'module'});
       timer=setTimeout(()=>{if(worker===job)fallback()},12000);
       worker.onerror=e=>{e.preventDefault();if(worker===job)fallback()};
       worker.onmessage=({data})=>{

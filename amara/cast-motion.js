@@ -165,18 +165,37 @@ function bindSeatedHead(p){
  };
 }
 
-// Round irises stay round. The shader moves UVs inside the actual canthi.
-// The native take also has a full three-axis eyelid rig for offline editing.
+const EYE_SPECS={
+ menu:[
+  {eye:13,lash:12,w0:[[4,.84],[3,.15],[5,.01]],w1:[[0,.45],[1,.47],[2,.08]],openArch:-.27,closeBow:.120,closeBase:.045,lowerOpen:.23,outerAtOne:0,thick:.078},
+  {eye:11,lash:10,w0:[[6,.46],[5,.54]],w1:[[0,.20],[1,.74],[2,.06]],openArch:-.33,closeBow:.135,closeBase:.055,lowerOpen:.27,outerAtOne:1,thick:.075}
+ ],
+ stacks:[
+  {eye:12,lash:11,w0:[[10,.55],[9,.45]],w1:[[4,.65],[5,.35]],openArch:-.26,closeBow:.150,closeBase:.035,lowerOpen:.26,outerAtOne:0,thick:.072},
+  {eye:10,lash:9,w0:[[7,.65],[6,.35]],w1:[[3,.72],[2,.28]],openArch:-.38,closeBow:.135,closeBase:.035,lowerOpen:.26,outerAtOne:1,thick:.080}
+ ],
+ mirror:[
+  {eye:18,lash:17,w0:[[0,1]],w1:[[5,.70],[4,.30]],openArch:-.24,closeBow:.180,closeBase:.040,lowerOpen:.31,outerAtOne:0,thick:.070}
+ ]
+};
+
+function sampleAnchor(v,weights){
+ let x=0,y=0;
+ for(const [idx,w] of weights){x+=v[idx*2]*w;y+=v[idx*2+1]*w}
+ return [x,y];
+}
+
+// Round irises stay round. Skull-aligned canthus basis tracks head roll/nod while
+// upper & lower lids converge strictly parallel to the tilted facial axis.
 export function prepareCast(p,scene){
  p.behaviors(0);
  p.update(0);
  p.seatedHead=scene==='menu'?bindSeatedHead(p):null;
  p.lids={};
- for(const [n,i] of ({menu:[13,11],stacks:[12,10],mirror:[18]}[scene]||[]).entries()){
-   const m=p.meshes[i],v=p.meshVertices(i),uv=m.uvs;
-   const rows=contours[scene][n].slice();
-   while(rows.length<8)rows.push(rows.at(-1));
-   const s=rows[7][0]-rows[0][0];
+ for(const spec of (EYE_SPECS[scene]||[])){
+   const i=spec.eye,m=p.meshes[i],v=p.meshVertices(i),uv=m.uvs;
+   const [p0x,p0y]=sampleAnchor(v,spec.w0),[p1x,p1y]=sampleAnchor(v,spec.w1);
+   const span=Math.hypot(p1x-p0x,p1y-p0y)||18;
    function ratio(j){
      let a=0,b=0;
      for(let k=j+2;k<v.length;k+=2){
@@ -184,8 +203,8 @@ export function prepareCast(p,scene){
      }
      return b?a/b:0;
    }
-   p.lids[i]={profile:new Float32Array(rows.flat()),line:p.width===1024?1.16:2.1,
-     x:v[0],y:v[1],dx:s*.101*ratio(0),dy:s*.081*ratio(1),closed:0,u:0,v:0};
+   p.lids[i]={...spec,dx:span*.101*ratio(0),dy:span*.081*ratio(1),
+     p0x,p0y,bx:1/span,by:0,nx:0,ny:1/span,closed:0,u:0,v:0};
  }
  p.apertures=Object.values(p.lids);
 }
@@ -196,5 +215,28 @@ export function perform(p,pose){
  for(const name of p.parameters)p.setParameter(name,name==='Close'?0:pose[name]??0);
  p.update(0);
  p.seatedHead?.();
+ for(const lid of p.apertures){
+   const ev=p.meshVertices(lid.eye);
+   const [p0x,p0y]=sampleAnchor(ev,lid.w0),[p1x,p1y]=sampleAnchor(ev,lid.w1);
+   const ex=p1x-p0x,ey=p1y-p0y,L=Math.hypot(ex,ey)||1;
+   const tx=ex/L,ty=ey/L,nx=-ty,ny=tx;
+   lid.p0x=p0x;lid.p0y=p0y;
+   lid.bx=tx/L;lid.by=ty/L;lid.nx=nx/L;lid.ny=ny/L;
+   const c=lid.closed;
+   if(c>.0005&&lid.lash>=0&&p.meshes[lid.lash]){
+     const cUp=c*(1.10-.10*c),lv=p.meshVertices(lid.lash);
+     for(let j=0;j<lv.length;j+=2){
+       const dx=lv[j]-p0x,dy=lv[j+1]-p0y;
+       const ls=(dx*tx+dy*ty)/L,ln=(dx*nx+dy*ny)/L;
+       const sc=Math.max(.0001,Math.min(1,ls));
+       const arch=Math.sin(PI*Math.pow(sc,.96));
+       const sOpen=lid.openArch*Math.pow(Math.max(.0001,arch),.85);
+       const sClose=lid.closeBase+lid.closeBow*arch;
+       const lnNew=sOpen+(sClose-sOpen)*cUp+(ln-sOpen)*(1-.60*c);
+       lv[j]=p0x+ls*L*tx+lnNew*L*nx;
+       lv[j+1]=p0y+ls*L*ty+lnNew*L*ny;
+     }
+   }
+ }
  p.draw();
 }

@@ -105,7 +105,7 @@
 #st-music-sounddeck-toggle[data-theme=amara][data-amr-folding] .amr-mini{opacity:0}
 .amr-fold{position:fixed;pointer-events:none;z-index:2147483600;width:164px;height:168px;perspective:420px;transform-origin:50% 82%;filter:drop-shadow(0 3px 2px #23120a88)}
 .amr-fold>*{position:absolute;display:block;inset:0;pointer-events:none;background:transparent url(art/leaves.webp) center/100% 100% no-repeat;transform-origin:50% 78%}
-.amr-fold>span{background-image:url(art/eclipse.svg)}
+.amr-fold>span{background-image:url(art/eclipse.svg?v=14)}
 .amr-fold>i:nth-child(2){clip-path:inset(0 50% 0 0)}
 .amr-fold>i:nth-child(3){clip-path:inset(0 0 0 50%)}
 @media(prefers-reduced-motion:reduce){.amr-fold{display:none!important}}

@@ -825,7 +825,7 @@ export function mountP5R({
           <div class="p5-api-slot is-lead" data-p5-api-slot="1">
             <span class="p5-as-num">01</span>
             <div class="p5-as-body">
-              <div class="p5-as-hdr"><span class="p5-as-title">中转接口 Base URL</span><span class="p5-as-tag">RELAY</span></div>
+              <div class="p5-as-hdr"><span class="p5-as-title">中转接口 Base URL</span><span class="p5-as-tag" data-p5-api="proto-tag" style="cursor:pointer" title="点击切换接口协议：AUTO (自动识别) / RESP (/v1/responses) / CHAT (/v1/chat/completions)">AUTO · 协议</span></div>
               <input type="text" class="p5-as-input" data-p5-api="url" placeholder="https://your-relay.com/v1" autocomplete="off" />
             </div>
           </div>
@@ -1655,12 +1655,14 @@ export function mountP5R({
   const nativeConnStatus = panel.querySelector('#st-music-sounddeck-conn-status');
   const nativeModelSelect = panel.querySelector('#st-music-sounddeck-model-select');
   const nativeModelInput = panel.querySelector('#st-music-sounddeck-model');
+  const nativeProtoSelect = panel.querySelector('#st-music-sounddeck-api-protocol');
   const nativeFmtSelect = panel.querySelector('#st-music-sounddeck-fmt');
   const nativeDepthInput = panel.querySelector('#st-music-sounddeck-depth');
   const nativeScanCheck = panel.querySelector('#st-music-sounddeck-scan');
   const nativeCacheCheck = panel.querySelector('#st-music-sounddeck-cache-audio');
 
   const p5ApiUrl = panel.querySelector('[data-p5-api="url"]');
+  const p5ProtoTag = panel.querySelector('[data-p5-api="proto-tag"]');
   const p5ApiKey = panel.querySelector('[data-p5-api="key"]');
   const p5ApiStatus = panel.querySelector('[data-p5-api="status"]');
   const p5ModelSelect = panel.querySelector('[data-p5-api="model-select"]');
@@ -1673,6 +1675,13 @@ export function mountP5R({
   const p5ScanSp = panel.querySelector('[data-p5-api="scan-sp"]');
   const p5CacheSp = panel.querySelector('[data-p5-api="cache-sp"]');
   const p5SkillRows = Array.from(panel.querySelectorAll('.p5-skill-row'));
+
+  const PROTO_META = {
+    auto: 'AUTO · 自动协议',
+    responses: 'RESP · /v1/responses',
+    chat: 'CHAT · /v1/chat',
+  };
+  const PROTO_ORDER = ['auto', 'responses', 'chat'];
 
   const FMT_META = {
     input_audio: { label: 'input_audio 标准流', code: 'AUDIO' },
@@ -1709,6 +1718,11 @@ export function mountP5R({
     if (p5ModelInput && nativeModelInput && hostDoc.activeElement !== p5ModelInput) {
       p5ModelInput.value = nativeModelInput.value || '';
     }
+    if (nativeProtoSelect && p5ProtoTag) {
+      const pv = nativeProtoSelect.value || 'auto';
+      p5ProtoTag.textContent = PROTO_META[pv] || PROTO_META.auto;
+      p5ProtoTag.classList.toggle('is-pink', pv === 'responses');
+    }
     if (nativeFmtSelect) {
       const fm = FMT_META[nativeFmtSelect.value] || FMT_META.input_audio;
       if (p5FmtTxt) p5FmtTxt.textContent = `载荷格式 · ${fm.label}`;
@@ -1734,6 +1748,15 @@ export function mountP5R({
       p5SkillRows.forEach((r, i) => r.classList.toggle('is-focused', i === idx));
     }, { signal });
   });
+
+  p5ProtoTag?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!isActive() || !nativeProtoSelect) return;
+    const cur = PROTO_ORDER.indexOf(nativeProtoSelect.value);
+    nativeProtoSelect.value = PROTO_ORDER[(cur + 1) % PROTO_ORDER.length];
+    nativeProtoSelect.dispatchEvent(new hostWin.Event('change', { bubbles: true }));
+    syncApiNativeMirrors();
+  }, { signal });
 
   p5ApiUrl?.addEventListener('input', () => {
     if (!nativeApiUrl) return;

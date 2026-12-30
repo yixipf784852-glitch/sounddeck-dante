@@ -185,7 +185,7 @@ export function camera({panel,stage,actor,enabled,signal}){
     const focus=plate==='menu'?'68% 24%':plate==='play'||plate==='rest'?'30% 32%':'50% 40%';
     const w=rect.width,h=rect.height,dx=book.left+book.width*.5-rect.left-w*.5,dy=book.top+book.height*.40-rect.top-h*.5;
     Object.assign(cover.style,{left:rect.x+'px',top:rect.y+'px',width:w+'px',height:h+'px',backgroundPosition:focus,
-      backgroundColor:plate==='menu'?'#292627':'#d9d5cc',backgroundImage:'url("'+new URL('art/'+plate+'.webp',import.meta.url).href+'")'});
+      backgroundColor:plate==='menu'?'#292627':'#d9d5cc',backgroundImage:'url("'+new URL('art/'+plate+'.webp'+(plate==='rest'||plate==='play'?'?v=24':''),import.meta.url).href+'")'});
     const end=`translate(${dx}px,${dy}px) scale(${Math.min(book.width/w,book.height/h)*.8})`;
     const path=[{opacity:opening?0:1,transform:'none',clipPath:'inset(0% round 0%)',offset:0},
       {opacity:.96,transform:'scale(.99)',clipPath:'inset(0% round 0%)',offset:.075},

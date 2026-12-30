@@ -472,7 +472,7 @@ const amaraPolicy=policy
   +'仅当语义明确撤回、自我否定或改口时，才用 rewrite 划去原句中的被否定部分，未指定 emph 时划整句。一般换场和强拍不要划线，避免连续使用醒目样式。'
   +'emph 只从本行 text 原样截取一个连续片段，完整保留字素、空格、标点和大小写。不能拆分组合字或表情，不可引用其他行。除这段引用外绝不输出歌词、改写或补字。'
   +'只指定排版意图，禁止返回 HTML、CSS、脚本、坐标、链接、接口或播放命令。';
-export async function directText(sheet,summary,url,config,signal,theme=''){
+export async function directText(sheet,summary,url,config,signal,theme='',sendFn=null){
   const amara=theme==='amara';
   const data=directorRequest(sheet,summary);
   if(amara)data.allowed={...vocabulary,typeset:typeStyles,emph:'本行连续原文，完整字素',layer:['front','behind']};
@@ -483,12 +483,21 @@ export async function directText(sheet,summary,url,config,signal,theme=''){
     const frame=summary.rms.slice(i*5,i*5+5);
     return roundTime(frame.reduce((a,b)=>a+b,0)/frame.length/255);
   });
-  const response=await fetch(url,{method:'POST',signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+config.apiKey},
-    body:JSON.stringify({model:config.model,temperature:.2,messages:[{role:'system',content:amara?amaraPolicy:policy},{role:'user',content:JSON.stringify(data)}]})});
-  if(!response.ok)throw Error('HTTP '+response.status);
-  const body=(await response.json())?.choices?.[0]?.message?.content;
-  const raw=Array.isArray(body)?body.map(p=>p.text||'').join(''):String(body||'');
-  const patch=JSON.parse(raw.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''));
+  let raw;
+  if(typeof sendFn==='function'){
+    raw=await sendFn({systemPrompt:amara?amaraPolicy:policy,userText:JSON.stringify(data),temperature:.2,signal});
+  }else{
+    const response=await fetch(url,{method:'POST',signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+config.apiKey},
+      body:JSON.stringify({model:config.model,temperature:.2,messages:[{role:'system',content:amara?amaraPolicy:policy},{role:'user',content:JSON.stringify(data)}]})});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const body=(await response.json())?.choices?.[0]?.message?.content;
+    raw=Array.isArray(body)?body.map(p=>p.text||'').join(''):String(body||'');
+  }
+  const clean=String(raw||'').trim();
+  const fenced=clean.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate=fenced?fenced[1].trim():clean;
+  const sIdx=candidate.indexOf('{'),eIdx=candidate.lastIndexOf('}');
+  const patch=JSON.parse(sIdx>=0&&eIdx>sIdx?candidate.slice(sIdx,eIdx+1):candidate);
   if(!Array.isArray(patch?.segments)||patch.segments.some(s=>!s||!['index','layout','palette','exit','energy','lines'].every(k=>Object.hasOwn(s,k))))throw Error('分镜缺少必填项');
   return acceptDirection(sheet,patch,null,amara);
 }

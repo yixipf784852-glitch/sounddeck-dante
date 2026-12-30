@@ -2,21 +2,13 @@
 // Reversing the hinge travels through the same 33 authored book positions.
 const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
 const smooth=(x,a,b)=>{const u=clamp((x-a)/(b-a));return u*u*(3-2*u)};
-// Stretch the authored Hermite curve in time, not in hinge space.
-const stretch=1.50/1.149;
-const beats=[[0,0,0],[.209,.18,1.021],[.421,.405,.532],[.501,.448,.596],
-             [.674,.603,.851],[.895,.81,1.043],[1.149,1,0]]
-            .map(([t,value,slope])=>[t*stretch,value,slope/stretch]);
-const span=beats.at(-1)[0];
+// Single smooth C^2 quintic bell-velocity curve (zero mid-turn pause, matching approved v9 50/60FPS Live2D motion).
+const span=1.24;
 export function hinge(sec){
   if(sec<=0)return 0;
-  for(let i=1;i<beats.length;i++){
-    const [b,v,dv]=beats[i];
-    if(sec>b)continue;
-    const [a,u,du]=beats[i-1],h=b-a,q=(sec-a)/h;
-    return u+(v-u)*q*q*(3-2*q)+h*q*(1-q)*((1-q)*du-q*dv);
-  }
-  return 1;
+  if(sec>=span)return 1;
+  const u=clamp(sec/span);
+  return u*u*u*(10+u*(-15+6*u));
 }
 
 const blinkGaps=[4.61,3.45,5.23,4.13,3.84,5.67,3.21];
@@ -28,7 +20,7 @@ export function readerMotion(){
   let nextBlink=2.45,blinkAt=-2,blinkIndex=0,glance=0,nextGlance=2.8;
   let wind=.35,power=.35,chorus=false,impact=0,word=0,phrase=0;
   let readingTime=0,interval=15.4,flips=0,turnKind='',phase='idle';
-  let high=false,drift=0,highAge=0;
+  let high=false,drift=0,highAge=0,wheelSpin=0,wheelSpeed=0;
   // Poses follow time spent in the state, not the song playhead. A seek,
   // pause or new source cannot jump to a different part of a gesture.
   let seat=0,age=0,state='',verse=0,changeAt=4.1,glanceBack=false;
@@ -39,6 +31,7 @@ export function readerMotion(){
     if(!opened&&arm>0){
       filtered={};high=false;
     }
+    wheelSpeed=0;
     arm=opened?span:0;velocity=delay=turn=0;turnKind='';
     phase=opened?running?'reading':'held':'idle';
   }
@@ -158,8 +151,8 @@ export function readerMotion(){
     const dip=follow('dip',nod,.18);
     const relax=paused?smooth(age,.19,.48)*(1-smooth(age,1.14,1.59)):0;
     const lids=follow('restingLids',Math.max(relax,.23*aim),.065);
-    const gathered=listen?.23+.33*turnBack:paused?.37-.12*turnBack:
-      singing?-.69+.82*turnBack:reading?.86-.54*turnBack:turn?.78:0;
+    const gathered=listen?.18+.22*turnBack:paused?.25-.10*turnBack:
+      singing?-.15+.32*turnBack:reading?.46-.30*turnBack:turn?.52:0;
     const carry=follow('carry',follow('elbows',gathered,.16),.23);
     const lean=follow('lean',.76*dip+.16*focus+.15*page,.24);
     const balance=follow('balance',lean,.41);
@@ -175,6 +168,14 @@ export function readerMotion(){
     const air=.58*front+.42*trailing;
     tempo+=dt*(1.42+.54*air+.082*sin(.56*time));
     drift+=dt*(.195+.188*air+.038*lift);
+    // Damped heavy-bronze angular physics for the 3D armillary sphere:
+    // stationary at standby, smooth spin-up on play, chorus acceleration + page
+    // impulse, and stately inertia deceleration on pause/stop (never snaps back).
+    const wheelTarget=running?(.48+.54*force+.44*lift+.55*page):0;
+    wheelSpeed=wheelTarget+(wheelSpeed-wheelTarget)*Math.exp(-dt/(running?.55:1.15));
+    if(wheelSpeed<.0008&&!running)wheelSpeed=0;
+    wheelSpin=(wheelSpin+dt*wheelSpeed)%(Math.PI*240);
+    const wheelGlow=follow('wheelGlow',running?clamp(.22+.42*force+.36*lift):0,.38);
     const breath=.64*sin(1.45*time-.73+.125*sin(.49*time))+.13*sin(2.35*time)+.18*air;
     const tap=follow('tap',page,.14);
     // Let the wind breathe between accents even with a constant chorus cue.
@@ -201,6 +202,11 @@ export function readerMotion(){
     for(let i=0;i<3;i++)pose['Air'+i]=(.32+.48*air)*(.72*sin(tempo-i*.90)+.24*sin(tempo*.48+i*.54))+.17*(air-trailing);
     for(let i=0;i<4;i++)pose['Cloth'+i]=(.19+.79*hem)*(.71*sin(tempo*.97-i*.44)+.24*sin(tempo*1.19-.34));
     for(const k in pose)pose[k]=clamp(pose[k],-1,1);
+    // Unbounded continuous rotation angle for the 3D astrolabe (must stay unclamped).
+    pose.WheelSpin=wheelSpin;
+    pose.WheelGlow=wheelGlow;
+    pose.WheelPulse=page;
+    pose.BookDir=opened?1:-1;
     return pose;
   }
   return {transport,cue,step,get phase(){return phase},get leaf(){return turn},get kind(){return turnKind}};

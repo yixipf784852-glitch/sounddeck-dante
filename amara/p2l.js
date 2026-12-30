@@ -154,11 +154,14 @@ vec4 composite(vec4 s) {
 
 // A mesh's fragment on premultiplied texels: multiply, then screen, then opacity.
 const MESH = `
-// ÅMARA eye material. Keep the original painted iris round until the lids occlude it.
+// ÅMARA eye material. Skull-aligned (-45.6 deg on menu) canthus frame (s, n): keeps iris round
+// while upper & lower lids converge parallel to the true facial brow/eye axis.
 varying vec2 vPaper;
 uniform vec4 lid;
+uniform vec4 lidBasis;
+uniform vec4 lidShape;
+uniform float lidBase;
 uniform vec2 glance;
-uniform vec3 profile[8];
 uniform sampler2D tex;
 uniform vec3 multiply;
 uniform vec3 screen;
@@ -167,24 +170,47 @@ varying vec2 vUv;
 void main() {
   vec4 c = texture2D(tex, vUv);
   if(lid.w > 0.0){
-    vec2 xy = vPaper - lid.xy;
-    vec2 bounds = profile[0].yz;
-    for(int i=1;i<8;i++){
-      vec3 a=profile[i-1],b=profile[i];
-      bounds = mix(bounds,b.yz,clamp((xy.x-a.x)/max(0.01,b.x-a.x),0.0,1.0));
+    vec2 d = vPaper - lid.xy;
+    float s = dot(d, lidBasis.xy);
+    float n = dot(d, lidBasis.zw);
+    float sc = clamp(s, 0.0001, 1.0);
+    float arch = sin(3.14159265 * pow(sc, 0.96));
+    float nOpen = lidShape.x * pow(max(arch, 0.0001), 0.85);
+    float nBotRest = lidShape.z * arch + 0.03;
+    float r = clamp((n - nOpen) / max(0.08, nBotRest - nOpen), 0.0, 1.0);
+    float inner = smoothstep(0.02, 0.28, r) * (1.0 - smoothstep(0.72, 0.98, r)) * smoothstep(0.02, 0.24, min(sc, 1.0 - sc));
+    c = texture2D(tex, vUv - glance * inner);
+    if(lid.z > 0.001){
+      float cz = lid.z;
+      float sOut = lidShape.w > 0.5 ? sc : (1.0 - sc);
+      float flick = -0.024 * smoothstep(0.76, 1.0, sOut);
+      float nClose = lidBase + lidShape.y * arch + flick;
+      float cUp = cz * (1.10 - 0.10 * cz);
+      float cLow = cz * cz;
+      float nTop = mix(nOpen, nClose, cUp);
+      float nBot = mix(nBotRest, nClose, cLow);
+      float fAp = 0.024;
+      float aperture = smoothstep(-fAp, fAp, n - nTop) * smoothstep(-fAp, fAp, nBot - n) * (1.0 - smoothstep(0.90, 0.98, cz));
+      float irisShadow = 1.0 - 0.26 * smoothstep(0.05, 0.50, cz) * (1.0 - smoothstep(0.0, 0.15, n - nTop));
+      vec3 eyeRgb = c.rgb * (aperture * irisShadow);
+      float eyeA = c.a * aperture;
+
+      float sOutRaw = lidShape.w > 0.5 ? s : (1.0 - s);
+      float veilUp = smoothstep(0.16, 0.46, cz) * smoothstep(0.68, 0.90, sOutRaw) * (1.0 - smoothstep(nTop - 0.05, nTop - 0.005, n));
+      vec3 skinPm = vec3(0.918, 0.863, 0.878) * veilUp;
+      eyeRgb = skinPm + eyeRgb * (1.0 - veilUp);
+      eyeA = veilUp + eyeA * (1.0 - veilUp);
+
+      float spanFade = smoothstep(-0.02, 0.08, sOutRaw) * (1.0 - smoothstep(0.92, 1.02, sOutRaw));
+      float thick = lid.w * (0.45 + 0.68 * sin(3.14159265 * pow(max(clamp(sOutRaw, 0.0, 1.0), 0.0001), 0.72))) * (1.0 - 0.16 * cz);
+      float dist = n - nTop;
+      float lashIn = smoothstep(0.06, 0.44, cz);
+      float coreA = (1.0 - smoothstep(0.18 * thick, 0.85 * thick, abs(dist + 0.12 * thick))) * spanFade * lashIn;
+      float glowA = (1.0 - smoothstep(0.35 * thick, 1.65 * thick, abs(dist + 0.42 * thick))) * spanFade * lashIn * 0.52 * (1.0 - coreA);
+      float lashA = clamp(coreA + glowA, 0.0, 1.0);
+      vec3 lashRgb = vec3(0.33, 0.125, 0.09) * coreA + vec3(0.59, 0.24, 0.155) * glowA;
+      c = vec4(lashRgb + eyeRgb * (1.0 - lashA), lashA + eyeA * (1.0 - lashA));
     }
-    float h=max(0.1,bounds.y-bounds.x);
-    float s=clamp((xy.x-profile[0].x)/(profile[7].x-profile[0].x),0.,1.);
-    float r=(xy.y-bounds.x)/h;
-    float inner=smoothstep(.01,.29,r)*(1.-smoothstep(.72,.99,r))*smoothstep(.015,.24,min(s,1.-s));
-    c=texture2D(tex,vUv-glance*inner);
-    float meet=mix(profile[0].z,profile[7].z,s)+lid.w*(4.0*s*(1.0-s)-0.5);
-    float top=mix(bounds.x,meet,lid.z);
-    float bottom=mix(bounds.y,meet,lid.z);
-    float feather=0.68*lid.w;
-    float aperture=smoothstep(-feather,feather,min(xy.y-top,bottom-xy.y))*(1.0-smoothstep(0.89,1.,lid.z));
-    float ink=(1.-smoothstep(.34*lid.w,1.18*lid.w,abs(xy.y-top)))*smoothstep(.04,.44,lid.z);
-    if(lid.z>.001)c=mix(c,vec4(mix(c.rgb*aperture,vec3(.38,.16,.105)*c.a,ink),c.a*mix(aperture,1.,ink)),smoothstep(.0,.16,lid.z));
   }
   c.rgb *= multiply;
   c.rgb += screen * c.a - c.rgb * screen;
@@ -513,7 +539,7 @@ export class P2LPlayer {
       gl.linkProgram(program);
       if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
       const loc = {};
-      const names = ["glance","lid","profile[0]","view", "tex", "multiply", "screen", "opacity", "maskTexture", "maskMode", "layer", "destination", "targetSize", "colorBlend", "alphaBlend"];
+      const names = ["glance","lid","lidBasis","lidShape","lidBase","view", "tex", "multiply", "screen", "opacity", "maskTexture", "maskMode", "layer", "destination", "targetSize", "colorBlend", "alphaBlend"];
       for (const name of names) loc[name] = gl.getUniformLocation(program, name);
       gl.useProgram(program);
       if (loc.tex) gl.uniform1i(loc.tex, 0);
@@ -1095,13 +1121,16 @@ export class P2LPlayer {
     gl.uniform3f(loc.screen, colors[3], colors[4], colors[5]);
     const lid = this.lids?.[m];
     if(lid){
-      const xy=this.meshVertices(m);
-      gl.uniform4f(loc.lid,xy[0]-lid.x,xy[1]-lid.y,lid.closed,lid.line);
+      gl.uniform4f(loc.lid,lid.p0x,lid.p0y,lid.closed,lid.thick);
+      gl.uniform4f(loc.lidBasis,lid.bx,lid.by,lid.nx,lid.ny);
+      gl.uniform4f(loc.lidShape,lid.openArch,lid.closeBow,lid.lowerOpen,lid.outerAtOne);
+      gl.uniform1f(loc.lidBase,lid.closeBase);
       gl.uniform2f(loc.glance,lid.u,lid.v);
-      gl.uniform3fv(loc["profile[0]"],lid.profile);
     }else gl.uniform4f(loc.lid,0,0,0,0);
     const lash = this.lids?.[m+1];
-    gl.uniform1f(loc.opacity, Math.min(opacity, 1)*(lash?Math.max(0,1-5*lash.closed):1));
+    const lc = lash ? Math.min(1, Math.max(0, (lash.closed - 0.08) / 0.40)) : 0;
+    const lashFade = 1 - lc * lc * (3 - 2 * lc);
+    gl.uniform1f(loc.opacity, Math.min(opacity, 1)*lashFade);
     gl.uniform1i(loc.maskMode, mesh.masks.length === 0 ? 0 : mesh.invertMask ? 2 : 1);
     this.drawMesh(m);
     this.touch(target, r);

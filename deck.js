@@ -1,13 +1,13 @@
 // SoundDeck — 音律解析
 
 import { mountPoorPoor, phoneShell, poorPoorEntry } from './poorpoor/theme.js';
-import { mountP5R, callingCardShell, p5rEntry } from './p5r/theme.js?v=18';
+import { mountP5R, callingCardShell, p5rEntry } from './p5r/theme.js?v=19';
 import {setupTitles} from './reading.js';
 import { hashLyricsText, timelineHasAnyLyrics, parseWorldbookLyrics, layoutLyricsIntoSegments, buildTextOnlyLyricAlignPrompt, parseTextOnlyLyricAlignResponse } from './wb-lyrics-sync.js';
 import {attachLetter} from './letter.js';
-import * as AL from './alive/director.js?v=9';
-import {mountStage as ALStage,aliveEntry,galleryArt} from './alive/host.js';
-import {mountStage as AMStage,amaraEntry} from './amara/theme.js?v=14';
+import * as AL from './alive/director.js?v=10';
+import {mountStage as ALStage,aliveEntry,galleryArt} from './alive/host.js?v=2';
+import {mountStage as AMStage,amaraEntry} from './amara/theme.js?v=35';
 export function mountDeck(api,signal){
 
 
@@ -85,6 +85,7 @@ export function mountDeck(api,signal){
     baseUrl: 'https://api.openai.com/v1',
     apiKey: '',
     model: 'gemini-4-neon',
+    apiProtocol: 'auto',
     audioFormat: 'input_audio',
     mode: 'focus',
     theme: 'haraguchi',
@@ -291,7 +292,7 @@ export function mountDeck(api,signal){
       reader.onload = () => {
         const dataUrl = String(reader.result || '');
         const idx = dataUrl.indexOf(',');
-        resolve(idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl);
+        resolve((idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl).replace(/\s+/g, ''));
       };
       reader.onerror = () => reject(reader.error || new Error('读取音频文件失败'));
       reader.readAsDataURL(blob);
@@ -426,6 +427,24 @@ export function mountDeck(api,signal){
       };
     }
     return { type: 'input_audio', input_audio: { data: prepared.base64Data, format: prepared.fmt } };
+  }
+
+  function buildResponsesAudioContentPart(prepared, formatMode, legacyNested = false) {
+    const dataUri = `data:${prepared.mime};base64,${prepared.base64Data}`;
+    if (formatMode === 'image_url') {
+      return { type: 'input_image', image_url: dataUri };
+    }
+    if (formatMode === 'file') {
+      return {
+        type: 'input_file',
+        filename: prepared.filename,
+        file_data: dataUri,
+      };
+    }
+    if (legacyNested) {
+      return { type: 'input_audio', input_audio: { data: prepared.base64Data, format: prepared.fmt } };
+    }
+    return { type: 'input_audio', audio_url: dataUri };
   }
 
   function compressImageToDataUrl(blobOrUrl, maxDim = 340) {
@@ -867,6 +886,7 @@ export function mountDeck(api,signal){
   function normalizeBaseRoot(baseUrl) {
     let clean = String(baseUrl || '').trim().replace(/\/+$/, '');
     clean = clean.replace(/\/chat\/completions$/i, '');
+    clean = clean.replace(/\/responses$/i, '');
     clean = clean.replace(/\/models$/i, '');
     return clean;
   }
@@ -874,13 +894,322 @@ export function mountDeck(api,signal){
   function buildCompletionsUrl(baseUrl) {
     const root = normalizeBaseRoot(baseUrl);
     if (!root) return '';
-    return /\/v1$/i.test(root) ? `${root}/chat/completions` : `${root}/v1/chat/completions`;
+    return /\/v\d+(?:beta\d*)?$/i.test(root) ? `${root}/chat/completions` : `${root}/v1/chat/completions`;
+  }
+
+  function buildResponsesUrl(baseUrl) {
+    const root = normalizeBaseRoot(baseUrl);
+    if (!root) return '';
+    return /\/v\d+(?:beta\d*)?$/i.test(root) ? `${root}/responses` : `${root}/v1/responses`;
   }
 
   function buildModelsUrl(baseUrl) {
     const root = normalizeBaseRoot(baseUrl);
     if (!root) return '';
-    return /\/v1$/i.test(root) ? `${root}/models` : `${root}/v1/models`;
+    return /\/v\d+(?:beta\d*)?$/i.test(root) ? `${root}/models` : `${root}/v1/models`;
+  }
+
+  function isResponsesNativeModel(model) {
+    const m = String(model || '').trim();
+    if (!m) return false;
+    return /(?:^|[\/:])(?:gpt-?6(?:\b|[.\-_a-z0-9])|codex\b)|(?:^|[-_.])(?:astra|codex)(?:\b|[-_.0-9])/i.test(m);
+  }
+
+  function isReasoningNoTempModel(model) {
+    const m = String(model || '').trim();
+    if (!m) return false;
+    return /(?:^|[\/:])(?:gpt-?[56](?:\b|[.\-_a-z0-9])|o[134](?:\b|[-_a-z0-9])|codex\b)|(?:^|[-_.])(?:astra|codex)(?:\b|[-_.0-9])/i.test(m);
+  }
+
+  function resolveApiProtocol(cfg) {
+    const pref = String(cfg?.apiProtocol || 'auto').toLowerCase();
+    if (pref === 'responses') return 'responses';
+    if (pref === 'chat') return 'chat';
+    const rawUrl = String(cfg?.baseUrl || '').trim().replace(/\/+$/, '');
+    if (/\/responses$/i.test(rawUrl)) return 'responses';
+    if (/\/chat\/completions$/i.test(rawUrl)) return 'chat';
+    if (isResponsesNativeModel(cfg?.model)) return 'responses';
+    return 'chat';
+  }
+
+  function extractTextFromParsedResponse(data) {
+    if (!data || typeof data !== 'object') return '';
+    const root = data.response && typeof data.response === 'object' ? data.response : data;
+
+    if (Array.isArray(root.output)) {
+      const chunks = [];
+      const refusals = [];
+      for (const item of root.output) {
+        if (!item || typeof item !== 'object') continue;
+        if (Array.isArray(item.content)) {
+          for (const part of item.content) {
+            if (typeof part === 'string') {
+              chunks.push(part);
+            } else if (part && typeof part === 'object') {
+              if (part.type === 'refusal' && part.refusal) {
+                refusals.push(String(part.refusal));
+              } else if (typeof part.text === 'string' && part.text) {
+                chunks.push(part.text);
+              } else if (typeof part.output_text === 'string' && part.output_text) {
+                chunks.push(part.output_text);
+              }
+            }
+          }
+        } else if (typeof item.content === 'string' && item.content) {
+          chunks.push(item.content);
+        } else if ((item.type === 'output_text' || item.type === 'text') && typeof item.text === 'string') {
+          chunks.push(item.text);
+        }
+      }
+      if (chunks.length > 0) return chunks.join('\n').trim();
+      if (refusals.length > 0) throw new Error(`模型拒绝响应：${refusals.join(' ')}`);
+    }
+
+    if (typeof root.output_text === 'string' && root.output_text.trim()) {
+      return root.output_text.trim();
+    }
+
+    const choice = root.choices?.[0];
+    if (choice) {
+      const msg = choice.message || choice.delta;
+      if (msg?.refusal) throw new Error(`模型拒绝响应：${msg.refusal}`);
+      const rawContent = msg?.content;
+      if (Array.isArray(rawContent)) {
+        const joined = rawContent
+          .map((p) => (typeof p === 'string' ? p : p?.text || p?.output_text || ''))
+          .join('\n')
+          .trim();
+        if (joined) return joined;
+      } else if (typeof rawContent === 'string' && rawContent.trim()) {
+        return rawContent.trim();
+      }
+      if (typeof choice.text === 'string' && choice.text.trim()) {
+        return choice.text.trim();
+      }
+    }
+
+    if (root.error) {
+      const errMsg = typeof root.error === 'string' ? root.error : root.error?.message || JSON.stringify(root.error);
+      throw new Error(`副 API 返回错误：${String(errMsg).slice(0, 220)}`);
+    }
+
+    return '';
+  }
+
+  function extractSecondaryApiText(rawBody) {
+    const raw = String(rawBody || '').trim();
+    if (!raw) return '';
+    try {
+      const parsed = JSON.parse(raw);
+      return extractTextFromParsedResponse(parsed);
+    } catch (err) {
+      if (err && /^模型拒绝响应|^副 API 返回错误/.test(err.message || '')) throw err;
+      if (/(?:^|\n)\s*data:\s*/.test(raw)) {
+        let deltaText = '';
+        let completedObj = null;
+        for (const line of raw.split(/\r?\n/)) {
+          const m = line.match(/^\s*data:\s*(.+)$/);
+          if (!m) continue;
+          const payload = m[1].trim();
+          if (!payload || payload === '[DONE]') continue;
+          try {
+            const ev = JSON.parse(payload);
+            if (ev?.type === 'response.completed' && ev.response) {
+              completedObj = ev.response;
+            } else if (ev?.type === 'response.output_text.delta' && typeof ev.delta === 'string') {
+              deltaText += ev.delta;
+            } else if (ev?.type === 'response.output_text.done' && typeof ev.text === 'string' && !deltaText) {
+              deltaText = ev.text;
+            } else if (typeof ev?.choices?.[0]?.delta?.content === 'string') {
+              deltaText += ev.choices[0].delta.content;
+            } else if (ev?.output || ev?.choices) {
+              completedObj = ev;
+            }
+          } catch {
+            // ignore malformed SSE chunk
+          }
+        }
+        if (completedObj) {
+          const fromCompleted = extractTextFromParsedResponse(completedObj);
+          if (fromCompleted) return fromCompleted;
+        }
+        if (deltaText.trim()) return deltaText.trim();
+      }
+      throw new Error(`副 API 返回了非 JSON 响应：${raw.slice(0, 160)}`);
+    }
+  }
+
+  async function sendSecondaryApiOnce({
+    protocol,
+    cfg,
+    systemPrompt = '',
+    userText = '',
+    preparedAudio = null,
+    temperature = 0.2,
+    signal,
+    omitTemp = false,
+    legacyResponsesAudio = false,
+  }) {
+    const endpoint =
+      protocol === 'responses'
+        ? buildResponsesUrl(cfg.baseUrl)
+        : buildCompletionsUrl(cfg.baseUrl);
+    if (!endpoint) throw new Error('副 API Base URL 为空');
+
+    const allowTemp = !omitTemp && typeof temperature === 'number' && !isReasoningNoTempModel(cfg.model);
+    let body;
+
+    if (protocol === 'responses') {
+      const userContent = [{ type: 'input_text', text: userText }];
+      if (preparedAudio) {
+        userContent.push(buildResponsesAudioContentPart(preparedAudio, cfg.audioFormat, legacyResponsesAudio));
+      }
+      const input = [];
+      if (systemPrompt) {
+        input.push({
+          role: 'system',
+          content: [{ type: 'input_text', text: systemPrompt }],
+        });
+      }
+      input.push({
+        role: 'user',
+        content: userContent,
+      });
+      body = {
+        model: cfg.model,
+        ...(allowTemp ? { temperature } : {}),
+        input,
+      };
+    } else {
+      const messages = [];
+      if (systemPrompt) {
+        messages.push({ role: 'system', content: systemPrompt });
+      }
+      if (preparedAudio) {
+        messages.push({
+          role: 'user',
+          content: [
+            { type: 'text', text: userText },
+            buildAudioContentPart(preparedAudio, cfg.audioFormat),
+          ],
+        });
+      } else {
+        messages.push({ role: 'user', content: userText });
+      }
+      body = {
+        model: cfg.model,
+        ...(allowTemp ? { temperature } : {}),
+        messages,
+      };
+    }
+
+    const resp = await fetch(endpoint, {
+      signal,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${cfg.apiKey}`,
+      },
+      body: JSON.stringify(body),
+    });
+
+    const rawText = await resp.text();
+    if (!resp.ok) {
+      if (resp.status === 400 && allowTemp && /temperature|top_p|unsupported[\s_]+parameter/i.test(rawText)) {
+        return sendSecondaryApiOnce({
+          protocol,
+          cfg,
+          systemPrompt,
+          userText,
+          preparedAudio,
+          temperature,
+          signal,
+          omitTemp: true,
+          legacyResponsesAudio,
+        });
+      }
+      if (
+        resp.status === 400 &&
+        protocol === 'responses' &&
+        preparedAudio &&
+        !legacyResponsesAudio &&
+        cfg.audioFormat !== 'image_url' &&
+        cfg.audioFormat !== 'file' &&
+        /audio_url|input_audio/i.test(rawText)
+      ) {
+        return sendSecondaryApiOnce({
+          protocol,
+          cfg,
+          systemPrompt,
+          userText,
+          preparedAudio,
+          temperature,
+          signal,
+          omitTemp,
+          legacyResponsesAudio: true,
+        });
+      }
+      const err = new Error(`HTTP ${resp.status}: ${rawText.slice(0, 240)}`);
+      err.httpStatus = resp.status;
+      err.rawBody = rawText;
+      err.protocol = protocol;
+      throw err;
+    }
+
+    return {
+      text: extractSecondaryApiText(rawText),
+      protocol,
+    };
+  }
+
+  async function requestSecondaryApi({
+    cfg,
+    systemPrompt = '',
+    userText = '',
+    preparedAudio = null,
+    temperature = 0.2,
+    signal,
+    forceProtocol = '',
+  }) {
+    const mode = String(cfg?.apiProtocol || 'auto').toLowerCase();
+    const primary = forceProtocol || resolveApiProtocol(cfg);
+    try {
+      return await sendSecondaryApiOnce({
+        protocol: primary,
+        cfg,
+        systemPrompt,
+        userText,
+        preparedAudio,
+        temperature,
+        signal,
+      });
+    } catch (err) {
+      if (signal?.aborted || err?.name === 'AbortError' || forceProtocol || mode !== 'auto') {
+        throw err;
+      }
+      const status = Number(err?.httpStatus) || 0;
+      const raw = String(err?.rawBody || err?.message || '');
+      const canFallbackToChat = primary === 'responses' && (status === 404 || status === 405 || status === 501);
+      const canFallbackToResponses =
+        primary === 'chat' &&
+        (
+          /\/v1\/responses|responses\s+api|only\s+supported\s+in\s+v1\/responses/i.test(raw) ||
+          ((status === 400 || status === 404 || status === 422) && preparedAudio && !/gemini|claude/i.test(String(cfg?.model || '')))
+        );
+      if (canFallbackToChat || canFallbackToResponses) {
+        const alt = primary === 'responses' ? 'chat' : 'responses';
+        return await sendSecondaryApiOnce({
+          protocol: alt,
+          cfg,
+          systemPrompt,
+          userText,
+          preparedAudio,
+          temperature,
+          signal,
+        });
+      }
+      throw err;
+    }
   }
 
   function sortModelIds(ids) {
@@ -888,7 +1217,7 @@ export function mountDeck(api,signal){
     const score = (id) => {
       const lower = id.toLowerCase();
       if (/live|tts|transcribe|embedding|imagen|veo|lyria/.test(lower)) return 2;
-      if (/gemini|audio/.test(lower)) return 0;
+      if (/gemini|audio|astra|gpt-?6/.test(lower)) return 0;
       return 1;
     };
     return unique.sort((a, b) => {
@@ -897,18 +1226,43 @@ export function mountDeck(api,signal){
     });
   }
 
-  function extractJsonFromText(text, isInstrumental) {
+  function extractJsonFromText(text, isInstrumental, protocolUsed = '') {
     const trimmed = String(text || '').trim();
     const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
     const candidate = fenceMatch ? fenceMatch[1].trim() : trimmed;
     const firstBrace = candidate.indexOf('{');
     const lastBrace = candidate.lastIndexOf('}');
     if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
-      throw new Error('副 API 返回内容中未找到有效 JSON 对象');
+      const snippet = trimmed.replace(/\s+/g, ' ').slice(0, 100);
+      throw new Error(`副 API 返回内容中未找到有效 JSON 对象${snippet ? `（返回片段：${snippet}）` : ''}`);
     }
-    const parsed = JSON.parse(candidate.slice(firstBrace, lastBrace + 1));
+    let parsed = JSON.parse(candidate.slice(firstBrace, lastBrace + 1));
+    if (!Array.isArray(parsed.segments)) {
+      if (Array.isArray(parsed.timeline?.segments)) {
+        parsed = { ...parsed, ...parsed.timeline };
+      } else if (Array.isArray(parsed.data?.segments)) {
+        parsed = { ...parsed, ...parsed.data };
+      } else if (Array.isArray(parsed.sections)) {
+        parsed.segments = parsed.sections;
+      }
+    }
     if (!Array.isArray(parsed.segments) || parsed.segments.length === 0) {
-      throw new Error('返回的 JSON 缺少非空 segments 时间轴数组');
+      const reason =
+        parsed?.error?.message ||
+        (typeof parsed?.error === 'string' ? parsed.error : '') ||
+        parsed?.reason ||
+        parsed?.message ||
+        parsed?.note ||
+        parsed?.overall_vibe ||
+        '';
+      const cleanReason = String(reason).trim().slice(0, 100);
+      const protoTip =
+        protocolUsed === 'chat'
+          ? '（当前走 /v1/chat/completions，若为 GPT-6.3a 等原生音频模型，请在「副 API」切换为 Responses API /v1/responses）'
+          : '';
+      throw new Error(
+        `返回的 JSON 缺少非空 segments 时间轴数组${cleanReason ? ` [模型返回: ${cleanReason}]` : ''}${protoTip}`
+      );
     }
     const hasRawLyrics = parsed.segments.some((s) => String(s?.lyrics || '').trim().length > 0);
     parsed.is_instrumental = Boolean(isInstrumental || (parsed.is_instrumental && !hasRawLyrics));
@@ -2057,6 +2411,7 @@ function mountArchive(){
     if(task||state.isAnalyzing)return;
     if(state.chatDetached){notice('请先重新加载当前曲目');return}
     if(!state.timeline||!state.fileHash){notice('请先解析歌曲或载入已有解析');return}
+    syncSecondaryApiInputsToConfig();
     const cfg=state.config,theme=cfg.theme;
     if(!cfg.model||!cfg.baseUrl||!cfg.apiKey){notice('请先在副 API 设置地址、密钥与模型');return}
     sync(true);
@@ -2069,7 +2424,8 @@ function mountArchive(){
       if(s.ephemeral)throw Error('正在保存，请稍后重试');
       if(!s.local||!s.summary)throw Error('需要可解码的本地音频和有效解析');
       report('AI 编导中…');notice('正在编导 · 仅发送节奏摘要与歌词行');
-      const result=await AL.directText(s.local,s.summary,buildCompletionsUrl(cfg.baseUrl),cfg,ctl.signal,theme);
+      const result=await AL.directText(s.local,s.summary,buildCompletionsUrl(cfg.baseUrl),cfg,ctl.signal,theme,
+        opts=>requestSecondaryApi({cfg,systemPrompt:opts.systemPrompt,userText:opts.userText,temperature:opts.temperature,signal:opts.signal}).then(r=>r.text));
       const saved=await changeSong(s.hash,old=>old&&valid(s)&&task===ctl&&!ctl.signal.aborted&&AL.revisionOf(old)===s.rev,
         old=>({...old,choreography:AL.validateScore(result),choreographyRevision:s.rev,songRevision:s.rev,rhythm:s.summary,rhythmHash:s.hash}));
       if(!valid(s)||task!==ctl)return;
@@ -6401,11 +6757,18 @@ function mountArchive(){
             </select>
 
             <label>当前选用模型名</label>
-            <input type="text" id="${PLUGIN_ID}-model" placeholder="例如 gemini-4-neon / gemini-3.8-flash" />
+            <input type="text" id="${PLUGIN_ID}-model" placeholder="例如 gemini-4-neon / gpt-6.3-astra" />
+
+            <label>接口协议（GPT-6.3a 等原生音频推荐 Responses API）</label>
+            <select id="${PLUGIN_ID}-api-protocol">
+              <option value="auto">自动识别（GPT-6 / Astra / Codex 自动走 /v1/responses）</option>
+              <option value="chat">Chat Completions（/v1/chat/completions · 传统通用）</option>
+              <option value="responses">Responses API（/v1/responses · OpenAI 新版原生）</option>
+            </select>
 
             <label>音频载荷格式（FLAC / M4A / OGG 等会自动转换为兼容流）</label>
             <select id="${PLUGIN_ID}-fmt">
-              <option value="input_audio">input_audio（OpenAI 标准 / 主流中转）</option>
+              <option value="input_audio">input_audio（OpenAI 标准 / Responses 自动适配）</option>
               <option value="image_url">image_url data URI（兼容部分 Gemini 中转）</option>
               <option value="file">file data URI（兼容文件型中转）</option>
             </select>
@@ -6671,6 +7034,7 @@ function mountArchive(){
     const connStatusEl = $el('conn-status');
     const modelSelect = $el('model-select');
     const modelInput = $el('model');
+    const apiProtocolSelect = $el('api-protocol');
     const fmtSelect = $el('fmt');
     const depthInput = $el('depth');
     const scanInput = $el('scan');
@@ -7176,6 +7540,7 @@ function mountArchive(){
     urlInput.value = state.config.baseUrl;
     keyInput.value = state.config.apiKey;
     modelInput.value = state.config.model;
+    apiProtocolSelect.value = ['auto', 'chat', 'responses'].includes(state.config.apiProtocol) ? state.config.apiProtocol : 'auto';
     fmtSelect.value = state.config.audioFormat;
     depthInput.value = state.config.depth;
     scanInput.checked = state.config.shouldScan;
@@ -8701,36 +9066,24 @@ function mountArchive(){
         let modeLabel = '本地排版';
 
         if (useAi) {
-          const endpoint = buildCompletionsUrl(state.config.baseUrl);
-          if (!endpoint || !state.config.apiKey || !state.config.model) {
+          syncSecondaryApiInputsToConfig();
+          const hasEndpoint = Boolean(normalizeBaseRoot(state.config.baseUrl));
+          if (!hasEndpoint || !state.config.apiKey || !state.config.model) {
             setStatus('未配置副 API：请先在「副 API」页设置地址与模型，或直接点「读入歌词并排版」本地 0 Token 排版。');
             return false;
           }
-          setStatus(`正在请求副 API 纯文本精排《${entryName}》歌词（不重传音频）...`);
+          const activeProto = resolveApiProtocol(state.config);
+          setStatus(`正在通过 ${activeProto === 'responses' ? 'Responses API' : 'Chat API'} 纯文本精排《${entryName}》歌词（不重传音频）...`);
           const promptText = buildTextOnlyLyricAlignPrompt(
             state.timeline.song_title || stripAudioExt(state.currentFilename),
             state.timeline.segments,
             rawText
           );
-          const resp = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${state.config.apiKey}`,
-            },
-            body: JSON.stringify({
-              model: state.config.model,
-              temperature: 0.1,
-              messages: [{ role: 'user', content: promptText }],
-            }),
+          const { text: textOut } = await requestSecondaryApi({
+            cfg: state.config,
+            userText: promptText,
+            temperature: 0.1,
           });
-          if (!resp.ok) {
-            const errText = await resp.text().catch(() => '');
-            throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 180)}`);
-          }
-          const data = await resp.json();
-          const rawOut = data?.choices?.[0]?.message?.content;
-          const textOut = Array.isArray(rawOut) ? rawOut.map((p) => p.text || '').join('\n') : String(rawOut || '');
           if (chosen !== selectionToken) return false;
           result = parseTextOnlyLyricAlignResponse(textOut, state.timeline.segments.length);
           modeLabel = 'AI 纯文本精排';
@@ -8942,8 +9295,9 @@ function mountArchive(){
         }
       }
 
-      const endpoint = buildCompletionsUrl(state.config.baseUrl);
-      if (!endpoint || !state.config.apiKey || !state.config.model) {
+      syncSecondaryApiInputsToConfig();
+      const hasEndpoint = Boolean(normalizeBaseRoot(state.config.baseUrl));
+      if (!hasEndpoint || !state.config.apiKey || !state.config.model) {
         setStatus('请先切到「副 API」标签页，连接中转并选择模型。');
         return;
       }
@@ -8962,7 +9316,9 @@ function mountArchive(){
         });
         if (chosen !== selectionToken) return;
         const payloadMB = ((prepared.base64Data?.length || 0) / (1024 * 1024)).toFixed(1);
-        setStatus(`正在请求副 API 解析完整时间轴（载荷 ${payloadMB} MB，约 15–60 秒）...`);
+        const activeProto = resolveApiProtocol(state.config);
+        const protoLabel = activeProto === 'responses' ? 'Responses API (/v1/responses)' : 'Chat Completions (/v1/chat/completions)';
+        setStatus(`正在通过 ${protoLabel} 请求副 API 解析时间轴（载荷 ${payloadMB} MB，约 15–60 秒）...`);
 
         const selectedEntry =
           state.config.useWorldbook && state.selectedEntryUid
@@ -8971,43 +9327,37 @@ function mountArchive(){
         const wbText = selectedEntry?.content || '';
         const promptText = buildAnalyzerPrompt(state.duration, wbText, isInst, stripAudioExt(file?.name));
 
-        const body = {
-          model: state.config.model,
+        let apiRes = await requestSecondaryApi({
+          cfg: state.config,
+          userText: promptText,
+          preparedAudio: prepared,
           temperature: 0.2,
-          messages: [
-            {
-              role: 'user',
-              content: [
-                { type: 'text', text: promptText },
-                buildAudioContentPart(prepared, state.config.audioFormat),
-              ],
-            },
-          ],
-        };
-
-        const resp = await fetch(endpoint, {
           signal: request.signal,
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${state.config.apiKey}`,
-          },
-          body: JSON.stringify(body),
         });
 
-        if (!resp.ok) {
-          const errText = await resp.text().catch(() => '');
-          throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 240)}`);
-        }
-
-        const data = await resp.json();
-        const rawContent = data?.choices?.[0]?.message?.content;
-        const textOutput = Array.isArray(rawContent)
-          ? rawContent.map((p) => p.text || '').join('\n')
-          : String(rawContent || '');
-
         if (chosen !== selectionToken || request !== analysisController) return;
-        const timeline = normalizeTimelineLyrics(extractJsonFromText(textOutput, isInst), Boolean(wbText.trim()));
+        let parsedJson;
+        try {
+          parsedJson = extractJsonFromText(apiRes.text, isInst, apiRes.protocol);
+        } catch (parseErr) {
+          const canAutoRetryResponses =
+            String(state.config.apiProtocol || 'auto').toLowerCase() === 'auto' &&
+            apiRes.protocol === 'chat' &&
+            !/gemini|claude/i.test(String(state.config.model || ''));
+          if (!canAutoRetryResponses) throw parseErr;
+          setStatus(`Chat 接口未返回有效时间轴，正在自动切换 Responses API (/v1/responses) 重试...`);
+          apiRes = await requestSecondaryApi({
+            cfg: state.config,
+            userText: promptText,
+            preparedAudio: prepared,
+            temperature: 0.2,
+            signal: request.signal,
+            forceProtocol: 'responses',
+          });
+          if (chosen !== selectionToken || request !== analysisController) return;
+          parsedJson = extractJsonFromText(apiRes.text, isInst, apiRes.protocol);
+        }
+        const timeline = normalizeTimelineLyrics(parsedJson, Boolean(wbText.trim()));
         state.customPromptOverride = '';
         state.timeline = timeline;
         resetPlaybackSession(Date.now());
@@ -9774,6 +10124,21 @@ function mountArchive(){
       setStatus('已恢复自动生成主 API 提示词。');
     });
 
+    function syncSecondaryApiInputsToConfig() {
+      let dirty = false;
+      const nextUrl = urlInput.value.trim();
+      const nextKey = keyInput.value.trim();
+      const nextModel = modelInput.value.trim();
+      const nextProto = ['auto', 'chat', 'responses'].includes(apiProtocolSelect.value) ? apiProtocolSelect.value : 'auto';
+      const nextFmt = fmtSelect.value;
+      if (nextUrl && nextUrl !== state.config.baseUrl) { state.config.baseUrl = nextUrl; dirty = true; }
+      if (nextKey && nextKey !== state.config.apiKey) { state.config.apiKey = nextKey; dirty = true; }
+      if (nextModel && nextModel !== state.config.model) { state.config.model = nextModel; dirty = true; }
+      if (nextProto !== state.config.apiProtocol) { state.config.apiProtocol = nextProto; dirty = true; }
+      if (nextFmt && nextFmt !== state.config.audioFormat) { state.config.audioFormat = nextFmt; dirty = true; }
+      if (dirty) saveConfig(state.config);
+    }
+
     connectBtn.addEventListener('click', connectAndFetchModels);
     modelSelect.addEventListener('change', () => {
       if (modelSelect.value) {
@@ -9782,18 +10147,34 @@ function mountArchive(){
         saveConfig(state.config);
       }
     });
+    apiProtocolSelect.addEventListener('change', () => {
+      state.config.apiProtocol = ['auto', 'chat', 'responses'].includes(apiProtocolSelect.value) ? apiProtocolSelect.value : 'auto';
+      saveConfig(state.config);
+    });
+    fmtSelect.addEventListener('change', () => {
+      state.config.audioFormat = fmtSelect.value;
+      saveConfig(state.config);
+    });
+    modelInput.addEventListener('change', () => {
+      if (modelInput.value.trim()) {
+        state.config.model = modelInput.value.trim();
+        saveConfig(state.config);
+      }
+    });
 
     saveCfgBtn.addEventListener('click', () => {
       state.config.baseUrl = urlInput.value.trim();
       state.config.apiKey = keyInput.value.trim();
       state.config.model = modelInput.value.trim();
+      state.config.apiProtocol = ['auto', 'chat', 'responses'].includes(apiProtocolSelect.value) ? apiProtocolSelect.value : 'auto';
       state.config.audioFormat = fmtSelect.value;
       state.config.depth = Math.max(0, Number(depthInput.value) || 1);
       state.config.shouldScan = Boolean(scanInput.checked);
       state.config.cacheAudioBlob = Boolean(cacheAudioInput.checked);
       saveConfig(state.config);
       updateCacheModeBtn();
-      connStatusEl.textContent = '副 API 与存储设置已保存。';
+      const effProto = resolveApiProtocol(state.config);
+      connStatusEl.textContent = `副 API 与存储设置已保存（当前生效协议：${effProto === 'responses' ? '/v1/responses' : '/v1/chat/completions'}）。`;
       syncPromptToMainApi();
     });
 

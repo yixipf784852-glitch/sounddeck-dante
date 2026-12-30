@@ -1,4 +1,4 @@
-import {chapter, liveEnergy, mirrorCue} from './director.js';
+import {chapter, liveEnergy, mirrorCue} from './director.js?v=10';
 import {mountAtmosphere} from './stage-art.js';
 const gallery=name=>new URL('alive1000_gallery_'+name+'.webp',import.meta.url).href;
 const still=gallery('banner_2x1'),animated=gallery('banner_anim');

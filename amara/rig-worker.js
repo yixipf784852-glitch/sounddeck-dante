@@ -1,8 +1,8 @@
 // One scene per worker. Only numeric poses, viewport dimensions and local
 // artwork reach this thread. The book overlay is committed with its bitmap.
-import {P2LPlayer} from './p2l.js?v=13';
-import {ReaderRig} from './reader-rig.js?v=13';
-import {prepareCast,perform} from './cast-motion.js?v=8';
+import {P2LPlayer} from './p2l.js?v=14';
+import {ReaderRig} from './reader-rig.js?v=30';
+import {prepareCast,perform} from './cast-motion.js?v=9';
 
 const surface=new OffscreenCanvas(1,1);
 let rig,isReader;

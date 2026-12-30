@@ -1,11 +1,11 @@
-import {chapter,liveEnergy} from '../alive/director.js?v=9';
+import {chapter,liveEnergy} from '../alive/director.js?v=10';
 import {letterpress} from './letterpress.js';
 import {SDReading} from '../reading.js';
-import {libraryStage} from './folio.js?v=13';
-import {camera} from './journey.js?v=13';
-import {companion} from './mini.js?v=11';
+import {libraryStage} from './folio.js?v=30';
+import {camera} from './journey.js?v=20';
+import {companion} from './mini.js?v=12';
 
-const asset=id=>new URL('./art/'+id+'.webp',import.meta.url).href;
+const asset=id=>new URL('./art/'+id+'.webp'+(id==='rest'||id==='play'?'?v=30':''),import.meta.url).href;
 export const amaraEntry={no:'13',id:'amara',cat:'indie',en:'ÅMARA',name:'大未来電脳',sub:'神谕司书  /  THE LAST ARCHIVE',
   c1:'#ee8039',c2:'#efe4cd',cover:asset('cover'),bg:asset('shelf'),bgPos:'50% 40%'};
 
@@ -58,7 +58,8 @@ const markup=`
   </div>`;
 export function mountStage({panel,toggleBtn,openPanel,toggleDrag,signal,state,audioEl,getCurrentPlaybackSec:getTime,getEffectiveDuration:duration,seekRatio,formatTime,switchTab,togglePlayPause,skinBtn,skinOverlay,closeBtn,songNameEl,setVolumeRatio}){
   const doc=panel.ownerDocument,el=name=>doc.getElementById('st-music-sounddeck-'+name);
-  const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('skin.css?v=11',import.meta.url).href;doc.head.append(css);
+  const libToolbar=panel.querySelector('.st-music-sounddeck-lib-toolbar'),libGrid=el('lib-grid'),libPager=el('lib-pager');
+  const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('skin.css?v=15',import.meta.url).href;doc.head.append(css);
   const stage=doc.createElement('div');stage.className='amr';stage.innerHTML=markup;stage.hidden=true;panel.prepend(stage);
   const tools=doc.createElement('div');tools.className='amr-extra';tools.hidden=true;
   tools.innerHTML=btn('direct','AI 编导')+btn('cover-pick','换封面')+'<output></output>'+btn('dismiss','收起设置',icon('close'));
@@ -169,6 +170,7 @@ export function mountStage({panel,toggleBtn,openPanel,toggleDrag,signal,state,au
   }
   function reset(){
     press.clear();
+    if(libGrid&&libPager&&libPager.parentElement===libToolbar)libGrid.after(libPager);
     clearTimeout(openingTimer);nav.finish(false);expanded=false;previousRect=null;cancelAnimationFrame(raf);raf=0;
     lock=false;was=false;actor.release();auto=true;openingTimer=null;page=scene='';tray();stage.hidden=true;
     for(const k of ['amr','amrStill','amrFx','amrTray'])delete panel.dataset[k];
@@ -179,6 +181,7 @@ export function mountStage({panel,toggleBtn,openPanel,toggleDrag,signal,state,au
     mini.sync();
     if(!isOn()){if(was)reset();return}
     was=true;
+    if(libToolbar&&libPager&&libPager.parentElement!==libToolbar)libToolbar.append(libPager);
     const open=panel.classList.contains('open'),changed=expanded!==open;
     expanded=open;
     if(!enabled()||doc.hidden||skinOverlay.classList.contains('open'))nav.finish();
